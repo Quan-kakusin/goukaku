@@ -144,7 +144,7 @@ function reviewItem({ it, i, q }, words, furi) {
       q?.hint && h('p', { class: 'muted' }, q.hint),
       choices,
       st === 'blank' && h('p', { class: 'muted' }, 'Bạn chưa chọn đáp án cho câu này.'),
-      q && h('div', { class: 'explain' }, h('h3', null, 'Giải thích'), h('p', null, q.explain)),
+      q && h('div', { class: 'explain' }, h('h3', null, 'Giải thích'), h('p', { class: 'explain-text' }, q.explain)),
       q && related(q, words),
     ),
   );

@@ -12,6 +12,7 @@ import { KANJI_NOTES, CONFUSABLE } from '../data/kanji-notes.js';
 import { KATAKANA } from '../data/katakana-n5.js';
 import { KANJI_THI } from '../data/kanji-thi.js';
 import { toRomaji } from './romaji.js';
+import { verbNote } from './verb-forms.js';
 import { findMockQuestion } from './mock.js';
 import { EX_KINDS, exerciseQuestion } from './exercises.js';
 
@@ -118,7 +119,7 @@ export function kanjiQuestion(kw, rng) {
     hint: 'Chọn cách đọc đúng',
     choices: shuffle([kw.kana, ...wrong], rng),
     answer: kw.kana,
-    explain: `${kw.word} đọc là ${kw.kana}, nghĩa là "${kw.vi}".`,
+    explain: `${kw.word} đọc là ${kw.kana}, nghĩa là "${kw.vi}".${verbNote(kw.word, kw.kana)}`,
     tag: 'Kanji',
     plain: true, // furigana trên chữ Hán chính là đáp án nên không hiện
     promptLang: 'ja',
@@ -142,7 +143,7 @@ export function kanjiPickQuestion(kw, rng) {
     hint: 'Chọn từ viết bằng kanji đúng',
     choices: shuffle([kw.word, ...wrong.map(x => x.word)], rng),
     answer: kw.word,
-    explain: `${kw.kana} (${kw.vi}) viết là ${kw.word}.`,
+    explain: `${kw.kana} (${kw.vi}) viết là ${kw.word}.${verbNote(kw.word, kw.kana)}`,
     tag: 'Kanji',
     plain: true,
     choiceLang: 'ja',
@@ -203,7 +204,7 @@ export function thiReadingQuestion(w, rng) {
     hint: 'Chọn cách đọc đúng',
     choices: shuffle([w.kana, ...thiDistractors(w, rng, score).map(x => x.kana)], rng),
     answer: w.kana,
-    explain: `${w.word} đọc là ${w.kana}, nghĩa là "${w.vi}".`,
+    explain: `${w.word} đọc là ${w.kana}, nghĩa là "${w.vi}".${verbNote(w.word, w.kana)}`,
   };
 }
 
@@ -218,7 +219,7 @@ export function thiPickQuestion(w, rng) {
     hint: 'Chọn từ viết bằng kanji đúng',
     choices: shuffle([w.word, ...thiDistractors(w, rng, score).map(x => x.word)], rng),
     answer: w.word,
-    explain: `${w.kana} (${w.vi}) viết là ${w.word}.`,
+    explain: `${w.kana} (${w.vi}) viết là ${w.word}.${verbNote(w.word, w.kana)}`,
   };
 }
 

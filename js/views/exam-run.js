@@ -282,7 +282,7 @@ export function mount(root) {
           'div',
           { class: 'feedback-row practice-feedback' },
           h('p', { class: `result ${ok ? 'ok' : 'ng'}` }, meme(ok ? praise(answeredCount() - 1) : miss(answeredCount() - 1))),
-          h('div', { class: 'feedback-text' }, !ok && h('p', { class: 'right-answer', lang: q.choiceLang }, `Đáp án: ${q.answer}`), h('p', null, q.explain)),
+          h('div', { class: 'feedback-text' }, !ok && h('p', { class: 'right-answer', lang: q.choiceLang }, `Đáp án: ${q.answer}`), h('p', { class: 'explain-text' }, q.explain)),
         ),
         // Câu nghe: đã chọn xong thì đưa lời thoại ra để đọc
         scriptBlock(q, { replay: replayScript }),
@@ -302,6 +302,8 @@ export function mount(root) {
     else if (!exam) {
       (nextBtn.disabled ? card.querySelector('.choice') : nextBtn)?.focus({ preventScroll: true });
       revealFeedback();
+      // Ảnh meme tải xong có thể đẩy phần giải thích xuống dòng: cuộn bù lần nữa
+      card.querySelector('.feedback img')?.addEventListener('load', revealFeedback, { once: true });
     }
     refreshHeader();
     refreshNav();
@@ -312,7 +314,10 @@ export function mount(root) {
     const fb = card.querySelector('.feedback');
     const first = card.querySelector('.choice');
     if (!fb || !first || !fb.childElementCount) return;
-    const hiddenBelow = fb.getBoundingClientRect().bottom - window.innerHeight + 16;
+    // Điện thoại: thanh tab cố định ở dưới che mất phần cuối màn hình
+    const rail = document.querySelector('.rail');
+    const bar = rail && getComputedStyle(rail).position === 'fixed' ? rail.offsetHeight : 0;
+    const hiddenBelow = fb.getBoundingClientRect().bottom - (window.innerHeight - bar) + 16;
     const room = first.getBoundingClientRect().top - 16;
     if (hiddenBelow > 0 && room > 0) window.scrollBy({ top: Math.min(hiddenBelow, room), behavior: 'instant' });
   }

@@ -2006,6 +2006,11 @@ input[type="radio"] {
   color: var(--color-danger);
 }
 
+/* Giải thích nhiều dòng (thể ます, thể て của động từ) */
+.explain-text {
+  white-space: pre-line;
+}
+
 .explain h3,
 .related h3 {
   margin: var(--space-3) 0 var(--space-1);
@@ -2913,6 +2918,12 @@ rt {
 
 .practice-feedback .feedback-text p + p {
   margin-top: var(--space-1);
+}
+
+@media (max-width: 480px) {
+  .practice-feedback .feedback-text {
+    text-align: left;
+  }
 }
 
 /* Dưới ô câu hỏi: hàng nút câu trước/sau chia đôi, nút nộp bài rộng hết hàng */
