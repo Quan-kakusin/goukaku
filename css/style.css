@@ -232,22 +232,6 @@ main {
   stroke-width: 2.6;
 }
 
-.nav-badge {
-  position: absolute;
-  top: var(--space-1);
-  right: var(--space-3);
-  min-width: var(--space-4);
-  height: var(--space-4);
-  padding: 0 var(--space-1);
-  border-radius: var(--radius-step7);
-  background: var(--color-danger);
-  color: var(--color-on-danger);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-strong);
-  line-height: var(--space-4);
-  text-align: center;
-}
-
 /* Nút */
 .btn {
   display: inline-flex;

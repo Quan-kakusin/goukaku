@@ -1,4 +1,4 @@
-// Kết quả một lần làm đề: điểm, thống kê theo phần/dạng/bài, và giải chi tiết từng câu.
+// Kết quả một lần làm đề: điểm, thống kê theo phần/dạng/bài, và sửa đề: giải chi tiết mọi câu theo thứ tự, câu đúng lẫn câu sai.
 
 import { h, show, meme, ring, speakButton, furigana, jaText } from '../ui.js';
 import { getFuriganaPref, setFuriganaPref } from '../furigana.js';
@@ -18,12 +18,13 @@ import { launchFromIds, launchMock } from './launch.js';
 import { scoreMock, findMockQuestion, getPaper, PASS } from '../mock.js';
 
 const STATUS = {
-  right: { mark: '✓', label: 'Đúng' },
-  wrong: { mark: '✗', label: 'Sai' },
+  right: { mark: '✓', label: 'Câu đúng' },
+  wrong: { mark: '✗', label: 'Câu sai' },
   blank: { mark: '○', label: 'Bỏ trống' },
 };
 const FILTERS = [
   ['all', 'Tất cả'],
+  ['right', 'Đúng'],
   ['wrong', 'Sai'],
   ['blank', 'Bỏ trống'],
   ['flagged', 'Đã đánh dấu'],
@@ -122,7 +123,7 @@ function reviewItem({ it, i, q }, words, furi) {
 
   return h(
     'details',
-    { class: `review-item ${st}`, open: st !== 'right', id: `cau-${i + 1}` },
+    { class: `review-item ${st}`, open: true, id: `cau-${i + 1}` },
     h(
       'summary',
       null,
@@ -162,9 +163,9 @@ export function mount(root, params = []) {
   const g = gradeItems(entry.items);
   const v = verdict(g.percent);
   const reviews = entry.items.map((it, i) => ({ it, i, q: resolveQuestion(it.qid, { deck: words }) }));
-  const counts = { all: reviews.length, wrong: g.wrong, blank: g.blank, flagged: entry.items.filter(i => i.flagged).length };
+  const counts = { all: reviews.length, right: g.correct, wrong: g.wrong, blank: g.blank, flagged: entry.items.filter(i => i.flagged).length };
   let furi = getFuriganaPref();
-  let filter = g.wrong > 0 ? 'wrong' : g.blank > 0 ? 'blank' : 'all';
+  let filter = 'all'; // sửa đề từ câu đầu đến câu cuối; muốn chỉ xem câu sai thì bấm lọc
 
   const list = h('div', { class: 'review-list' });
   const filterBtns = FILTERS.map(([key, label]) =>
@@ -225,6 +226,12 @@ export function mount(root, params = []) {
       )
     : null;
 
+  const review = h('section', { class: 'review', tabindex: '-1' });
+  const toReview = () => {
+    review.focus({ preventScroll: true });
+    review.scrollIntoView();
+  };
+
   const date = new Date(entry.at).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' });
   const stat = (value, label, cls = '') => h('div', { class: `stat ${cls}` }, h('strong', null, value), h('span', null, label));
 
@@ -274,25 +281,26 @@ export function mount(root, params = []) {
     h(
       'div',
       { class: 'row result-actions' },
-      h('button', { class: 'btn primary', type: 'button', onclick: () => (entry.paper ? launchMock({ paperId: entry.paper, instant: entry.mode === 'practice', includeListening: entry.items.some(i => i.section === 'choukai'), partKeys: [...new Set(entry.items.map(i => findMockQuestion(i.qid)?.partKey).filter(Boolean))] }) : launchFromIds({ ids: entry.items.map(i => i.qid), title: entry.title, mode: entry.mode, minutes: entry.limit ? entry.limit / 60 : undefined })) }, 'Làm lại đề này'),
+      h('button', { class: 'btn primary', type: 'button', onclick: toReview }, 'Sửa đề ↓'),
+      h('button', { class: 'btn', type: 'button', onclick: () => (entry.paper ? launchMock({ paperId: entry.paper, instant: entry.mode === 'practice', includeListening: entry.items.some(i => i.section === 'choukai'), partKeys: [...new Set(entry.items.map(i => findMockQuestion(i.qid)?.partKey).filter(Boolean))] }) : launchFromIds({ ids: entry.items.map(i => i.qid), title: entry.title, mode: entry.mode, minutes: entry.limit ? entry.limit / 60 : undefined })) }, 'Làm lại đề này'),
       h('button', { class: 'btn', type: 'button', disabled: wrongIds.length === 0, onclick: () => launchFromIds({ ids: wrongIds, title: `Luyện lại câu sai: ${entry.title}`, mode: 'practice' }) }, `Luyện lại câu sai (${wrongIds.length})`),
       h('a', { class: 'btn', href: '#/notebook' }, 'Sổ lỗi sai'),
       backToLesson && h('a', { class: 'btn', href: `#/lesson/${backToLesson}/exercise` }, `Bài tập Bài ${backToLesson}`),
     ),
+    review,
+  );
+  review.append(
+    h('h2', null, 'Sửa đề'),
+    h('p', { class: 'muted' }, `Đủ ${counts.all} câu theo thứ tự làm bài: ${g.correct} câu đúng, ${g.wrong} câu sai, ${g.blank} câu bỏ trống.`),
+    h('div', { class: 'segmented', role: 'group', 'aria-label': 'Lọc câu hỏi' }, ...filterBtns),
     h(
-      'section',
-      { class: 'review' },
-      h('h2', null, 'Xem lại và giải chi tiết'),
-      h('div', { class: 'segmented', role: 'group', 'aria-label': 'Lọc câu hỏi' }, ...filterBtns),
-      h(
-        'div',
-        { class: 'row' },
-        h('button', { class: 'btn small', type: 'button', onclick: () => toggleAll(true) }, 'Mở tất cả'),
-        h('button', { class: 'btn small', type: 'button', onclick: () => toggleAll(false) }, 'Thu gọn tất cả'),
-        h('label', { class: 'check furi-toggle', for: 'rv-furi' }, h('input', { type: 'checkbox', id: 'rv-furi', checked: furi, onchange: e => { furi = e.target.checked; setFuriganaPref(furi); drawList(); } }), h('span', null, 'Hiện furigana')),
-      ),
-      list,
+      'div',
+      { class: 'row' },
+      h('button', { class: 'btn small', type: 'button', onclick: () => toggleAll(true) }, 'Mở tất cả'),
+      h('button', { class: 'btn small', type: 'button', onclick: () => toggleAll(false) }, 'Thu gọn tất cả'),
+      h('label', { class: 'check furi-toggle', for: 'rv-furi' }, h('input', { type: 'checkbox', id: 'rv-furi', checked: furi, onchange: e => { furi = e.target.checked; setFuriganaPref(furi); drawList(); } }), h('span', null, 'Hiện furigana')),
     ),
+    list,
   );
   drawList();
   return undefined;

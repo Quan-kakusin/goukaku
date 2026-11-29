@@ -1,5 +1,4 @@
 import { h, toast } from './ui.js';
-import { mistakeCount } from './mistakes.js';
 import { loadMemes } from './insights.js';
 import * as flash from './views/flash.js';
 import * as typing from './views/typing.js';
@@ -42,16 +41,6 @@ const routes = {
 let cleanup = null;
 let firstRender = true;
 
-// Huy hiệu số mục trong Sổ lỗi sai, gắn trên mục Luyện thi, như chấm thông báo của Threads
-function paintBadge() {
-  const n = mistakeCount();
-  const badge = document.getElementById('nb-badge');
-  const link = document.querySelector('nav a[data-route="test"]');
-  badge.hidden = n === 0;
-  badge.textContent = n > 99 ? '99+' : String(n);
-  link.setAttribute('aria-label', n ? `Luyện thi, ${n} câu trong sổ lỗi sai cần ôn` : 'Luyện thi');
-}
-
 function render() {
   cleanup?.();
   cleanup = null;
@@ -63,7 +52,6 @@ function render() {
     else a.removeAttribute('aria-current');
   }
   document.title = TAB_TITLE;
-  paintBadge();
 
   const root = document.getElementById('app');
   root.replaceChildren();

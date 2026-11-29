@@ -40,4 +40,3 @@ export function removeMistake(id) {
   save();
 }
 
-export const mistakeCount = () => Object.keys(getState().mistakes).length;
