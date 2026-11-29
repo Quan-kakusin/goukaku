@@ -50,6 +50,10 @@ const EXTRA = {
   私: 'わたし', 何: 'なに', 今日: 'きょう', 明日: 'あした', 昨日: 'きのう', 毎日: 'まいにち', 毎朝: 'まいあさ', 毎晩: 'まいばん', 今朝: 'けさ', 今年: 'ことし', 来年: 'らいねん', 去年: 'きょねん',
   先週: 'せんしゅう', 来週: 'らいしゅう', 今週: 'こんしゅう', 一人: 'ひとり', 二人: 'ふたり', 大人: 'おとな', 子供: 'こども', 上手: 'じょうず', 下手: 'へた', 手紙: 'てがみ', 部屋: 'へや',
   お金: 'おかね', 友達: 'ともだち', 友だち: 'ともだち', 田中: 'たなか', 山田: 'やまだ', 山口: 'やまぐち', 山下: 'やました', 中川: 'なかがわ', 木村: 'きむら', 森: 'もり', 屋: 'や', 毎週: 'まいしゅう', 毎月: 'まいつき', 今月: 'こんげつ', 来月: 'らいげつ',
+  // Từ ghép mà ghép từng chữ lại sẽ ra cách đọc sai
+  一日: 'いちにち', 一日中: 'いちにちじゅう', 午前中: 'ごぜんちゅう', 一か月: 'いっかげつ', 一かい: 'いっかい', 三がい: 'さんがい', 一ばん: 'いちばん',
+  大学生: 'だいがくせい', 高校生: 'こうこうせい', 運転手: 'うんてんしゅ', 手玉: 'てだま', 折り紙: 'おりがみ', 今度: 'こんど', 国際: 'こくさい', 体験: 'たいけん',
+  真ん中: 'まんなか', 炊き上: 'たきあ', 熱い: 'あつい', 北口: 'きたぐち', 何時間: 'なんじかん', 何人: 'なんにん', 東大寺: 'とうだいじ', 本田: 'ほんだ', 花田: 'はなだ', 水村: 'みずむら',
   果物: 'くだもの', 一緒: 'いっしょ', 一杯: 'いっぱい', 大好き: 'だいすき', 好き: 'すき', 嫌い: 'きらい', 時間: 'じかん', 誕生日: 'たんじょうび', 日本: 'にほん', 日本語: 'にほんご',
 };
 for (const [w, r] of Object.entries(EXTRA)) dict.set(w, r);
@@ -130,11 +134,31 @@ function core(word, reading) {
   return { base: word.slice(0, end), reading: reading.slice(0, rEnd), tail: word.slice(end) };
 }
 
+// Chữ đã có cách đọc khi đứng một mình nhưng đổi theo chữ kana đứng sau (話を → はなし, 話します → はな). Không khớp mẫu nào thì dùng cách đọc đứng một mình.
+const BY_NEXT_KANA = {
+  話: [[/^[さしすせそ]/, 'はな']],
+  足: [[/^[らり]/, 'た']],
+  下: [[/^[りろ]/, 'お'], [/^さ/, 'くだ'], [/^(げ|が[らりるっ])/, 'さ']],
+  何: [[/^[とのでだ]/, 'なん']],
+};
+
+// Họ tên không biết chắc cách đọc: để nguyên
+const NO_RUBY = ['馬さん'];
+
+const WEEK_CHAR = /^[日月火水木金土]$/;
+// Thứ viết tắt trong danh sách: 月・水, 月、水、金
+function inWeekdayList(text, i) {
+  const alone = j => WEEK_CHAR.test(text[j] ?? '') && !HAN.test(text[j - 1] ?? '') && !HAN.test(text[j + 1] ?? '');
+  const sep = j => /^[・、]$/.test(text[j] ?? '');
+  return alone(i) && ((sep(i - 1) && alone(i - 2)) || (sep(i + 1) && alone(i + 2)));
+}
+
 // Chữ Hán có nhiều cách đọc ở gốc động từ: chọn theo chữ kana đứng sau (来ます → き, 来ない → こ, 来る → く)
 function contextStem(run, rest) {
   if (run === '来') return /^(ま|て|た)/.test(rest) ? 'き' : /^な/.test(rest) ? 'こ' : /^る/.test(rest) ? 'く' : null;
   if (run === '出') return /^し/.test(rest) ? 'だ' : 'で';
   if (run === '入') return /^れ/.test(rest) ? 'い' : /^(り|る|っ)/.test(rest) ? 'はい' : null;
+  if (run === '消') return /^え/.test(rest) ? 'き' : null;
   if (run === '生') return /^まれ/.test(rest) ? 'う' : /^き/.test(rest) ? 'い' : null;
   return null;
 }
@@ -175,17 +199,26 @@ export function annotate(text) {
       i += 1;
       continue;
     }
-    // thứ trong tuần: 月よう日, 日よう日, （月）
+    if (NO_RUBY.some(w => text.startsWith(w, i))) {
+      plain += text[i];
+      i += 1;
+      continue;
+    }
+    // thứ trong tuần: 月よう日, 日曜日, （月）, 月・水
     const wd = text.slice(i).match(/^([日月火水木金土])(よう|曜)日/);
     const paren = i > 0 && /[（(]/.test(text[i - 1]) && /[日月火水木金土]/.test(text[i]) && /[)）]/.test(text[i + 1] ?? '');
-    if (wd || paren) {
+    if (wd || paren || inWeekdayList(text, i)) {
       flush();
       out.push({ text: text[i], ruby: WEEKDAY[text[i]] });
       i += 1;
       if (wd) {
-        plain += wd[2];
+        if (wd[2] === '曜') {
+          out.push({ text: '曜', ruby: 'よう' });
+        } else {
+          plain += wd[2];
+          flush();
+        }
         i += wd[2].length;
-        flush();
         out.push({ text: '日', ruby: 'び' });
         i += 1;
       }
@@ -199,7 +232,8 @@ export function annotate(text) {
       const span = num[0].length + (ctr ? ctr.length : 0);
       const reading = ctr ? readCounted(parseKanjiNumber(num[0]), ctr) : null;
       const longer = keys.find(k => text.startsWith(k, i) && k.length >= span);
-      if (reading && !longer) {
+      // 四月一日 là ngày mùng 1 (ついたち), còn 一日 đứng riêng là "một ngày" (いちにち)
+      if (reading && (!longer || (ctr === '日' && text[i - 1] === '月'))) {
         flush();
         out.push({ text: text.slice(i, i + span), ruby: reading });
         i += span;
@@ -210,11 +244,15 @@ export function annotate(text) {
     if (key) {
       // chữ đơn đứng trước okurigana: ưu tiên gốc động từ (話します → はな, không phải はなし)
       const nextCh = text[i + key.length];
-      if (key.length === 1 && stems.get(key) && nextCh && /[぀-ゟ]/.test(nextCh)) {
-        flush();
-        out.push({ text: key, ruby: stems.get(key) });
-        i += 1;
-        continue;
+      if (key.length === 1 && nextCh && /[぀-ゟ]/.test(nextCh)) {
+        const rules = BY_NEXT_KANA[key];
+        const stem = rules ? rules.find(([re]) => re.test(text.slice(i + 1)))?.[1] : stems.get(key);
+        if (stem) {
+          flush();
+          out.push({ text: key, ruby: stem });
+          i += 1;
+          continue;
+        }
       }
       const c = core(key, dict.get(key));
       flush();

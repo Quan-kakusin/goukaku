@@ -1890,6 +1890,15 @@ input[type="radio"] {
   margin-top: var(--space-3);
 }
 
+/* Lời giải đề: mỗi câu một khung, hiện sẵn */
+.solution-item {
+  margin: 0;
+}
+
+.solution-item .card-top {
+  justify-content: flex-start;
+}
+
 .review-item {
   border: var(--outline-width) solid var(--color-outline);
   border-left: var(--focus-ring-width) solid var(--color-border-strong);

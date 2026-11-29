@@ -57,6 +57,7 @@ Luôn mở đúng địa chỉ này: tiến độ lưu trong `localStorage` theo
 - **Ngữ pháp theo mẫu tài liệu** của bạn: công thức, giải thích, ví dụ, lưu ý, đánh số (12.1, 12.2…), kèm bài tập từng mục.
 - **Nhập từ vựng của sách**: dán danh sách cho từng bài, hoặc thêm từng từ. Có thể ẩn các từ gợi ý của app để chỉ dùng từ của bạn.
 - **Furigana** (chữ hiragana nhỏ phía trên chữ Hán): mục Kanji hiện cách đọc chính trên từng chữ và furigana ở từ ví dụ; trong đề thi thử, chữ Hán trong câu hỏi, đáp án và đoạn văn tự có furigana theo từ vựng của app (công tắc "Hiện furigana" khi làm bài và khi xem lại, nhớ lựa chọn). Câu đọc kanji và viết kanji (問題1, 問題2) và phần luyện đọc ở mục Kanji **không** hiện furigana vì đó chính là đáp án. Chữ Hán app chưa biết cách đọc thì để nguyên, không đoán.
+- **Lời giải đề** (mục Luyện thi, tab thứ hai, hoặc nút "Xem lời giải" trên thẻ đề): xem sẵn đáp án và giải thích từng câu của mọi đề mà không cần làm đề, chia theo phần; câu nghe có file âm thanh hoặc nút nghe lại và lời thoại kèm bản dịch.
 - **Kanji hay thi** (mục Kanji/Kata, tab thứ hai): **81 từ** viết bằng chữ Hán, gồm 71 từ đếm được nhiều nhất trên 8 đề lấy từ ngoài (31 từ ⭐ hay bị hỏi đọc/viết) và 10 từ phương hướng thêm cho đủ cặp. Trắc nghiệm 4 đáp án hai chiều trộn lẫn (kanji → hiragana, hiragana → kanji), chọn số câu bất kỳ từ 1 đến 81; danh sách lọc theo nhóm hoặc ⭐, trộn ngẫu nhiên thứ tự (có nút Trộn lại), che cách đọc để tự kiểm tra. Dữ liệu ở `data/kanji-thi.js`. Câu hỏi về động từ (ở mục này và mục Kanji) giải thích thêm thể ます, thể て và cách chia theo nhóm; thêm động từ mới thì ghi nhóm vào `js/verb-forms.js`.
 - **Kanji N5** (mục Kanji/Kata, 80 chữ cần thiết, có Hán Việt, âm On/Kun, từ ví dụ; trắc nghiệm có chấm điểm, giải chi tiết), **Kana**, **Tra từ** (lọc theo bài, tìm bằng kana, romaji, nghĩa hoặc cả chữ Hán gốc).
 - **Sổ lỗi sai**, **sao lưu** JSON và xuất sang Anki.
@@ -156,7 +157,7 @@ js/furigana.js      furigana: cách đọc chính của 80 kanji, tự gắn fur
 js/ime.js           đổi romaji sang hiragana khi gõ (hàm thuần)
 js/words.js         chọn từ và chấm điểm cho thẻ flash, gõ romaji (hàm thuần)
 js/deck.js          bộ từ đang dùng (gợi ý + từ của bạn)
-js/views/           lessons, lesson, flash, typing (+ word-setup), vocab, count-picker, katakana, exams, exam (+ exam-run, exam-result), launch, kanji, kanji-thi, kana, notebook, data, parts
+js/views/           lessons, lesson, flash, typing (+ word-setup), vocab, count-picker, katakana, exams, exam (+ exam-run, exam-result), solutions, launch, kanji, kanji-thi, kana, notebook, data, parts
 tests/              node --test
 scripts/memes.mjs   đọc danh sách ảnh meme (dùng cho dev server và lúc build)
 vercel.json         cấu hình Vercel (lệnh build, thư mục kết quả, header)

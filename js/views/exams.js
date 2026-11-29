@@ -176,6 +176,7 @@ export function mount(root, params) {
         { class: 'row mock-start' },
         h('button', { class: 'btn primary', type: 'button', onclick: () => start(null) }, full.parts.length > 1 ? 'Làm cả đề' : `Bắt đầu ${paper.title}`),
         full.parts.length > 1 && full.parts.map((p, i) => h('button', { class: 'btn', type: 'button', onclick: () => start([p.key]) }, `Chỉ phần ${i + 1}: `, h('span', { lang: 'ja' }, p.name))),
+        h('a', { class: 'btn', href: `#/solutions/${paper.id}` }, 'Xem lời giải'),
       ),
     );
   }

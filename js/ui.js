@@ -141,7 +141,7 @@ export const wordsTabs = active =>
 export const kanjiTabs = active =>
   tabRow('Các phần của mục Kanji và Katakana', [['kanji', 'Kanji'], ['kanjithi', 'Kanji hay thi'], ['katakana', 'Katakana']], active);
 export const testTabs = active =>
-  tabRow('Các phần của mục Luyện thi', [['exams', 'Thi thử N5'], ['notebook', 'Sổ lỗi sai']], active);
+  tabRow('Các phần của mục Luyện thi', [['exams', 'Thi thử N5'], ['solutions', 'Lời giải'], ['notebook', 'Sổ lỗi sai']], active);
 
 // Văn bản tiếng Nhật kèm furigana (chữ hiragana nhỏ phía trên chữ Hán) theo từ điển của app; on=false thì trả về chữ thường.
 // 【...】 là phần gạch chân trong đề. Chữ Hán chưa biết cách đọc để nguyên.

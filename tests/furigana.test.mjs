@@ -42,6 +42,34 @@ test('annotate: thứ trong tuần, ngày tháng, số và đơn vị đếm', (
   assert.equal(show('1000円'), '1000円[えん]');
 });
 
+test('annotate: từ ghép không đọc ghép từng chữ', () => {
+  assert.equal(show('一日中'), '一日中[いちにちじゅう]');
+  assert.equal(show('一日 あめ'), '一日[いちにち] あめ');
+  assert.equal(show('四月一日'), '四月[しがつ]一日[ついたち]');
+  assert.equal(show('一か月'), '一か月[いっかげつ]');
+  assert.equal(show('一かい 三がい 一ばん'), '一[いっ]かい 三[さん]がい 一[いち]ばん');
+  assert.equal(show('大学生 高校生 運転手'), '大学生[だいがくせい] 高校生[こうこうせい] 運転手[うんてんしゅ]');
+  assert.equal(show('午前中に 国際センター'), '午前中[ごぜんちゅう]に 国際[こくさい]センター');
+  assert.equal(show('今度 北口 体験'), '今度[こんど] 北口[きたぐち] 体験[たいけん]');
+  assert.equal(show('熱い 真ん中 何時間'), '熱[あつ]い 真ん中[まんなか] 何時間[なんじかん]');
+  assert.equal(show('馬さん'), '馬さん');
+});
+
+test('annotate: cách đọc đổi theo kana đứng sau', () => {
+  assert.equal(show('下に'), '下[した]に');
+  assert.equal(show('下ります'), '下[お]ります');
+  assert.equal(show('下さい'), '下[くだ]さい');
+  assert.equal(show('話を 話します'), '話[はなし]を 話[はな]します');
+  assert.equal(show('何と 何の 何を'), '何[なん]と 何[なん]の 何[なに]を');
+  assert.equal(show('消えます 消します'), '消[き]えます 消[け]します');
+});
+
+test('annotate: thứ viết bằng 曜 và thứ viết tắt trong danh sách', () => {
+  assert.equal(show('土曜日'), '土[ど]曜[よう]日[び]');
+  assert.equal(show('月・火'), '月[げつ]・火[か]');
+  assert.equal(show('月、水、金は'), '月[げつ]、水[すい]、金[きん]は');
+});
+
 test('annotate: chữ chưa biết cách đọc thì để nguyên, không đoán; câu toàn kana không đổi', () => {
   assert.equal(show('鬱'), '鬱');
   assert.equal(show('あさ ごはんを たべます。'), 'あさ ごはんを たべます。');
