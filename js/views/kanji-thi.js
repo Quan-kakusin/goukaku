@@ -1,4 +1,4 @@
-// Kanji hay thi: 81 từ chữ Hán nên thuộc trước kỳ thi. Trên cùng là bài trắc nghiệm (chọn số câu tuỳ ý), bên dưới là danh sách (trộn ngẫu nhiên, che cách đọc để tự kiểm tra).
+// Kanji hay thi: 76 từ chữ Hán đã bị hỏi trong các đề N5, nên thuộc trước kỳ thi. Trên cùng là bài trắc nghiệm (chọn số câu tuỳ ý), bên dưới là danh sách (trộn ngẫu nhiên, che cách đọc để tự kiểm tra).
 
 import { h, show, speakButton, kanjiTabs } from '../ui.js';
 import { KANJI_THI, KANJI_THI_GROUPS } from '../../data/kanji-thi.js';
@@ -32,7 +32,7 @@ export function mount(root) {
     root,
     kanjiTabs('kanjithi'),
     h('h1', null, 'Kanji hay thi'),
-    h('p', { class: 'muted' }, `${KANJI_THI.length} từ chữ Hán gặp nhiều trong các đề N5 lấy từ ngoài, thêm đủ bộ từ chỉ phương hướng. Dấu ⭐ (${STARS} từ) là từ đề hay bắt đọc hoặc viết: học trước.`),
+    h('p', { class: 'muted' }, `${KANJI_THI.length} từ chữ Hán đã bị hỏi cách đọc hoặc cách viết trong 7 đề N5 lấy từ ngoài, gồm đề 7/2024, 7/2025 và 12/2025. Dấu ⭐ (${STARS} từ) là từ bị hỏi nhiều đề hoặc ở đề mới: học trước.`),
     quiz,
     h('h2', null, `${KANJI_THI.length} từ`),
     listBox,
@@ -48,7 +48,7 @@ export function mount(root) {
         'li',
         { class: 'kata-row' },
         speakButton(w.kana),
-        h('span', { class: 'kata-word-cell' }, h('span', { class: 'kata-word', lang: 'ja' }, w.word), w.star && h('small', { class: 'muted', title: 'Hay bị hỏi trong đề' }, '⭐')),
+        h('span', { class: 'kata-word-cell' }, h('span', { class: 'kata-word', lang: 'ja' }, w.word), w.star && h('small', { class: 'muted', title: 'Nên học trước' }, '⭐')),
         reveal
           ? h('span', { class: 'kata-meaning' }, h('span', { lang: 'ja' }, w.kana), h('small', { class: 'muted' }, w.vi))
           : h('button', { class: 'btn small', type: 'button', onclick: () => { opened.add(w.word); draw(); } }, 'Hiện cách đọc'),
@@ -64,7 +64,7 @@ export function mount(root) {
           'select',
           { 'aria-label': 'Nhóm từ', onchange: e => { state.group = e.target.value; draw(); } },
           h('option', { value: 'all', selected: state.group === 'all' }, 'Mọi nhóm'),
-          h('option', { value: 'star', selected: state.group === 'star' }, '⭐ Hay bị hỏi'),
+          h('option', { value: 'star', selected: state.group === 'star' }, '⭐ Học trước'),
           ...KANJI_THI_GROUPS.map(g => h('option', { value: g, selected: state.group === g }, g)),
         ),
         h('label', { class: 'check', for: 'thi-hide' }, h('input', { type: 'checkbox', id: 'thi-hide', checked: state.hide, onchange: e => { state.hide = e.target.checked; opened.clear(); draw(); } }), h('span', null, 'Che cách đọc để tự kiểm tra')),

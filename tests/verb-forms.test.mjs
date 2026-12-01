@@ -24,7 +24,9 @@ test('chia đúng theo từng nhóm và các ngoại lệ', () => {
   assert.deepEqual(forms('話す'), ['話します', 'はなします', '話して', 'はなして']);
   assert.deepEqual(forms('立つ'), ['立ちます', 'たちます', '立って', 'たって']);
   assert.deepEqual(forms('読む'), ['読みます', 'よみます', '読んで', 'よんで']);
-  assert.deepEqual(forms('帰る'), ['帰ります', 'かえります', '帰って', 'かえって']);
+  assert.deepEqual(forms('走る'), ['走ります', 'はしります', '走って', 'はしって']);
+  assert.deepEqual(forms('下りる'), ['下ります', 'おります', '下りて', 'おりて']);
+  assert.deepEqual(forms('生まれる'), ['生まれます', 'うまれます', '生まれて', 'うまれて']);
   assert.deepEqual(forms('分かる'), ['分かります', 'わかります', '分かって', 'わかって']);
   assert.deepEqual(forms('食べる'), ['食べます', 'たべます', '食べて', 'たべて']);
   assert.deepEqual(forms('見る'), ['見ます', 'みます', '見て', 'みて']);
@@ -32,8 +34,8 @@ test('chia đúng theo từng nhóm và các ngoại lệ', () => {
 });
 
 test('ghi chú ngoại lệ chỉ hiện ở đúng từ', () => {
-  for (const [word, kana] of [['帰る', 'かえる'], ['走る', 'はしる'], ['入る', 'はいる']]) assert.match(verbNote(word, kana), /Nhìn giống nhóm 2/);
-  for (const [word, kana] of [['売る', 'うる'], ['作る', 'つくる'], ['分かる', 'わかる'], ['見る', 'みる']]) assert.doesNotMatch(verbNote(word, kana), /Nhìn giống/);
+  for (const [word, kana] of [['走る', 'はしる'], ['入る', 'はいる']]) assert.match(verbNote(word, kana), /Nhìn giống nhóm 2/);
+  for (const [word, kana] of [['分かる', 'わかる'], ['見る', 'みる'], ['下りる', 'おりる'], ['生まれる', 'うまれる']]) assert.doesNotMatch(verbNote(word, kana), /Nhìn giống/);
   assert.match(verbNote('行く', 'いく'), /ngoại lệ/);
   assert.equal(verbNote('高い', 'たかい'), '');
   assert.equal(verbNote('一つ', 'ひとつ'), '');

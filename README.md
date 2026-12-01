@@ -2,7 +2,7 @@
 
 **ja_paines** là web app học tiếng Nhật theo **25 bài của Minna no Nihongo (Sơ cấp 1)**: mỗi bài có Từ vựng, Ngữ pháp và Bài tập. Chạy hoàn toàn trên máy, không cần backend hay tài khoản.
 
-**Bài học và bài tập chỉ dùng kana** (hiragana, katakana, có khoảng trắng giữa các cụm như sách Minna). Chữ Hán học riêng ở mục **Kanji**: 80 chữ cần thiết nhất cho N5 và 81 từ **Kanji hay thi**.
+**Bài học và bài tập chỉ dùng kana** (hiragana, katakana, có khoảng trắng giữa các cụm như sách Minna). Chữ Hán học riêng ở mục **Kanji**: 80 chữ cần thiết nhất cho N5 và 76 từ **Kanji hay thi**.
 
 ## Chạy
 
@@ -58,7 +58,7 @@ Luôn mở đúng địa chỉ này: tiến độ lưu trong `localStorage` theo
 - **Nhập từ vựng của sách**: dán danh sách cho từng bài, hoặc thêm từng từ. Có thể ẩn các từ gợi ý của app để chỉ dùng từ của bạn.
 - **Furigana** (chữ hiragana nhỏ phía trên chữ Hán): mục Kanji hiện cách đọc chính trên từng chữ và furigana ở từ ví dụ; trong đề thi thử, chữ Hán trong câu hỏi, đáp án và đoạn văn tự có furigana theo từ vựng của app (công tắc "Hiện furigana" khi làm bài và khi xem lại, nhớ lựa chọn). Câu đọc kanji và viết kanji (問題1, 問題2) và phần luyện đọc ở mục Kanji **không** hiện furigana vì đó chính là đáp án. Chữ Hán app chưa biết cách đọc thì để nguyên, không đoán.
 - **Lời giải đề** (mục Luyện thi, tab thứ hai, hoặc nút "Xem lời giải" trên thẻ đề): xem sẵn đáp án và giải thích từng câu của mọi đề mà không cần làm đề, chia theo phần; câu nghe có file âm thanh hoặc nút nghe lại và lời thoại kèm bản dịch.
-- **Kanji hay thi** (mục Kanji/Kata, tab thứ hai): **81 từ** viết bằng chữ Hán, gồm 71 từ đếm được nhiều nhất trên 8 đề lấy từ ngoài (31 từ ⭐ hay bị hỏi đọc/viết) và 10 từ phương hướng thêm cho đủ cặp. Trắc nghiệm 4 đáp án hai chiều trộn lẫn (kanji → hiragana, hiragana → kanji), chọn số câu bất kỳ từ 1 đến 81; danh sách lọc theo nhóm hoặc ⭐, trộn ngẫu nhiên thứ tự (có nút Trộn lại), che cách đọc để tự kiểm tra. Dữ liệu ở `data/kanji-thi.js`. Câu hỏi về động từ (ở mục này và mục Kanji) giải thích thêm thể ます, thể て và cách chia theo nhóm; thêm động từ mới thì ghi nhóm vào `js/verb-forms.js`.
+- **Kanji hay thi** (mục Kanji/Kata, tab thứ hai): **76 từ** viết bằng chữ Hán đã bị hỏi cách đọc hoặc cách viết trong 7 đề lấy từ ngoài (7/2024, 7/2025, 12/2025 và đề web số 2, 6, 7/9, 8); 38 từ ⭐ nên học trước (hỏi ở 2 đề trở lên hoặc ở 3 đề 2024-2025). Trắc nghiệm 4 đáp án hai chiều trộn lẫn (kanji → hiragana, hiragana → kanji), chọn số câu bất kỳ từ 1 đến 76; danh sách lọc theo nhóm hoặc ⭐, trộn ngẫu nhiên thứ tự (có nút Trộn lại), che cách đọc để tự kiểm tra. Dữ liệu ở `data/kanji-thi.js`. Câu hỏi về động từ (ở mục này và mục Kanji) giải thích thêm thể ます, thể て và cách chia theo nhóm; thêm động từ mới thì ghi nhóm vào `js/verb-forms.js`.
 - **Kanji N5** (mục Kanji/Kata, 80 chữ cần thiết, có Hán Việt, âm On/Kun, từ ví dụ; trắc nghiệm có chấm điểm, giải chi tiết), **Kana**, **Tra từ** (lọc theo bài, tìm bằng kana, romaji, nghĩa hoặc cả chữ Hán gốc).
 - **Sổ lỗi sai**, **sao lưu** JSON và xuất sang Anki.
 - Giao diện sáng kiểu hoạt hình Family Guy (nền trời xanh, viền đen, ảnh meme sau mỗi câu đúng/sai; xem mục Meme), bàn phím là chính, theo WCAG 2.2 AA. Xem [docs/DESIGN.md](docs/DESIGN.md).
@@ -133,7 +133,7 @@ data/minna/         25 file bài (từ vựng + ngữ pháp + bài tập)
 data/lessons.js     ghép 25 bài thành LESSONS, VOCAB, GRAMMAR
 data/kanji-n5.js    kanji N5
 data/katakana-n5.js 59 từ katakana hay gặp trong đề N5 (nghĩa, từ gốc, nhóm)
-data/kanji-thi.js   81 từ Kanji hay thi
+data/kanji-thi.js   76 từ Kanji hay thi
 js/verb-forms.js    thể ます, thể て của động từ trong hai mục kanji (hiện ở lời giải thích)
 data/kanji-notes.js cấu tạo + mẹo nhớ của 80 chữ, nhóm chữ dễ nhầm
 vite.config.js      cấu hình Vite (thư mục public/, plugin danh sách meme)
@@ -142,7 +142,7 @@ js/progress.js      ngưỡng điểm "đạt"
 js/import.js        phân tích danh sách từ dán vào (hàm thuần)
 js/storage.js       lưu/đọc/kiểm tra dữ liệu trong localStorage
 js/mistakes.js      sổ lỗi sai
-js/quiz-set.js      bộ câu trắc nghiệm Kanji (80 chữ), Kanji hay thi (81 từ) và Katakana (59 từ), chọn số câu bất kỳ
+js/quiz-set.js      bộ câu trắc nghiệm Kanji (80 chữ), Kanji hay thi (76 từ) và Katakana (59 từ), chọn số câu bất kỳ
 js/questions.js     sinh câu hỏi trắc nghiệm (ngữ pháp cho Luyện đề, đọc kanji cho mục Kanji) và giải thích đáp án
 js/exercises.js     sinh bài tập từng bài (hàm thuần, id cố định, đáp án nhiễu gieo theo id)
 js/lesson-exercises.js danh mục bài tập của bài cho trang Bài tập, chọn/trộn câu

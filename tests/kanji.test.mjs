@@ -87,26 +87,25 @@ test('lưu trữ: dữ liệu cũ còn khoá srs vẫn nhập được, khoá đ
   assert.equal('srs' in normalize({ custom: [], srs: { 'kw:日': { box: 1, due: 1 } } }), false);
 });
 
-test('kanji hay thi: 81 từ không trùng, cách đọc toàn kana, 31 từ hay bị hỏi', () => {
-  assert.equal(KANJI_THI.length, 81);
-  assert.equal(KANJI_THI.filter(w => w.star).length, 31);
-  for (const key of ['word', 'kana', 'vi']) assert.equal(new Set(KANJI_THI.map(w => w[key])).size, 81, `trùng ${key}`);
+test('kanji hay thi: 76 từ không trùng, cách đọc toàn kana, 38 từ nên học trước', () => {
+  assert.equal(KANJI_THI.length, 76);
+  assert.equal(KANJI_THI.filter(w => w.star).length, 38);
+  for (const key of ['word', 'kana', 'vi']) assert.equal(new Set(KANJI_THI.map(w => w[key])).size, 76, `trùng ${key}`);
   for (const w of KANJI_THI) {
     assert.match(w.word, /\p{Script=Han}/u, w.word);
     assert.match(w.kana, /^[ぁ-ん]+$/, w.word);
   }
-  for (const w of ['上', '下', '左', '右', '前', '後ろ', '東', '西', '南', '北', '入口', '出口']) assert.ok(KANJI_THI.some(x => x.word === w), `thiếu ${w}`);
 });
 
 test('thiSet: đủ số câu, hai chiều, 4 đáp án, dựng lại được từ id, giải thích đáp án nhiễu đúng bộ từ', () => {
-  for (const n of [1, 20, 81, 500]) {
+  for (const n of [1, 20, 76, 500]) {
     const qs = thiSet(n);
-    assert.equal(qs.length, Math.min(n, 81));
+    assert.equal(qs.length, Math.min(n, 76));
     assert.equal(new Set(qs.map(q => q.id)).size, qs.length);
   }
   const kinds = new Set();
   for (let i = 0; i < 20; i += 1) {
-    for (const q of thiSet(81)) {
+    for (const q of thiSet(76)) {
       kinds.add(q.kind);
       assert.equal(new Set(q.choices).size, 4, q.id);
       assert.ok(q.choices.includes(q.answer));
@@ -123,6 +122,4 @@ test('kanji hay thi: đáp án nhiễu cùng chữ kana cuối khi bộ từ đ�
     const q = resolveQuestion(id);
     assert.ok(q.choices.every(c => c.endsWith(id.at(-1))), `${id}: ${q.choices.join()}`);
   }
-  const q = resolveQuestion('tk:書く');
-  assert.equal(q.choices.filter(c => c.endsWith('く')).length, 3, q.choices.join()); // bộ từ chỉ có 書く, 行く, 近く
 });

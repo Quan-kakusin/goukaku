@@ -1,9 +1,9 @@
 // Thể ます và thể て của các động từ trong hai mục kanji (data/kanji-n5.js, data/kanji-thi.js), để ghép vào lời giải thích (hàm thuần).
-// Nhóm động từ ghi tay vì nhìn đuôi không phân biệt được (帰る, 入る, 走る kết thúc giống nhóm 2 nhưng là nhóm 1).
+// Nhóm động từ ghi tay vì nhìn đuôi không phân biệt được (入る, 走る kết thúc giống nhóm 2 nhưng là nhóm 1).
 export const VERB_GROUP = {
   会う: 1, 言う: 1, 買う: 1, 行く: 1, 書く: 1, 聞く: 1, 話す: 1, 立つ: 1, 飲む: 1, 休む: 1, 読む: 1,
-  売る: 1, 帰る: 1, 作る: 1, 入る: 1, 走る: 1, 分かる: 1,
-  食べる: 2, 出る: 2, 見せる: 2, 見る: 2,
+  入る: 1, 走る: 1, 分かる: 1,
+  食べる: 2, 出る: 2, 見せる: 2, 見る: 2, 下りる: 2, 生まれる: 2,
   来る: 3,
 };
 

@@ -1,4 +1,4 @@
-// Bộ câu trắc nghiệm đơn giản cho Kanji (80 chữ), Kanji hay thi (81 từ) và Katakana (59 từ): chọn số câu bất kỳ, hai chiều trộn lẫn, 4 đáp án.
+// Bộ câu trắc nghiệm đơn giản cho Kanji (80 chữ), Kanji hay thi (76 từ) và Katakana (59 từ): chọn số câu bất kỳ, hai chiều trộn lẫn, 4 đáp án.
 // Kanji: mỗi chữ Hán ra đúng một câu, bằng một từ ví dụ của chữ đó. Nhìn kanji chọn cách đọc, hoặc nhìn cách đọc chọn kanji.
 // Kanji hay thi: mỗi từ ra một câu, hai chiều như Kanji.
 // Katakana: mỗi từ ra một câu. Nhìn katakana chọn nghĩa, hoặc nhìn nghĩa chọn katakana.
