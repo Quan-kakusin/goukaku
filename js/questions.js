@@ -128,7 +128,7 @@ export function kanjiQuestion(kw, rng) {
   };
 }
 
-// ---- Kanji: nghĩa + cách đọc → chọn đúng từ viết bằng kanji (luyện nhận mặt chữ) ----
+// ---- Kanji: cách đọc → chọn đúng từ viết bằng kanji (luyện nhận mặt chữ). Câu hỏi chỉ có tiếng Nhật, nghĩa tiếng Việt nằm ở giải thích ----
 // Đáp án nhiễu ưu tiên từ có chung chữ Hán hoặc cùng nhóm (日曜日 / 月曜日 / 火曜日), loại từ trùng cách đọc hoặc nghĩa.
 export function kanjiPickQuestion(kw, rng) {
   const others = shuffle(KANJI_WORDS.filter(x => x.word !== kw.word && x.kana !== kw.kana && x.vi !== kw.vi), rng);
@@ -139,7 +139,8 @@ export function kanjiPickQuestion(kw, rng) {
     id: `p:${kw.word}`,
     type: 'kanji',
     kind: 'kanjipick',
-    prompt: `${kw.kana} · ${kw.vi}`,
+    prompt: kw.kana,
+    promptLang: 'ja',
     hint: 'Chọn từ viết bằng kanji đúng',
     choices: shuffle([kw.word, ...wrong.map(x => x.word)], rng),
     answer: kw.word,
@@ -215,7 +216,8 @@ export function thiPickQuestion(w, rng) {
     ...thiBase(w),
     id: `tp:${w.word}`,
     kind: 'kanjipick',
-    prompt: `${w.kana} · ${w.vi}`,
+    prompt: w.kana,
+    promptLang: 'ja',
     hint: 'Chọn từ viết bằng kanji đúng',
     choices: shuffle([w.word, ...thiDistractors(w, rng, score).map(x => x.word)], rng),
     answer: w.word,

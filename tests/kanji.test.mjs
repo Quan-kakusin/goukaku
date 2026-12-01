@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { KANJI } from '../data/kanji-n5.js';
 import { KANJI_NOTES, CONFUSABLE } from '../data/kanji-notes.js';
 import { kanjiHvQuestion, resolveQuestion, confusablesOf, KINDS, KANJI_WORDS } from '../js/questions.js';
-import { kanjiQuestion, kanjiPickQuestion } from '../js/questions.js';
+import { kanjiQuestion, kanjiPickQuestion, thiReadingQuestion, thiPickQuestion } from '../js/questions.js';
 import { normalize, defaults } from '../js/storage.js';
 import { kanjiSet, kataSet, thiSet, clampCount } from '../js/quiz-set.js';
 import { KANJI_THI } from '../data/kanji-thi.js';
@@ -121,5 +121,17 @@ test('kanji hay thi: đáp án nhiễu cùng chữ kana cuối khi bộ từ đ�
   for (const id of ['tk:見る', 'tp:見る', 'tk:高い', 'tp:高い']) {
     const q = resolveQuestion(id);
     assert.ok(q.choices.every(c => c.endsWith(id.at(-1))), `${id}: ${q.choices.join()}`);
+  }
+});
+
+test('trắc nghiệm kanji: câu hỏi chỉ có tiếng Nhật, nghĩa tiếng Việt chỉ nằm ở giải thích', () => {
+  const cases = [
+    ...KANJI_WORDS.flatMap(w => [[w, kanjiQuestion(w, Math.random)], [w, kanjiPickQuestion(w, Math.random)]]),
+    ...KANJI_THI.flatMap(w => [[w, thiReadingQuestion(w, Math.random)], [w, thiPickQuestion(w, Math.random)]]),
+  ];
+  for (const [w, q] of cases) {
+    assert.ok(q.prompt === w.word || q.prompt === w.kana, `${q.id}: ${q.prompt}`);
+    assert.equal(q.promptLang, 'ja', q.id);
+    assert.ok(q.explain.includes(w.vi), q.id);
   }
 });
