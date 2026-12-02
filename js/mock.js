@@ -9,10 +9,11 @@ import de06 from '../data/jlpt/de-06.js';
 import de07 from '../data/jlpt/de-07.js';
 import de08 from '../data/jlpt/de-08.js';
 import de09 from '../data/jlpt/de-09.js';
+import de10 from '../data/jlpt/de-10.js';
 import onTap from '../data/jlpt/on-tap.js';
 import SCRIPT_VI from '../data/jlpt/script-vi.js';
 
-export const PAPERS = [de01, de02, de03, de04, de05, de06, de07, de08, de09, onTap];
+export const PAPERS = [de01, de02, de03, de04, de05, de06, de07, de08, de09, de10, onTap];
 export const getPaper = id => PAPERS.find(p => p.id === id) ?? null;
 
 // Thang điểm N5: 言語知識(文字・語彙・文法)・読解 120 điểm, 聴解 60 điểm. Đậu khi tổng ≥ 80 và mỗi phần ≥ mức sàn.
