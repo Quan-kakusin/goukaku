@@ -1,4 +1,4 @@
-// Kanji hay thi: 76 từ chữ Hán đã bị hỏi trong các đề N5, nên thuộc trước kỳ thi. Trên cùng là bài trắc nghiệm (chọn số câu tuỳ ý), bên dưới là danh sách (trộn ngẫu nhiên, che cách đọc để tự kiểm tra).
+// Kanji hay thi: 100 từ chữ Hán đã bị hỏi trong các đề N5, nên thuộc trước kỳ thi. Trên cùng là bài trắc nghiệm (chọn số câu tuỳ ý), bên dưới là danh sách (trộn ngẫu nhiên, che cách đọc để tự kiểm tra).
 
 import { h, show, speakButton, kanjiTabs } from '../ui.js';
 import { KANJI_THI, KANJI_THI_GROUPS } from '../../data/kanji-thi.js';
@@ -32,7 +32,7 @@ export function mount(root) {
     root,
     kanjiTabs('kanjithi'),
     h('h1', null, 'Kanji hay thi'),
-    h('p', { class: 'muted' }, `${KANJI_THI.length} từ chữ Hán đã bị hỏi cách đọc hoặc cách viết trong 7 đề N5 lấy từ ngoài, gồm đề 7/2024, 7/2025 và 12/2025. Dấu ⭐ (${STARS} từ) là từ bị hỏi nhiều đề hoặc ở đề mới: học trước.`),
+    h('p', { class: 'muted' }, `${KANJI_THI.length} từ chữ Hán đã bị hỏi cách đọc hoặc cách viết trong 8 đề N5 lấy từ ngoài, gồm đề 7/2024, 7/2025 và 12/2025. Dấu ⭐ (${STARS} từ) là từ bị hỏi nhiều đề hoặc ở đề mới: học trước.`),
     quiz,
     h('h2', null, `${KANJI_THI.length} từ`),
     listBox,

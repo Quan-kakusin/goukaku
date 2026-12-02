@@ -87,10 +87,10 @@ test('lưu trữ: dữ liệu cũ còn khoá srs vẫn nhập được, khoá đ
   assert.equal('srs' in normalize({ custom: [], srs: { 'kw:日': { box: 1, due: 1 } } }), false);
 });
 
-test('kanji hay thi: 76 từ không trùng, cách đọc toàn kana, 38 từ nên học trước', () => {
-  assert.equal(KANJI_THI.length, 76);
-  assert.equal(KANJI_THI.filter(w => w.star).length, 38);
-  for (const key of ['word', 'kana', 'vi']) assert.equal(new Set(KANJI_THI.map(w => w[key])).size, 76, `trùng ${key}`);
+test('kanji hay thi: 100 từ không trùng, cách đọc toàn kana, 42 từ nên học trước', () => {
+  assert.equal(KANJI_THI.length, 100);
+  assert.equal(KANJI_THI.filter(w => w.star).length, 42);
+  for (const key of ['word', 'kana', 'vi']) assert.equal(new Set(KANJI_THI.map(w => w[key])).size, 100, `trùng ${key}`);
   for (const w of KANJI_THI) {
     assert.match(w.word, /\p{Script=Han}/u, w.word);
     assert.match(w.kana, /^[ぁ-ん]+$/, w.word);
@@ -98,14 +98,14 @@ test('kanji hay thi: 76 từ không trùng, cách đọc toàn kana, 38 từ nê
 });
 
 test('thiSet: đủ số câu, hai chiều, 4 đáp án, dựng lại được từ id, giải thích đáp án nhiễu đúng bộ từ', () => {
-  for (const n of [1, 20, 76, 500]) {
+  for (const n of [1, 20, 100, 500]) {
     const qs = thiSet(n);
-    assert.equal(qs.length, Math.min(n, 76));
+    assert.equal(qs.length, Math.min(n, 100));
     assert.equal(new Set(qs.map(q => q.id)).size, qs.length);
   }
   const kinds = new Set();
   for (let i = 0; i < 20; i += 1) {
-    for (const q of thiSet(76)) {
+    for (const q of thiSet(100)) {
       kinds.add(q.kind);
       assert.equal(new Set(q.choices).size, 4, q.id);
       assert.ok(q.choices.includes(q.answer));
