@@ -2,11 +2,12 @@
 // Kanji: mỗi chữ Hán ra đúng một câu, bằng một từ ví dụ của chữ đó. Nhìn kanji chọn cách đọc, hoặc nhìn cách đọc chọn kanji.
 // Kanji hay thi: mỗi từ ra một câu, hai chiều như Kanji.
 // Katakana: mỗi từ ra một câu. Nhìn katakana chọn nghĩa, hoặc nhìn nghĩa chọn katakana.
+// Từ vựng (vocabSet): mỗi từ của các bài đã chọn ra một câu, nhìn từ chọn nghĩa hoặc nhìn nghĩa chọn từ.
 
 import { KANJI } from '../data/kanji-n5.js';
 import { KATAKANA } from '../data/katakana-n5.js';
 import { KANJI_THI } from '../data/kanji-thi.js';
-import { KANJI_WORDS, kanjiQuestion, kanjiPickQuestion, kataMeaningQuestion, kataWordQuestion, thiReadingQuestion, thiPickQuestion, pickN, shuffle } from './questions.js';
+import { KANJI_WORDS, kanjiQuestion, kanjiPickQuestion, kataMeaningQuestion, kataWordQuestion, thiReadingQuestion, thiPickQuestion, vocabQuestion, wordQuestion, pickN, shuffle } from './questions.js';
 
 // Số câu hợp lệ: số nguyên từ 1 tới total. Giá trị rác (rỗng, chữ) thì lấy fallback.
 export function clampCount(value, total, fallback = 20) {
@@ -44,4 +45,15 @@ export function thiSet(count = KANJI_THI.length, rng = Math.random) {
 
 export function kataSet(count = KATAKANA.length, rng = Math.random) {
   return pickN(KATAKANA, clampCount(count, KATAKANA.length), rng).map(k => (rng() < 0.5 ? kataMeaningQuestion(k, rng) : kataWordQuestion(k, rng)));
+}
+
+// Trắc nghiệm từ vựng của mục Từ vựng: mỗi từ một câu 4 đáp án. dir: 'mix' (trộn hai chiều) | 'meaning' (nhìn từ chọn nghĩa) | 'word' (nhìn nghĩa chọn từ).
+// deck: mọi từ để lấy đáp án nhiễu. Chiều đã chọn không ra được câu (từ đồng âm, thiếu đáp án nhiễu) thì đổi sang chiều kia, cả hai đều không được thì bỏ từ đó.
+export function vocabSet(words, deck, dir = 'mix', rng = Math.random) {
+  return words
+    .map(w => {
+      const meaningFirst = dir === 'meaning' || (dir === 'mix' && rng() < 0.5);
+      return meaningFirst ? vocabQuestion(w, deck, rng) ?? wordQuestion(w, deck, rng) : wordQuestion(w, deck, rng) ?? vocabQuestion(w, deck, rng);
+    })
+    .filter(Boolean);
 }

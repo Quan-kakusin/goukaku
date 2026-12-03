@@ -80,3 +80,24 @@ test('pickWords: tắt trộn thì giữ thứ tự trong sách (theo bài tăng
   assert.notDeepEqual(mixed.map(w => w.id), ordered.map(w => w.id));
   assert.deepEqual(pickWords({ deck: VOCAB, lessons: [1], count: 5, rng: seeded(1), shuffle: false }).map(w => w.id), ordered.filter(w => w.lesson === 1).slice(0, 5).map(w => w.id), 'lấy từ đầu bài');
 });
+
+test('vocabSet: trắc nghiệm từ vựng, mỗi từ tối đa một câu 4 đáp án, đúng chiều đã chọn, dựng lại được từ id', async () => {
+  const { vocabSet } = await import('../js/quiz-set.js');
+  const { resolveQuestion } = await import('../js/questions.js');
+  const words = pickWords({ deck: VOCAB, lessons: [1, 2, 3], count: 'all', rng: seeded(2), scope: 'common' });
+  for (const dir of ['mix', 'meaning', 'word']) {
+    const qs = vocabSet(words, VOCAB, dir, seeded(3));
+    assert.ok(qs.length >= words.length - 3, `${dir}: ${qs.length}/${words.length}`);
+    assert.equal(new Set(qs.map(q => q.ref.wordId)).size, qs.length);
+    for (const q of qs) {
+      assert.equal(q.choices.length, 4);
+      assert.equal(new Set(q.choices).size, 4);
+      assert.ok(q.choices.includes(q.answer));
+      assert.ok(resolveQuestion(q.id, { deck: VOCAB }));
+    }
+    // vài từ trùng cách viết với từ khác (こちら, どちら) không hỏi nghĩa được nên đổi sang chiều kia
+    if (dir !== 'mix') assert.ok(qs.filter(q => q.kind === dir).length >= qs.length * 0.85);
+  }
+  const mix = vocabSet(words, VOCAB, 'mix', seeded(4));
+  assert.ok(mix.some(q => q.kind === 'meaning') && mix.some(q => q.kind === 'word'));
+});

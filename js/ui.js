@@ -137,7 +137,7 @@ function tabRow(label, items, active) {
 }
 
 export const wordsTabs = active =>
-  tabRow('Các phần của mục Từ vựng', [['flash', 'Thẻ flash'], ['typing', 'Gõ romaji'], ['vocab', 'Tra từ'], ['counting', 'Số đếm']], active);
+  tabRow('Các phần của mục Từ vựng', [['flash', 'Thẻ flash'], ['wordquiz', 'Trắc nghiệm'], ['typing', 'Gõ romaji'], ['vocab', 'Tra từ'], ['counting', 'Số đếm']], active);
 export const kanjiTabs = active =>
   tabRow('Các phần của mục Kanji và Katakana', [['kanji', 'Kanji'], ['kanjithi', 'Kanji hay thi'], ['katakana', 'Katakana']], active);
 export const testTabs = active =>

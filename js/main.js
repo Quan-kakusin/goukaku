@@ -2,6 +2,7 @@ import { h, toast } from './ui.js';
 import { loadMemes } from './insights.js';
 import * as flash from './views/flash.js';
 import * as typing from './views/typing.js';
+import * as wordquiz from './views/word-quiz.js';
 import * as exams from './views/exams.js';
 import * as exam from './views/exam.js';
 import * as vocab from './views/vocab.js';
@@ -19,7 +20,7 @@ import * as data from './views/data.js';
 // Tab chỉ hiện favicon: tiêu đề là một ký tự trống (U+2800), vì tiêu đề rỗng thì trình duyệt hiện địa chỉ localhost
 const TAB_TITLE = '\u2800';
 
-// nav: mục sáng lên trên thanh điều hướng. 6 mục: Bài học · Từ vựng (thẻ flash, gõ romaji, tra từ, bảng số đếm) · Chữ viết (kana) · Kanji (kanji, kanji hay thi, katakana) · Luyện thi (thi thử N5, lời giải đề, sổ lỗi sai) · Cài đặt. Không có trang chủ: mở app là vào danh sách bài.
+// nav: mục sáng lên trên thanh điều hướng. 6 mục: Bài học · Từ vựng (thẻ flash, trắc nghiệm, gõ romaji, tra từ, bảng số đếm) · Chữ viết (kana) · Kanji (kanji, kanji hay thi, katakana) · Luyện thi (thi thử N5, lời giải đề, sổ lỗi sai) · Cài đặt. Không có trang chủ: mở app là vào danh sách bài.
 // Đường dẫn có tham số: #/lesson/7/grammar → view "lesson" nhận ["7", "grammar"]; #/exam/run, #/exam/result/<id>.
 const routes = {
   exams: { view: exams, title: 'Thi thử N5', nav: 'test' },
@@ -29,6 +30,7 @@ const routes = {
   vocab: { view: vocab, title: 'Tra từ', nav: 'words' },
   flash: { view: flash, title: 'Thẻ flash', nav: 'words' },
   typing: { view: typing, title: 'Gõ romaji', nav: 'words' },
+  wordquiz: { view: wordquiz, title: 'Trắc nghiệm từ vựng', nav: 'words' },
   counting: { view: counting, title: 'Số đếm', nav: 'words' },
   katakana: { view: katakana, title: 'Katakana', nav: 'kanji' },
   kanji: { view: kanji, title: 'Kanji', nav: 'kanji' },

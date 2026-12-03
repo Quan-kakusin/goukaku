@@ -31,6 +31,7 @@ export function mount(root) {
         intro: 'Lật thẻ để xem đáp án, rồi tự đánh giá mình nhớ hay chưa. Cuối lượt có thống kê và có thể học lại những thẻ chưa nhớ.',
         extra: [h('div', { class: 'field' }, h('label', { for: 'fc-front' }, 'Mặt trước của thẻ'), front)],
         startLabel: 'Bắt đầu lật thẻ',
+        mainFilter: true,
         onStart: (words, info) => session(words, { front: front.value, ...info }),
       }),
     );
