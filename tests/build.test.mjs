@@ -23,7 +23,7 @@ test.after(() => cached && rmSync(cached.dir, { recursive: true, force: true }))
 
 test('build tạo bản tĩnh đầy đủ: trang, JS/CSS đã gom, logo; không kèm tests/docs/scripts', () => {
   const { dist } = buildOnce();
-  for (const f of ['index.html', 'logo.png', 'logo.svg']) assert.ok(existsSync(join(dist, f)), `thiếu ${f}`);
+  for (const f of ['index.html', 'logo.png', 'art/hero.webp', 'icons/home.webp']) assert.ok(existsSync(join(dist, f)), `thiếu ${f}`);
   const assets = readdirSync(join(dist, 'assets'));
   assert.ok(assets.some(f => f.endsWith('.js')) && assets.some(f => f.endsWith('.css')), 'thiếu JS/CSS đã gom');
   for (const f of ['tests', 'docs', 'scripts', 'package.json', 'node_modules', 'js', 'css', 'data']) assert.ok(!existsSync(join(dist, f)), `không được đưa ${f} lên host`);

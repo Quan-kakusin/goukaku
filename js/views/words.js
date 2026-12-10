@@ -9,6 +9,7 @@ import { tally, statusOf, getMemory } from '../progress.js';
 import { getSelection, setSelection, getStudyOpts, setStudyOpts } from '../prefs.js';
 import { shuffle } from '../questions.js';
 import { romajiOf } from '../romaji.js';
+import { senseList } from './word-parts.js';
 import { startExam } from '../exam-session.js';
 import { startStudy } from '../study-session.js';
 import { parseVocabLines, IMPORT_HELP } from '../import.js';
@@ -72,15 +73,14 @@ function workspace(root, deck, firstKind = 'all') {
   // ----- Hàng của một mục -----
   function row(c, memory) {
     const custom = String(c.id).startsWith('c:');
-    const sub = [c.deck === 'vocab' && c.kanji && c.kanji !== c.kana ? c.kanji : '', c.deck === 'kanji' ? `${c.hv} · ${c.on} · ${c.kun}` : '', c.deck === 'vocab' ? romajiOf(c) : '']
-      .filter(Boolean)
-      .join(' · ');
+    const written = c.deck === 'vocab' && c.kanji && c.kanji !== c.kana ? c.kanji : '';
+    const sub = c.deck === 'kanji' ? [c.hv, c.on, c.kun].filter(Boolean).join(' · ') : romajiOf(c);
     return h(
       'li',
       { class: 'cv' },
       h('i', { class: `dot ${statusOf(memory, c.id)}`, title: { new: 'Chưa học', learning: 'Đang nhớ', mastered: 'Đã thuộc' }[statusOf(memory, c.id)] }),
-      h('span', null, h('span', { class: 'vword', lang: 'ja' }, c.word), h('span', { class: 'vsub', lang: 'ja' }, sub)),
-      h('span', { class: 'vmean' }, c.deck === 'kanji' && h('span', { class: 'chip kind' }, 'Kanji'), c.deck === 'kanji' && ' ', c.vi),
+      h('span', { class: 'vhead' }, h('span', { class: 'vword', lang: 'ja' }, c.word), written && h('span', { class: 'vkanji', lang: 'ja' }, written), h('span', { class: 'vsub', lang: 'ja' }, sub)),
+      h('div', { class: 'vmean' }, c.deck === 'kanji' && h('span', { class: 'chip kind' }, 'Kanji'), senseList(c.vi)),
       h(
         'span',
         null,
@@ -203,7 +203,7 @@ function workspace(root, deck, firstKind = 'all') {
     const cards = pool();
     const n = cards.length;
     const go = (label, sub, mode) =>
-      h('button', { class: mode === 'flash' ? 'btn primary' : 'btn', type: 'button', disabled: n === 0, onclick: () => start(mode) }, h('img', { src: `/icons/${mode}.svg`, alt: '', width: 30, height: 30 }), label, h('small', null, sub));
+      h('button', { class: mode === 'flash' ? 'btn primary' : 'btn', type: 'button', disabled: n === 0, onclick: () => start(mode) }, h('img', { src: `/icons/${mode}.webp`, alt: '', width: 30, height: 30 }), label, h('small', null, sub));
 
     const countSel = h(
       'select',
@@ -245,7 +245,7 @@ function workspace(root, deck, firstKind = 'all') {
     if (mode === 'typing') {
       const items = deck.typingItems(cards);
       if (!items.length) return toast('Nhóm đã chọn chưa có mục nào để gõ.');
-      return startStudy({ mode, deck: deck.id, label, items, note: deck.typingNote, back: '#/words' });
+      return startStudy({ mode, deck: deck.id, label, items, back: '#/words' });
     }
     const questions = deck.quiz(cards, { count: opts.count });
     if (!questions.length) return toast('Nhóm đã chọn chưa ra được câu hỏi nào.');

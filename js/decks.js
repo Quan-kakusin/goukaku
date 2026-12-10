@@ -91,7 +91,6 @@ const N4_DECK = {
       ...KANJI_WORDS.filter(w => chars.includes(w.kanji)).map(w => ({ id: `kj:${w.kanji}`, word: w.word, kana: w.kana, vi: w.vi, kj: true })),
     ];
   },
-  typingNote: 'Xem nghĩa tiếng Việt (hoặc chữ Hán) rồi gõ bằng romaji, ô nhập tự đổi sang kana. Ví dụ 火曜日 → かようび.',
 };
 
 export const DECKS = [N4_DECK];

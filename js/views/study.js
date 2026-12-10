@@ -10,11 +10,16 @@ import { romajiOf } from '../romaji.js';
 import { convertInput, finalizeKana } from '../ime.js';
 import { verdict } from '../exam.js';
 import { encouragement } from '../insights.js';
+import { senseList, exampleLine, answerBox } from './word-parts.js';
+import { studyDeco } from './deco.js';
+import { studyInfo } from '../explain.js';
+import { KANJI_N4 } from '../../data/n4.js';
 
 
-const SHOW_CORRECT_MS = 1800;
-const SHOW_RETYPE_MS = 1500;
-const SHOW_REVEAL_MS = 3500;
+// Đủ lâu để đọc hộp đáp án; Enter thì đi tiếp ngay
+const SHOW_CORRECT_MS = 3000;
+const SHOW_RETYPE_MS = 3000;
+const SHOW_REVEAL_MS = 5000;
 
 export function mount(root) {
   const cfg = takeStudy();
@@ -43,35 +48,50 @@ function flash(root, cfg) {
 
   const live = h('div', { class: 'sr-only', role: 'status', 'aria-live': 'polite' });
   const bar = h('div', { class: 'progress-fill' });
+  const deco = studyDeco('flash');
   const card = h('div', { class: 'flashcard' });
   const controls = h('div', { class: 'fc-actions' });
   const side = h('div', { class: 'segmented', role: 'group', 'aria-label': 'Mặt trước của thẻ' });
 
-  const wordBig = c =>
-    c.deck === 'kanji'
-      ? h('div', { class: 'fc-word grid', lang: 'ja' }, h('span', null, c.word))
-      : h('div', { class: `fc-word${[...c.word].length > 5 ? ' long' : ''}`, lang: 'ja' }, c.word);
-  const reading = c => h('div', { class: 'fc-sub' }, speakButton(c.kana), c.kana !== c.word && h('span', { lang: 'ja' }, c.kana), h('span', { class: 'romaji' }, romajiOf(c)));
-  // Mặt Nhật: chỉ chữ (đoán nghĩa / cách đọc). Mặt sau của thẻ Nhật → Việt thêm cách đọc rồi nghĩa.
-  const jpFront = c => [wordBig(c), h('div', { class: 'fc-sub' }, speakButton(c.kana))];
-  const jpFull = c => [wordBig(c), reading(c)];
-  const viBlock = c => [h('div', { class: 'fc-meaning' }, c.vi)];
-  const extras = c => {
-    const rows = [];
+  // ---- Các khối của thẻ ----
+  // Chữ Nhật luôn nằm trên một dòng: cỡ chữ co theo số ký tự (--chars)
+  const big = text => h('div', { class: 'fc-jp', lang: 'ja', style: `--chars:${Math.max(3, [...text].length)}` }, text);
+  const sound = c => h('div', { class: 'fc-sound' }, speakButton(c.kana), flipped && h('span', null, romajiOf(c)));
+  const written = c => (c.kanji && c.kanji !== c.kana ? c.kanji : c.word);
+
+  // Khung chữ Nhật: mặt trước chỉ có chữ; sau khi lật thêm cách viết chữ Hán, cách đọc và (kanji) âm Hán Việt, On, Kun
+  const hero = c => {
     if (c.deck === 'kanji') {
-      rows.push(['Hán Việt', c.hv, false, true], ['On', c.on, true, true], ['Kun', c.kun, true, true]);
-      if (c.parts) rows.push(['Cấu tạo', c.parts]);
-      if (c.note) rows.push(['Mẹo nhớ', c.note]);
-      if (c.words?.length) rows.push(['Ví dụ', c.words.slice(0, 3).map(w => `${w.word} (${w.kana})`).join(' · '), true]);
-    } else if (c.deck === 'vocab') {
-      if (c.kanji && c.kanji !== c.kana) rows.push(['Chữ Hán', c.kanji, true]);
-      if (c.type) rows.push(['Loại từ', c.type]);
+      return h(
+        'div',
+        { class: 'fc-hero kanji' },
+        h('div', { class: 'fc-box', lang: 'ja' }, h('span', null, c.word)),
+        flipped
+          ? h('div', { class: 'fc-read' }, h('strong', null, c.hv), h('dl', null, h('dt', null, 'On'), h('dd', { lang: 'ja' }, c.on || '–'), h('dt', null, 'Kun'), h('dd', { lang: 'ja' }, c.kun || '–')), sound(c))
+          : sound(c),
+        flipped && examples(c),
+      );
     }
-    return rows.length ? h('div', { class: 'fc-extra' }, ...rows.map(([k, v, ja, short]) => h('div', { class: short ? 'short' : undefined }, h('b', null, `${k}: `), h('span', { lang: ja ? 'ja' : undefined }, v)))) : null;
+    if (!flipped) return h('div', { class: 'fc-hero' }, big(c.word), sound(c));
+    const text = written(c);
+    // cách đọc, nút nghe và romaji chung một dòng phía trên chữ
+    return h('div', { class: 'fc-hero' }, h('div', { class: 'fc-sound' }, speakButton(c.kana), text !== c.kana && h('span', { class: 'fc-ruby', lang: 'ja' }, c.kana), h('span', null, romajiOf(c))), big(text));
   };
+
+  const block = (title, cls, ...kids) => h('section', { class: `fc-block ${cls}` }, h('h3', null, title), ...kids);
+  const meaning = c => block('Nghĩa', 'fc-mean', senseList(c.vi));
+  // Cột bên phải: câu ví dụ có tô từ đang học (từ vựng) hoặc cấu tạo và mẹo nhớ (kanji)
+  const aside = c => {
+    if (c.deck === 'kanji') return (c.parts || c.note) && block('Mẹo nhớ', '', c.parts && h('p', { class: 'fc-parts', lang: 'ja' }, c.parts), c.note && h('p', { class: 'fc-note' }, c.note));
+    if (!c.ex) return null;
+    return block('Ví dụ', '', exampleLine(c.ex, [c.kana, c.kanji, c.word]), h('p', { class: 'fc-ex-vi' }, speakButton(c.ex), h('span', null, c.exVi)));
+  };
+  const examples = c =>
+    c.deck === 'kanji' && c.words?.length > 0 && h('ul', { class: 'fc-words' }, ...c.words.slice(0, 3).map(w => h('li', null, h('b', { lang: 'ja' }, w.word), h('span', { lang: 'ja' }, w.kana), h('small', null, w.vi))));
 
   function answer(known) {
     const c = cards[idx];
+    if (known) deco.cheer();
     recordReview(c.id, known);
     results.push({ word: c, known });
     idx += 1;
@@ -89,14 +109,12 @@ function flash(root, cfg) {
     const c = cards[idx];
     bar.style.width = `${(idx / cards.length) * 100}%`;
     for (const b of side.children) b.setAttribute('aria-pressed', String((b.dataset.side === front)));
-    const faceFront = front === 'jp' ? jpFront(c) : viBlock(c);
-    const faceBack = front === 'jp' ? [reading(c), ...viBlock(c)] : jpFull(c);
     card.classList.toggle('flipped', flipped);
+    const extra = flipped && aside(c);
     fill(
       card,
-      h('div', { class: 'card-top' }, h('span', { class: 'chip' }, `Thẻ ${idx + 1}/${cards.length}`), h('span', { class: 'chip' }, flipped ? 'Mặt sau' : 'Mặt trước')),
-      h('div', { class: 'fc-face' }, ...faceFront),
-      flipped && h('div', { class: 'fc-face back' }, ...faceBack, extras(c), c.ex && c.deck === 'vocab' && h('div', { class: 'fc-example' }, h('div', { lang: 'ja' }, c.ex), h('div', { class: 'muted' }, c.exVi))),
+      h('div', { class: 'card-top' }, h('span', { class: 'chip' }, `Thẻ ${idx + 1}/${cards.length}`), h('span', { class: 'chip' }, flipped ? c.type || (c.deck === 'kanji' ? 'Kanji' : 'Từ vựng') : 'Mặt trước')),
+      ...(flipped ? [hero(c), h('div', { class: extra ? 'fc-detail' : 'fc-detail one' }, meaning(c), extra)] : [front === 'jp' ? hero(c) : meaning(c)]).filter(Boolean),
     );
     fill(
       controls,
@@ -163,12 +181,13 @@ function flash(root, cfg) {
 
   show(
     root,
-    back(cfg),
-    h('div', { class: 'study-head' }, h('div', null, h('p', { class: 'eyebrow' }, `Thẻ lật · ${cfg.label}`), h('h1', null, 'Lật thẻ')), side),
+    h('div', { class: 'study-head slim' }, h('div', { class: 'row' }, back(cfg), h('p', { class: 'eyebrow' }, `Thẻ lật · ${cfg.label}`)), side),
+    h('h1', { class: 'sr-only' }, 'Lật thẻ'),
     h('div', { class: 'progress' }, bar),
     card,
     controls,
     live,
+    deco,
   );
   draw();
   return stop;
@@ -218,6 +237,16 @@ function typing(root, cfg) {
   const live = h('div', { class: 'sr-only', role: 'status', 'aria-live': 'polite' });
   const bar = h('div', { class: 'progress-fill' });
   const card = h('div', { class: 'typing-card' });
+  const deco = studyDeco('typing');
+
+  // Thông tin cho hộp đáp án. Mục kanji có id 'kj:<chữ>', mục từ vựng mang sẵn đủ dữ liệu.
+  const infoOf = w => {
+    const info =
+      kjOf(w) && String(w.id).startsWith('kj:')
+        ? studyInfo({ ref: { word: w.word } }, { kanjiWords: [{ ...w, kanji: w.id.slice(3) }], kanji: KANJI_N4 })
+        : studyInfo({ ref: { wordId: w.id } }, { words: [w] });
+    return info && { ...info, romaji: romajiOf(w) };
+  };
 
   function record(outcome) {
     if (recorded) return;
@@ -239,7 +268,7 @@ function typing(root, cfg) {
   function draw() {
     const w = words[idx];
     bar.style.width = `${(idx / words.length) * 100}%`;
-    const input = h('input', { type: 'text', id: 'ty-input', class: 'typing-input', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-describedby': 'ty-feedback', 'aria-label': kjOf(w) ? 'Gõ cách đọc bằng romaji' : 'Gõ từ tiếng Nhật bằng romaji', lang: 'ja' });
+    const input = h('input', { type: 'text', id: 'ty-input', class: 'typing-input', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-describedby': 'ty-feedback', 'aria-label': kjOf(w) ? 'Gõ cách đọc bằng romaji' : 'Gõ từ tiếng Nhật bằng romaji', placeholder: kjOf(w) ? 'Gõ cách đọc bằng romaji' : 'Gõ romaji, tự đổi sang kana', lang: 'ja' });
     let composing = false;
     input.addEventListener('compositionstart', () => { composing = true; });
     input.addEventListener('compositionend', () => { composing = false; hold(); });
@@ -252,6 +281,8 @@ function typing(root, cfg) {
     let shown = { raw: '', text: '' };
     input.addEventListener('input', () => {
       if (hold() || composing) return;
+      input.classList.remove('wrong', 'miss');
+      input.removeAttribute('aria-invalid');
       shown = convertInput(input.value, shown, { target: w.kana });
       if (shown.text !== input.value) {
         input.value = shown.text;
@@ -281,7 +312,9 @@ function typing(root, cfg) {
       input.classList.add('wrong');
       check.hidden = skip.hidden = reveal.hidden = true;
       again.hidden = false;
-      fill(feedback, h('p', { class: 'result ng', lang: 'ja' }, `Đáp án: ${w.kana} (${romajiOf(w)})`), h('p', { class: 'muted' }, 'Ghi nhớ nhé, đáp án sẽ ẩn đi rồi bạn gõ lại từ này.'));
+      fill(feedback, answerBox({ ok: false, head: [h('span', null, 'Đáp án'), h('span', { class: 'muted' }, 'Ghi nhớ nhé, lát nữa ẩn đi để bạn gõ lại.')], info: infoOf(w), plain: `${w.kana} (${romajiOf(w)})` }));
+      again.focus({ preventScroll: true });
+      feedback.scrollIntoView({ block: 'nearest' });
       timer = setTimeout(endReveal, SHOW_REVEAL_MS);
     }
 
@@ -291,24 +324,24 @@ function typing(root, cfg) {
       frozen = null;
       input.value = '';
       shown = { raw: '', text: '' };
-      input.classList.remove('wrong');
+      input.classList.remove('wrong', 'miss');
       check.hidden = skip.hidden = reveal.hidden = false;
       again.hidden = true;
       fill(feedback, h('p', { class: 'muted' }, 'Gõ lại từ vừa xem. Đáp án đã được ẩn.'));
       input.focus();
     }
 
-    function done(message, ms) {
+    function done(ms) {
       state = 'done';
+      deco.cheer();
       frozen = input.value;
-      input.classList.remove('wrong');
+      input.classList.remove('wrong', 'miss');
       input.classList.add('right');
       check.hidden = skip.hidden = reveal.hidden = true;
       goNext.hidden = false;
-      fill(
-        feedback,
-        h('div', { class: 'feedback-row' }, message, h('div', { class: 'feedback-text' }, h('p', { class: 'answer-line', lang: 'ja' }, kjOf(w) ? `${w.word} = ${w.kana} · ${w.vi}` : `${w.word} · ${w.vi}`), h('p', { class: 'muted' }, 'Tự sang từ kế sau ít giây.'))),
-      );
+      fill(feedback, answerBox({ ok: true, head: [mark(true), h('span', { class: 'muted' }, 'Tự sang từ kế sau ít giây.')], info: infoOf(w), plain: `${w.word} · ${w.vi}` }));
+      goNext.focus({ preventScroll: true });
+      feedback.scrollIntoView({ block: 'nearest' });
       clear();
       timer = setTimeout(next, ms);
     }
@@ -330,26 +363,32 @@ function typing(root, cfg) {
           // Chỉ có nghĩa tiếng Việt để đoán nên nhận cả từ khác cùng nghĩa trong bộ đang luyện
           if (isCorrect(value, w) || words.some(x => x !== w && x.vi === w.vi && isCorrect(value, x))) {
             record(tries === 0 ? 'first' : 'retry');
-            done(mark(true), tries === 0 ? SHOW_CORRECT_MS : SHOW_RETYPE_MS);
+            done(tries === 0 ? SHOW_CORRECT_MS : SHOW_RETYPE_MS);
             return;
           }
           tries += 1;
           input.value = '';
           shown = { raw: '', text: '' };
           input.setAttribute('aria-invalid', 'true');
-          fill(feedback, h('div', { class: 'feedback-row' }, mark(false)));
+          input.classList.remove('miss');
+          void input.offsetWidth; // chạy lại hiệu ứng rung khi sai liên tiếp
+          input.classList.add('wrong', 'miss');
+          fill(feedback, h('p', { class: 'ty-miss' }, mark(false), h('span', null, 'Bạn gõ ', h('strong', { lang: 'ja' }, value), '. Thử lại nhé.')));
           input.focus();
         },
       },
       input,
-      h('div', { class: 'row' }, check, skip, reveal, goNext, again),
+      h('div', { class: 'ty-actions' }, skip, reveal, check, goNext, again),
       feedback,
     );
 
+    const asked = kjOf(w)
+      ? h('div', { class: 'ty-prompt' }, h('div', { class: 'fc-jp', lang: 'ja', style: `--chars:${Math.max(3, [...w.word].length)}` }, w.word), senseList(w.vi, { hideJa: true }))
+      : h('div', { class: 'ty-prompt' }, senseList(w.vi, { hideJa: true }));
     fill(
       card,
-      h('div', { class: 'card-top' }, h('span', { class: 'chip' }, `Từ ${idx + 1}/${words.length}`), h('span', { class: 'chip' }, cfg.label)),
-      kjOf(w) ? h('div', null, h('div', { class: 'fc-meaning kanji-prompt', lang: 'ja' }, w.word), h('p', { class: 'muted' }, w.vi)) : h('div', { class: 'fc-meaning' }, w.vi),
+      h('div', { class: 'card-top' }, h('span', { class: 'chip' }, `Từ ${idx + 1}/${words.length}`), h('span', { class: 'chip' }, w.type || (kjOf(w) ? 'Đọc kanji' : 'Từ vựng'))),
+      asked,
       form,
     );
     input.focus();
@@ -391,12 +430,12 @@ function typing(root, cfg) {
 
   show(
     root,
-    back(cfg),
-    h('div', { class: 'study-head' }, h('div', null, h('p', { class: 'eyebrow' }, `Gõ romaji · ${cfg.label}`), h('h1', null, 'Gõ romaji'))),
-    cfg.note && h('p', { class: 'muted' }, cfg.note),
+    h('div', { class: 'study-head slim' }, h('div', { class: 'row' }, back(cfg), h('p', { class: 'eyebrow' }, `Gõ romaji · ${cfg.label}`))),
+    h('h1', { class: 'sr-only' }, 'Gõ romaji'),
     h('div', { class: 'progress' }, bar),
     card,
     live,
+    deco,
   );
   draw();
   return stop;

@@ -61,7 +61,7 @@ export function mount(root) {
         h(
           'div',
           { class: 'row' },
-          h('button', { class: 'btn primary', type: 'button', onclick: () => download(`goukaku-${stamp()}.json`, JSON.stringify(s, null, 2), 'application/json') }, 'Xuất dữ liệu (JSON)'),
+          h('button', { class: 'btn primary', type: 'button', onclick: () => download(`lumj-${stamp()}.json`, JSON.stringify(s, null, 2), 'application/json') }, 'Xuất dữ liệu (JSON)'),
           importBtn,
           fileInput,
         ),
@@ -78,7 +78,7 @@ export function mount(root) {
             type: 'button',
             onclick: () => {
               const lines = getDeck().map(w => [w.word, w.kana, w.vi, w.ex, w.exVi, w.lesson ? `Bài ${w.lesson}` : ''].map(oneLine).join('\t'));
-              download('goukaku-anki.txt', lines.join('\n'), 'text/plain');
+              download('lumj-anki.txt', lines.join('\n'), 'text/plain');
             },
           },
           'Xuất cho Anki (.txt)',

@@ -1,4 +1,4 @@
-# Goukaku (ja_paines)
+# lumj (ja_paines)
 
 Web app **ôn từ vựng và luyện thi JLPT**, chỉ làm hai việc đó:
 
@@ -103,7 +103,7 @@ js/furigana.js, ime.js, romaji.js, kana-data.js, verb-forms.js, tts.js, insights
 js/views/            home, words (chọn bài và học), study (thẻ lật, gõ), exams, exam (+ exam-run, exam-result), solutions, notebook, history, settings
 tests/               node --test
 vercel.json          cấu hình Vercel (lệnh build, thư mục kết quả, header)
-public/              file tĩnh chép nguyên vào bản build (logo.svg: hoa anh đào, logo.png: bản ảnh cho biểu tượng trang)
+public/              file tĩnh chép nguyên vào bản build (logo, icon và tranh 3D, sinh bằng scripts/clay/build.mjs)
 ```
 
 ## Test

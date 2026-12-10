@@ -111,7 +111,7 @@ export function mount(root) {
           h(
             'section',
             { class: 'card empty-state' },
-            h('div', { class: 'empty-art' }, h('img', { src: '/icons/exam.svg', alt: '', width: 112, height: 112 })),
+            h('div', { class: 'empty-art' }, h('img', { src: '/icons/exam.webp', alt: '', width: 112, height: 112 })),
             h('h2', null, 'Chưa có đề thi'),
             h('p', { class: 'muted' }, `Đề thi thử ${level.toUpperCase()} đang được chuẩn bị. Khi có đề, bạn sẽ làm cả đề hoặc từng phần, có đồng hồ và lời giải chi tiết từng câu.`),
           ),

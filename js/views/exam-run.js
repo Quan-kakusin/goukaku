@@ -9,8 +9,12 @@ import { takePending, setLast } from '../exam-session.js';
 import { toItem, makeEntry, formatDuration, spokenDuration } from '../exam.js';
 import { addExam, save } from '../storage.js';
 import { recordAnswer } from '../mistakes.js';
-import { KINDS } from '../questions.js';
-import { lessonTitle } from '../deck.js';
+import { KINDS, KANJI_WORDS } from '../questions.js';
+import { KANJI_N4 } from '../../data/n4.js';
+import { studyInfo } from '../explain.js';
+import { answerBox } from './word-parts.js';
+import { studyDeco } from './deco.js';
+import { lessonTitle, getAllWords } from '../deck.js';
 import { memoryIdOfQuestion } from '../decks.js';
 import { recordReview } from '../progress.js';
 import { speakScript, hasJapaneseVoice } from '../tts.js';
@@ -52,6 +56,7 @@ export function mount(root) {
   // ---------- Khung cố định ----------
   const live = h('div', { class: 'sr-only', role: 'status', 'aria-live': 'polite' });
   const barFill = h('div', { class: 'progress-fill' });
+  const deco = studyDeco('quiz');
   const counter = h('span', { class: 'muted' });
   const timerText = h('span', { class: 'timer-text' });
   const timerEl = parts.some(p => p.limitSec) ? h('div', { class: 'timer', role: 'timer', 'aria-label': 'Thời gian còn lại' }, timerText) : null;
@@ -66,9 +71,9 @@ export function mount(root) {
   const eyebrow = h('p', { class: 'eyebrow' }, exam ? 'Thi thử' : 'Luyện tập');
   const submitBtn = h('button', { class: 'btn primary', type: 'button', onclick: () => requestSubmit() }, exam ? 'Nộp bài' : 'Kết thúc và xem kết quả');
   const qnavPanel = h('section', { class: 'panel qnav-panel' });
-  const actions = h('div', { class: 'exam-actions' }, prevBtn, nextBtn);
   const metaLine = h('div', { class: 'exam-meta' });
-  const submitRow = h('div', { class: 'row exam-submit' }, submitBtn);
+  // Một hàng nút: lùi bên trái, nộp ở giữa, sang câu bên phải. Nút nên bấm tiếp theo được tô đậm.
+  const foot = h('div', { class: 'exam-foot' }, prevBtn, submitBtn, nextBtn);
   const confirmBox = h('div', { class: 'confirm-box', role: 'alertdialog', 'aria-label': 'Xác nhận nộp bài', hidden: true });
   const navButtons = questions.map((_, i) => h('button', { class: 'qn', type: 'button', onclick: () => go(i) }, String(i + 1)));
   const navItems = navButtons.map(b => h('li', null, b));
@@ -104,6 +109,19 @@ export function mount(root) {
     });
     prevBtn.disabled = idx === part().from;
     nextBtn.disabled = idx === part().to;
+    nextBtn.classList.toggle('primary', !nextBtn.disabled);
+    submitBtn.classList.toggle('primary', nextBtn.disabled);
+    revealNumber();
+  }
+
+  // Danh sách số câu cuộn riêng: giữ câu đang làm trong tầm nhìn mà không cuộn cả trang
+  function revealNumber() {
+    const list = qnavPanel.querySelector('.qnav');
+    const item = navItems[idx];
+    if (!list || !item.offsetHeight) return;
+    const box = list.getBoundingClientRect();
+    const at = item.getBoundingClientRect();
+    if (at.top < box.top || at.bottom > box.bottom) list.scrollTop += at.top - box.top - box.height / 2;
   }
 
   // ---------- Câu hỏi ----------
@@ -216,11 +234,20 @@ export function mount(root) {
     const p = part();
     eyebrow.textContent = multi ? `Thi thử · Phần ${partIdx + 1}/${parts.length} · ${p.name}` : exam ? 'Thi thử' : 'Luyện tập';
     submitBtn.textContent = !exam ? 'Kết thúc và xem kết quả' : multi && !isLastPart() ? 'Nộp phần này, sang phần tiếp' : 'Nộp bài';
-    for (const el of [actions, qnavPanel, submitRow, metaLine]) el.hidden = gate;
+    for (const el of [foot, qnavPanel, metaLine]) el.hidden = gate;
     layout.classList.toggle('gate', gate);
     refreshHeader();
     refreshNav();
   }
+
+  // Câu ngắn in thật to, câu dài (đoạn văn, câu nghe) in vừa để đọc
+  const promptSize = q => {
+    const n = [...q.prompt].length;
+    if (q.audio || n > (q.promptLang === 'ja' ? 30 : 80)) return ' long';
+    return q.promptLang === 'ja' && n <= 14 ? ' big' : '';
+  };
+  // Đáp án đủ ngắn thì xếp hai cột cho đỡ trống
+  const choiceLayout = q => (q.choices.every(c => [...c].length <= (q.choiceLang === 'ja' ? 16 : 40)) ? ' two' : q.choices.some(c => [...c].length > 60) ? ' wordy' : '');
 
   function showQuestion() {
     if (gate) return showGate();
@@ -238,12 +265,16 @@ export function mount(root) {
       ...[
       h('div', { class: 'card-top' }, h('span', { class: 'chip' }, `Câu ${idx - part().from + 1}/${partTotal()}`), h('span', { class: 'chip' }, q.mondai ? `${q.mondai} · ${q.tag.split(' · ')[1]}` : KINDS[q.kind].short), q.lesson && h('span', { class: 'chip' }, lessonTitle(q.lesson))),
       q.instr && h('p', { class: 'q-instr' }, h('span', { lang: 'ja' }, q.instr), h('small', { class: 'muted' }, q.instrVi)),
-      q.passage && h('div', { class: 'passage', lang: 'ja' }, ...paragraphs(q, q.passage)),
-      q.audio && audioBox(q),
-      q.image && h('img', { class: 'q-image', src: q.image, alt: `Hình của câu ${q.prompt}` }),
-      h('p', { class: `q-prompt${q.audio || q.prompt.length > 30 ? ' long' : ''}`, lang: q.promptLang }, ...(q.promptLang === 'ja' ? ja(q, q.prompt) : [q.prompt])),
-      q.hint && h('p', { class: 'q-hint muted' }, q.hint),
-      h('div', { class: 'choices', role: 'group', 'aria-label': 'Các đáp án' }, ...buttons),
+      h(
+        'div',
+        { class: 'q-body' },
+        q.passage && h('div', { class: 'passage', lang: 'ja' }, ...paragraphs(q, q.passage)),
+        q.audio && audioBox(q),
+        q.image && h('img', { class: 'q-image', src: q.image, alt: `Hình của câu ${q.prompt}` }),
+        h('p', { class: `q-prompt${promptSize(q)}`, lang: q.promptLang }, ...(q.promptLang === 'ja' ? ja(q, q.prompt) : [q.prompt])),
+        q.hint && h('p', { class: 'q-hint muted' }, q.hint),
+      ),
+      h('div', { class: `choices${choiceLayout(q)}`, role: 'group', 'aria-label': 'Các đáp án' }, ...buttons),
       feedback,
       exam && flagBtn,
       ].filter(Boolean),
@@ -274,21 +305,19 @@ export function mount(root) {
         }
       }
     });
-    if (!exam && locked) {
-      const ok = chosen === q.answer;
-      // Gọn để cả đáp án lẫn phần giải thích vừa một màn hình: dấu đúng/sai bên trái, đáp án đúng (nếu sai) và giải thích bên phải
-      fill(
-        feedback,
-        h(
-          'div',
-          { class: 'feedback-row practice-feedback' },
-          h('p', { class: `result ${ok ? 'ok' : 'ng'}` }, mark(ok)),
-          h('div', { class: 'feedback-text' }, !ok && h('p', { class: 'right-answer', lang: q.choiceLang }, `Đáp án: ${q.answer}`), h('p', { class: 'explain-text' }, q.explain)),
-        ),
-        // Câu nghe: đã chọn xong thì đưa lời thoại ra để đọc
-        scriptBlock(q, { replay: replayScript }),
-      );
-    }
+    card.classList.toggle('answered', !exam && locked);
+    // Câu nghe: đã chọn xong thì đưa lời thoại ra để đọc
+    if (!exam && locked) fill(feedback, explainBox(q, chosen === q.answer), scriptBlock(q, { replay: replayScript }));
+  }
+
+  // Hộp giải thích (luyện tập)
+  function explainBox(q, ok) {
+    return answerBox({
+      ok,
+      head: [mark(ok), !ok && h('span', null, 'Đáp án đúng: ', h('strong', { lang: q.choiceLang }, q.answer))],
+      info: studyInfo(q, { words: getAllWords(), kanjiWords: KANJI_WORDS, kanji: KANJI_N4 }),
+      plain: q.explain,
+    });
   }
 
   function choose(c) {
@@ -297,6 +326,7 @@ export function mount(root) {
     // Thi thử: bấm lại đáp án đang chọn thì bỏ chọn
     answers[idx] = exam && answers[idx] === c ? null : c;
     if (!exam) recordReview(memoryIdOfQuestion(questions[idx]), c === questions[idx].answer);
+    if (!exam && c === questions[idx].answer) deco.cheer();
     const keep = document.activeElement?.dataset?.choice;
     showQuestion();
     // preventScroll: focus() mặc định cuộn trang tới nút "Câu sau", làm các đáp án vừa chọn trượt lên khỏi màn hình
@@ -317,7 +347,8 @@ export function mount(root) {
     // Điện thoại: thanh điều hướng cố định ở dưới che mất phần cuối màn hình
     const nav = document.querySelector('.nav');
     const bar = nav && getComputedStyle(nav).position === 'fixed' ? nav.offsetHeight : 0;
-    const hiddenBelow = fb.getBoundingClientRect().bottom - (window.innerHeight - bar) + 16;
+    const dock = getComputedStyle(foot).position === 'sticky' ? foot.offsetHeight : 0;
+    const hiddenBelow = fb.getBoundingClientRect().bottom - (window.innerHeight - bar - dock) + 16;
     const room = first.getBoundingClientRect().top - 16;
     if (hiddenBelow > 0 && room > 0) window.scrollBy({ top: Math.min(hiddenBelow, room), behavior: 'instant' });
   }
@@ -453,28 +484,28 @@ export function mount(root) {
 
   // ---------- Dựng trang ----------
   root.classList.add('wide');
-  const layout = h('div', { class: 'exam-layout' }, h('div', { class: 'exam-main' }, card, h('div', { class: 'exam-foot' }, actions, submitRow), confirmBox), h('aside', { class: 'exam-side', 'aria-label': 'Danh sách câu hỏi' }, qnavPanel));
+  const layout = h('div', { class: 'exam-layout' }, h('div', { class: 'exam-main' }, card, confirmBox, foot), h('aside', { class: 'exam-side', 'aria-label': 'Danh sách câu hỏi' }, qnavPanel));
   show(
     root,
     // Luyện tập: bỏ tiêu đề cho vừa khung hình (chỉ giữ cho trình đọc màn hình). Thi thử cần tiêu đề và đồng hồ.
     exam ? h('div', { class: 'exam-head' }, h('div', null, eyebrow, headTitle), timerEl) : h('div', { class: 'sr-only' }, headTitle),
-    h('div', { class: 'progress' }, barFill),
     metaLine,
     audioBar,
     // Nút câu trước / câu sau và nút nộp bài nằm ngay dưới ô câu hỏi. Màn rộng: danh sách câu hỏi dính bên phải. Màn hẹp: xếp dọc theo thứ tự này.
     layout,
     live,
+    deco,
   );
   const furiBox = h('input', { type: 'checkbox', id: 'furi-toggle', checked: furi, onchange: e => {
     furi = e.target.checked;
     setFuriganaPref(furi);
     if (!gate && !finished) showQuestion();
   } });
-  metaLine.replaceChildren(counter, h('label', { class: 'check furi-toggle', for: 'furi-toggle' }, furiBox, h('span', null, 'Hiện furigana')), h('span', { class: 'muted' }, exam ? 'Có thể đổi đáp án và đánh dấu xem lại. Đáp án sẽ hiện sau khi nộp bài.' : 'Chọn đáp án để xem đúng sai và giải thích ngay.'));
+  metaLine.replaceChildren(counter, h('div', { class: 'progress' }, barFill), h('label', { class: 'check furi-toggle', for: 'furi-toggle' }, furiBox, h('span', null, 'Hiện furigana')));
   qnavPanel.replaceChildren(
     h('h2', null, 'Danh sách câu hỏi'),
     h('ol', { class: 'qnav' }, ...navItems),
-    h('p', { class: 'muted' }, exam ? 'Ô viền đậm: câu hiện tại. Ô xanh đậm: đã trả lời. Dấu ⚑: đã đánh dấu xem lại.' : 'Ô xanh: đúng. Ô đỏ: sai. Dấu ⚑ đánh dấu xem lại chỉ có ở chế độ thi thử.'),
+    ...(exam ? [h('p', { class: 'muted' }, 'Ô viền đậm: câu hiện tại. Ô đậm: đã trả lời. ⚑: đánh dấu xem lại. Đáp án hiện sau khi nộp bài.')] : []),
   );
 
   if (gate) showGate();

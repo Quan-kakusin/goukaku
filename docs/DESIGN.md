@@ -1,4 +1,4 @@
-# Hướng dẫn thiết kế: Goukaku (ja_paines)
+# Hướng dẫn thiết kế: lumj (ja_paines)
 
 ## 1. Ý định
 
@@ -6,7 +6,7 @@ App chỉ làm hai việc: **ôn từ vựng** (từ vựng theo bài, kanji, ka
 
 Nguyên tắc:
 
-- **Theo Clay (clay.com)**: nền trắng, thẻ kem `#f4f3f0`, nút bo 12px (nút chính đen), nhấn vàng chanh; font Plus Jakarta Sans (có tiếng Việt). Máy tính: thanh trên bo đáy với logo daruma đất sét (`public/logo.svg`, bùa may mắn đi thi) và chữ `goukaku`, bốn mục, menu thả xuống có icon đất sét; điện thoại: thanh dưới dùng cùng bộ icon. Trang chủ: tranh đất sét động (`public/hero.svg`), tiêu đề lớn trên nền xanh `#05603f`, ba khu màu (xanh trời, đào, hồng) với tiêu đề hai màu và tranh riêng (`public/obj-*.svg`), khu tiến độ, chân trang đồi và hồ bóng (`public/footer.svg`). Icon ở `public/icons/`. Mọi hình tự vẽ, không dùng ảnh của Clay; hoạt hình tự tắt khi hệ thống giảm chuyển động.
+- **Theo Clay (clay.com)**: nền trắng, thẻ kem `#f4f3f0`, nút bo 12px (nút chính đen), nhấn vàng chanh; font Plus Jakarta Sans (có tiếng Việt). Tên hiển thị `lumj`, logo là chữ L ghép từ hai khối đất sét và một viên bi (`public/logo.png`). Máy tính: thanh trên bo đáy, bốn mục, menu thả xuống; điện thoại: thanh dưới. Trang chủ: tiêu đề đen trên trời kem, bên dưới là đồng cỏ phối cảnh bề mặt nhám với các vật thể nối thành một cỗ máy dây chuyền: chỉ món nào viên bi đỏ chạm tới mới động (bộ dựng `scripts/clay/landscape.mjs`, bố cục cảnh ở `scenery.mjs`). Toàn bộ hình 3D (`public/art/`, `public/icons/`, logo) và `js/hero-layers.js` được sinh bằng `node scripts/clay/build.mjs`; muốn đổi hình thì sửa `scripts/clay/scenes.mjs` rồi chạy lại, không sửa tay file ảnh. Hình tự dựng, không dùng ảnh hay logo của Clay; hoạt hình tự tắt khi hệ thống giảm chuyển động. Tranh ba khu diễn một chuyện đúng với nội dung khu đó, chỉ chạy khi cuộn tới (từ vựng: lật thẻ rồi bi lăn xuống máng; kanji: viết 木 đúng thứ tự nét rồi mọc lá; luyện thi: chấm bài, sai một câu rồi sửa); đường đi nằm trong `scripts/clay/motion.mjs`, sinh ra `css/band-motion.css`.
 - **Nhìn thấy tiến độ**: mỗi bộ, mỗi nhóm có thanh hai đoạn (đã thuộc xanh lá, đang nhớ xanh dương nhạt, phần còn lại là chưa học) kèm chú thích bằng chữ; mỗi mục trong danh sách có chấm mức nhớ.
 - **Một việc mỗi màn hình**: chọn bộ → chọn nhóm → học. Thanh học (dock) dính ở đáy luôn cho biết đã chọn bao nhiêu mục và cho bắt đầu ngay.
 - **Bàn phím là chính** (hiện phím tắt trên máy có chuột/bàn phím), cảm ứng dùng tốt (vùng bấm tối thiểu 44px), một giao diện sáng duy nhất.
@@ -64,3 +64,9 @@ Tiếng Việt ngắn gọn, nói thẳng việc cần làm ("Chọn nhóm để
 
 ### Câu nghe có đáp án là tranh (đề 6 đến 9)
 Đề chép từ web có nhiều câu nghe mà 4 đáp án là tranh. App không chép tranh (bản quyền), thay bằng chữ: câu có `viChoices: true` hiện 4 mô tả tiếng Việt (`Tranh 1: ...`) thay cho 1 2 3 4, ngôn ngữ lựa chọn là tiếng Việt nên không gắn furigana; câu có tranh ở đầu bài (mũi tên chỉ người nói) có `hint` mô tả tình huống, hiện dưới đề. Hai trường này nằm ở dữ liệu câu (js/mock.js chuyển thành `choiceLang` và `hint`).
+- **Thẻ lật**: chữ Nhật ở khung riêng, luôn một dòng (cỡ co theo số ký tự); nghĩa nền xanh nhạt (`--color-meaning`), tách ý theo dấu chấm phẩy, cụm tiếng Nhật trong ngoặc vuông thành nhãn (`js/meaning.js`); câu ví dụ tô từ đang học; thẻ kanji có Hán Việt, On, Kun, từ ví dụ và mẹo nhớ. Hai nút trả lời luôn nằm trong màn hình.
+- **Màn trắc nghiệm**: một hàng tiến độ; câu hỏi to giữa khung, đáp án ngắn xếp hai cột; ba nút một hàng, nút nên bấm tiếp theo tô đậm; danh sách số cao bằng khung và tự cuộn theo câu đang làm.
+- **Hộp giải thích**: viền và dải đầu xanh/đỏ theo đúng/sai; từ và cách đọc bên trái, nghĩa nền xanh nhạt (`--color-meaning`) bên phải, dưới là câu ví dụ tô từ đang học (kanji: Hán Việt và mẹo nhớ). Dùng chung `js/views/word-parts.js` với thẻ lật.
+- **Gõ romaji**: đề bài là nghĩa trên nền xanh nhạt (`--color-meaning`), giấu phần tiếng Nhật trong nghĩa để không lộ đáp án; gõ sai thì ô rung và nhắc lại chữ vừa gõ; xem đáp án hoặc gõ đúng thì hiện cùng hộp giải thích như trắc nghiệm.
+- **Danh sách từ**: mỗi từ một thẻ trắng, chữ Nhật to đậm, chữ Hán màu xanh, nghĩa tách ý.
+- **Nền màn học**: màu rất nhạt theo chế độ, đồi thoải ở đáy, hai nhân vật đất sét ở góc và vài bong bóng, trả lời đúng thì nhảy mừng (`js/views/deco.js`, `scripts/clay/backdrops.mjs`). Khung bài màu trắng, đổ bóng sâu để nổi lên.

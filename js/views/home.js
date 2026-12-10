@@ -1,4 +1,4 @@
-// Trang chủ theo kiểu Clay: tranh đất sét động, tiêu đề lớn trên nền xanh, mỗi việc một khu màu riêng, tiến độ và chân trang.
+// Trang chủ theo kiểu Clay: tranh đất sét động, tiêu đề lớn trên nền xanh, dải tiến độ, ba thẻ màu và cảnh hồ bi cuối trang.
 
 import { h, show, meter, legend, ring } from '../ui.js';
 import { getState } from '../storage.js';
@@ -7,9 +7,11 @@ import { tally, getMemory } from '../progress.js';
 import { getLevel } from '../prefs.js';
 import { verdict } from '../exam.js';
 import { PAPERS } from '../mock.js';
+import { HERO_LAYERS, BAND_PARTS, FOOTER_PARTS, SPLASH_AT } from '../hero-layers.js';
 
-const icon = (name, size = 36) => h('img', { src: `/icons/${name}.svg`, alt: '', width: size, height: size });
+const icon = (name, size = 36) => h('img', { src: `/icons/${name}.webp`, alt: '', width: size, height: size });
 const picture = (src, width, height, extra = {}) => h('img', { src, alt: '', width, height, ...extra });
+const place = ({ left, top, width }) => `left:${left}%;top:${top}%;width:${width}%`;
 const link = (cls, href, text) => h('a', { class: cls, href }, text, h('span', { 'aria-hidden': 'true' }, '→'));
 
 export function mount(root) {
@@ -33,81 +35,88 @@ export function mount(root) {
   const hero = h(
     'section',
     { class: 'clay-hero' },
-    picture('/hero.svg', 1440, 600, { class: 'clay-hero-art' }),
     h(
       'div',
-      { class: 'clay-hero-band' },
+      { class: 'clay-hero-copy' },
       h('h1', null, `Học ${LV} mỗi ngày một ít`),
+      h('p', null, `${count('vocab')} từ vựng và ${count('kanji')} chữ Hán chia theo ${groupCount} bài, kèm thẻ lật, trắc nghiệm và gõ romaji.`),
+      h('div', { class: 'row' }, link('btn hero-dark', '#/words', 'Học từ vựng'), link('btn hero-line', '#/exams', 'Luyện thi')),
+    ),
+    // Nền đồi và các vật thể cùng một sân khấu nên bóng luôn khớp; vật thể chuyển động riêng
+    h(
+      'div',
+      { class: 'clay-hero-art', 'aria-hidden': 'true' },
       h(
         'div',
-        { class: 'clay-hero-side' },
-        h('p', null, `${count('vocab')} từ vựng và ${count('kanji')} chữ Hán chia theo ${groupCount} bài, kèm thẻ lật, trắc nghiệm và gõ romaji.`),
-        h('div', { class: 'row' }, link('btn hero-white', '#/words', 'Học từ vựng'), link('btn hero-lime', '#/exams', 'Luyện thi')),
+        { class: 'hero-stage' },
+        picture('/art/hero.webp', 2560, 480, { class: 'stage-fill' }),
+        // viên bi đỏ vẽ trên cùng vì nó bay ngang qua các vật khác
+        ...[...HERO_LAYERS].sort((x, y) => (x.name === 'ball') - (y.name === 'ball')).map(l => h('img', { class: `layer hero-${l.name}`, src: `/art/hero-${l.name}.webp`, alt: '', style: place(l) })),
       ),
     ),
   );
 
-  // Mỗi khu: nhãn, tiêu đề hai màu, một đoạn mô tả, nút, và tranh đất sét bên phải
-  const band = ({ tone, tag, title, accent, text, note, href, action, art }) =>
+  // Tiến độ đặt ngay dưới ảnh đầu trang: vòng tổng, rồi mỗi bộ một cột
+  const progressStrip = h(
+    'section',
+    { class: 'progress-strip' },
+    h(
+      'div',
+      { class: 'strip-head' },
+      ring(all.total ? all.mastered / all.total : 0, { label: `${percent(all)}%`, sub: 'đã thuộc', description: `Đã thuộc ${all.mastered} trên ${all.total} mục` }),
+      h('h2', null, 'Bạn đã đi được bao xa'),
+    ),
+    ...progress.map(({ kind, label, c }) =>
+      h(
+        'a',
+        { class: 'strip-deck', href: `#/words/${kind}` },
+        h('span', { class: 'strip-title' }, icon(kind, 32), h('strong', null, label), h('span', { class: 'muted' }, `${percent(c)}%`)),
+        meter(c, { slim: true }),
+        legend(c),
+      ),
+    ),
+  );
+
+  // Ba thẻ ngang: tranh đất sét ở trên, nhãn, tiêu đề hai màu, một câu mô tả và nút
+  const band = ({ tone, tag, title, accent, text, href, action, art }) =>
     h(
       'section',
       { class: `band band-${tone}` },
       h(
         'div',
-        { class: 'band-text' },
-        h('span', { class: 'band-tag' }, tag),
-        h('h2', null, title, ' ', h('span', null, accent)),
-        h('p', null, text),
-        h('p', { class: 'band-note' }, note),
-        link('btn band-btn', href, action),
+        { class: 'band-art', 'aria-hidden': 'true' },
+        picture(`/art/${art}.webp`, 840, 546, { loading: 'lazy' }),
+        ...BAND_PARTS[art].map(p => h('img', { class: `layer part-${art}-${p.name}`, src: `/art/${art}-${p.name}.webp`, alt: '', loading: 'lazy', style: place(p) })),
       ),
-      h('div', { class: 'band-art' }, picture(art, 600, 480, { loading: 'lazy' })),
+      h('div', { class: 'band-text' }, h('span', { class: 'band-tag' }, tag), h('h2', null, title, ' ', h('span', null, accent)), h('p', null, text), link('btn band-btn', href, action)),
     );
 
-  const examNote = last
+  const examText = last
     ? `Lần gần nhất bạn được ${last.percent}% (${verdict(last.percent).label}).`
     : mistakes > 0
       ? `Sổ lỗi sai đang có ${mistakes} câu cần ôn lại.`
       : papers.length
-        ? `Đang có ${papers.length} đề.`
-        : 'Đề thi sẽ có ở đây khi được thêm.';
+        ? `${papers.length} đề có đồng hồ, chấm theo thang JLPT và giải thích từng câu.`
+        : 'Chưa có đề. Đề thi sẽ hiện ở đây khi được thêm.';
 
-  const progressBand = h(
-    'section',
-    { class: 'band band-cream' },
-    h('div', { class: 'band-head' }, h('h2', null, 'Bạn đã đi ', h('span', null, 'được bao xa'))),
-    h(
-      'div',
-      { class: 'progress-card' },
-      ring(all.total ? all.mastered / all.total : 0, { label: `${percent(all)}%`, sub: 'đã thuộc', description: `Đã thuộc ${all.mastered} trên ${all.total} mục` }),
-      h(
-        'div',
-        { class: 'progress-rows' },
-        ...progress.map(({ kind, label, c }) =>
-          h(
-            'a',
-            { class: 'deck-row', href: `#/words/${kind}` },
-            h('span', { class: 'deck-row-title' }, h('span', { class: 'thumb', 'aria-hidden': 'true' }, icon(kind)), h('span', null, h('strong', null, label), h('br'), h('small', null, `${c.total} mục`))),
-            h('span', null, meter(c, { slim: true }), legend(c)),
-            h('span', { class: 'muted' }, `${percent(c)}%`),
-          ),
-        ),
-      ),
-    ),
-  );
-
-  const column = (title, links) => h('div', null, h('h2', null, title), ...links.map(([text, href]) => h('a', { href }, text)));
+  // Chân trang: bi đỏ lăn theo máng rơi xuống hồ, bi bắn lên và sóng lan ra. Lớp từ sau ra trước: nền, cây gần, bi đỏ, logo, các vòng bi.
+  const part = (name, cls) => h('img', { class: `layer ${cls}`, src: `/art/footer-${name}.webp`, alt: '', loading: 'lazy', style: place(FOOTER_PARTS[name]) });
   const footer = h(
     'footer',
     { class: 'clay-footer' },
-    picture('/footer.svg', 1440, 360, { class: 'clay-footer-art', loading: 'lazy' }),
     h(
       'div',
-      { class: 'clay-footer-card' },
-      column('Học', [['Từ vựng', '#/words/vocab'], ['Kanji', '#/words/kanji'], ['Chọn bài', '#/words']]),
-      column('Luyện thi', [['Đề thi', '#/exams'], ['Lời giải', '#/solutions']]),
-      column('Xem lại', [['Sổ lỗi sai', '#/notebook'], ['Lịch sử', '#/history']]),
-      column('Dữ liệu', [['Cài đặt', '#/settings']]),
+      { class: 'footer-art', 'aria-hidden': 'true' },
+      h(
+        'div',
+        { class: 'footer-stage' },
+        picture('/art/footer.webp', 1800, 600, { class: 'stage-fill', loading: 'lazy' }),
+        ...[0, 1, 2].map(n => part(`tree${n}`, `footer-tree footer-tree${n}`)),
+        part('runner', 'footer-runner'),
+        part('logo', 'footer-logo'),
+        ...Object.keys(FOOTER_PARTS).filter(n => n.startsWith('ring')).map(n => part(n, `footer-${n}`)),
+        ...[0, 1, 2, 4, 5, 6, 1].map((color, n) => h('img', { class: `layer footer-bi${n}`, src: `/art/bi-${color}.webp`, alt: '', loading: 'lazy', style: place(SPLASH_AT) })),
+      ),
     ),
   );
 
@@ -117,13 +126,25 @@ export function mount(root) {
     h(
       'div',
       { class: 'bands' },
-      band({ tone: 'blue', tag: 'Từ vựng', title: 'Nhớ từ theo', accent: `${groupCount} bài ${LV}`, text: 'Chọn một bài, vài bài hoặc tất cả, rồi lật thẻ, làm trắc nghiệm hay gõ romaji.', note: `${count('vocab')} từ có cách đọc, nghĩa và câu ví dụ.`, href: '#/words/vocab', action: 'Chọn bài', art: '/obj-vocab.svg' }),
-      band({ tone: 'peach', tag: 'Kanji', title: 'Hiểu chữ Hán qua', accent: 'cấu tạo và mẹo nhớ', text: 'Mỗi chữ có Hán Việt, âm On, âm Kun, cách ghép bộ và một mẹo để nhớ lâu.', note: `${count('kanji')} chữ Hán theo từng bài.`, href: '#/words/kanji', action: 'Học kanji', art: '/obj-kanji.svg' }),
-      band({ tone: 'pink', tag: 'Luyện thi', title: 'Làm đề rồi', accent: 'xem lại chỗ sai', text: 'Thi thử có đồng hồ, chấm điểm theo thang JLPT và giải thích từng câu.', note: examNote, href: '#/exams', action: 'Vào luyện thi', art: '/obj-exam.svg' }),
-      progress.length > 0 && progressBand,
+      progress.length > 0 && progressStrip,
+      band({ tone: 'blue', tag: 'Từ vựng', title: 'Nhớ từ theo', accent: `${groupCount} bài ${LV}`, text: `${count('vocab')} từ. Lật thẻ, làm trắc nghiệm hoặc gõ romaji.`, href: '#/words/vocab', action: 'Chọn bài', art: 'vocab' }),
+      band({ tone: 'peach', tag: 'Kanji', title: 'Hiểu chữ qua', accent: 'cấu tạo, mẹo nhớ', text: `${count('kanji')} chữ Hán, có Hán Việt, âm On, âm Kun.`, href: '#/words/kanji', action: 'Học kanji', art: 'kanji' }),
+      band({ tone: 'pink', tag: 'Luyện thi', title: 'Làm đề rồi', accent: 'xem lại chỗ sai', text: examText, href: '#/exams', action: 'Vào luyện thi', art: 'exam' }),
     ),
     footer,
   );
 
-  return undefined;
+  // Mỗi tranh chỉ bắt đầu diễn khi cuộn tới, và diễn lại từ đầu ở lần xem sau
+  const watcher = new IntersectionObserver(
+    entries => {
+      for (const { target, isIntersecting, intersectionRatio } of entries) {
+        if (intersectionRatio >= 0.35) target.classList.add('play');
+        else if (!isIntersecting) target.classList.remove('play');
+      }
+    },
+    { threshold: [0, 0.35] },
+  );
+  for (const art of root.querySelectorAll('.clay-hero-art, .band-art, .footer-art')) watcher.observe(art);
+
+  return () => watcher.disconnect();
 }

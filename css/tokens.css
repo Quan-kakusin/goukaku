@@ -19,6 +19,9 @@
   --font-size-4xl: 56px;
   --font-size-ja-lg: 44px;
   --font-size-ja-xl: 64px;
+  --font-size-ja-hero: 88px;
+  /* Số ký tự của từ trên thẻ, mỗi thẻ ghi đè để chữ co vừa một dòng */
+  --chars: 4;
   --font-weight-base: 400;
   --font-weight-medium: 500;
   --font-weight-strong: 500;
@@ -49,6 +52,9 @@
   /* Bóng rất nhẹ, chỉ để tách lớp */
   --shadow-1: 0 1px 2px rgba(27, 26, 24, 0.04);
   --shadow-2: 0 16px 40px rgba(27, 26, 24, 0.12);
+  --color-clay-shadow: rgba(40, 18, 24, 0.3);
+  /* Trời kem phía sau tranh đầu trang, trùng màu trời trong ảnh dựng */
+  --color-sky: #fefcf7;
 
   /* Kích thước */
   --size-target: 44px;
@@ -57,6 +63,8 @@
   --size-home: 940px;
   --size-topnav: 60px;
   --size-bar: 64px;
+  /* Chiều cao còn lại cho khung làm bài sau thanh trên và hàng tiến độ */
+  --size-exam-view: min(calc(100dvh - 148px), 660px);
   --size-content: 800px;
   --size-wide: 1160px;
   --size-ring: 120px;
@@ -71,6 +79,8 @@
   --motion-duration-medium: 520ms;
   --motion-duration-slow: 1000ms;
   --motion-duration-float: 7000ms;
+  --motion-duration-story: 9000ms;
+  --motion-duration-chain: 11000ms;
 
   /* Bề mặt */
   --color-surface-base: #ffffff;
@@ -116,6 +126,21 @@
   --color-tile-sky: #bedffe;
   --color-tile-lilac: #dcd3f3;
   --color-tile-yellow: #eef773;
+  /* Nền cho phần nghĩa và từ được tô sáng ở các màn học */
+  --color-meaning: var(--color-tile-sky);
+  /* Nền ba màn học, trùng màu trời trong scripts/clay/backdrops.mjs */
+  --color-page-flash: #e4e9ef;
+  --color-page-quiz: #ede8e2;
+  --color-page-typing: #ece6ea;
+  /* Màu bong bóng của từng màn, và bóng đổ cho khung bài ở giữa */
+  --color-bubble-flash: rgba(112, 142, 180, 0.14);
+  --color-bubble-quiz: rgba(180, 140, 108, 0.14);
+  --color-bubble-typing: rgba(170, 118, 150, 0.14);
+  --color-bubble-edge: rgba(255, 255, 255, 0.55);
+  --shadow-stage: 0 24px 60px -18px rgba(40, 50, 90, 0.28), 0 2px 8px rgba(40, 50, 90, 0.08);
+  /* Cỡ khối trang trí ở hai lề màn học */
+  --size-deco: min(11vw, 170px);
+  --color-bubble: var(--color-bubble-flash);
   --color-tile-mint: #cde8d3;
   --color-tile-peach: #fcc9ab;
   --color-ink-panel: #eef773;
@@ -160,5 +185,7 @@
     --motion-duration-medium: 0ms;
     --motion-duration-slow: 0ms;
     --motion-duration-float: 0ms;
+    --motion-duration-story: 0ms;
+    --motion-duration-chain: 0ms;
   }
 }

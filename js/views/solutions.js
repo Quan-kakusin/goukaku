@@ -15,7 +15,7 @@ export function mount(root, params = []) {
       root,
       testTabs('solutions'),
       h('h1', null, 'Lời giải đề'),
-      h('section', { class: 'card empty-state' }, h('div', { class: 'empty-art' }, h('img', { src: '/icons/exam.svg', alt: '', width: 112, height: 112 })), h('h2', null, 'Chưa có đề thi'), h('p', { class: 'muted' }, `Lời giải sẽ có khi đề ${level.toUpperCase()} được thêm.`)),
+      h('section', { class: 'card empty-state' }, h('div', { class: 'empty-art' }, h('img', { src: '/icons/exam.webp', alt: '', width: 112, height: 112 })), h('h2', null, 'Chưa có đề thi'), h('p', { class: 'muted' }, `Lời giải sẽ có khi đề ${level.toUpperCase()} được thêm.`)),
     );
     return undefined;
   }
