@@ -11,8 +11,8 @@ import * as notebook from './views/notebook.js';
 import * as solutions from './views/solutions.js';
 import * as settings from './views/settings.js';
 
-// Tab chỉ hiện favicon: tiêu đề là một ký tự trống (U+2800), vì tiêu đề rỗng thì trình duyệt hiện địa chỉ localhost
-const TAB_TITLE = '⠀';
+// Tên trên tab trình duyệt, giữ nguyên khi chuyển trang
+const TAB_TITLE = 'lumj';
 
 // Hai việc chính: ôn từ vựng (#/words) và luyện thi (#/exams). nav = mục sáng lên trên thanh điều hướng; wide = khung rộng cho trang làm bài (hàm nhận tham số đường dẫn).
 // Đường dẫn có tham số: #/words/kanji → view "words" nhận ["kanji"]; #/exam/result/<id>; #/solutions/<đề>/<phần>.
