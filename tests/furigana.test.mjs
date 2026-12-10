@@ -1,24 +1,22 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { annotate, mainReading, MAIN_READING } from '../js/furigana.js';
-import { KANJI } from '../data/kanji-n5.js';
-import { PAPERS, buildPaper } from '../js/mock.js';
+import { annotate, mainReading } from '../js/furigana.js';
+import { KANJI_N4 as KANJI } from '../data/n4.js';
 
 const show = text => annotate(text).map(p => (p.ruby ? `${p.text}[${p.ruby}]` : p.text)).join('');
 
-test('mỗi chữ trong 80 chữ Kanji đều có cách đọc chính (toàn hiragana)', () => {
+test('mỗi chữ kanji N4 đều có cách đọc chính (toàn hiragana)', () => {
   for (const k of KANJI) {
     const r = mainReading(k);
+    if (k.char === '々') continue; // dấu lặp chữ, không có cách đọc riêng
     assert.match(r, /^[぀-ゟ]+$/, `${k.char}: ${r}`);
-    assert.ok(MAIN_READING[k.char], `${k.char} chưa có trong bảng MAIN_READING`);
   }
-  assert.equal(Object.keys(MAIN_READING).length, KANJI.length, 'bảng không có chữ thừa');
 });
 
-test('annotate: từ trong từ vựng, gốc động từ + okurigana', () => {
-  assert.equal(show('先生は 学校で 日本語を 教えて います。'), '先生[せんせい]は 学校[がっこう]で 日本語[にほんご]を 教[おし]えて います。');
-  assert.equal(show('電車で 会社へ 行きます'), '電車[でんしゃ]で 会社[かいしゃ]へ 行[い]きます');
-  assert.equal(show('友だちと 話します'), '友[とも]だちと 話[はな]します');
+test('annotate: từ trong từ vựng N4, gốc động từ + okurigana', () => {
+  assert.equal(show('経験'), '経験[けいけん]');
+  assert.equal(show('小説を 読みます'), '小説[しょうせつ]を 読みます');
+  assert.equal(show('片付けて'), '片付[かたづ]けて');
 });
 
 test('annotate: chữ có nhiều cách đọc chọn theo ngữ cảnh', () => {
@@ -56,12 +54,7 @@ test('annotate: từ ghép không đọc ghép từng chữ', () => {
 });
 
 test('annotate: cách đọc đổi theo kana đứng sau', () => {
-  assert.equal(show('下に'), '下[した]に');
-  assert.equal(show('下ります'), '下[お]ります');
-  assert.equal(show('下さい'), '下[くだ]さい');
-  assert.equal(show('話を 話します'), '話[はなし]を 話[はな]します');
   assert.equal(show('何と 何の 何を'), '何[なん]と 何[なん]の 何[なに]を');
-  assert.equal(show('消えます 消します'), '消[き]えます 消[け]します');
 });
 
 test('annotate: thứ viết bằng 曜 và thứ viết tắt trong danh sách', () => {
@@ -76,19 +69,3 @@ test('annotate: chữ chưa biết cách đọc thì để nguyên, không đoá
   assert.equal(annotate('').length, 0);
 });
 
-test('annotate: ghép lại các đoạn luôn ra đúng câu gốc (không mất, không thừa chữ)', () => {
-  for (const p of PAPERS) {
-    for (const q of buildPaper(p).questions) {
-      for (const t of [q.prompt, q.passage ?? '', ...q.choices]) assert.equal(annotate(t).map(x => x.text).join(''), t, q.id);
-    }
-  }
-});
-
-test('đề thi: câu đọc/viết kanji (問題1, 問題2) không hiện furigana, các câu khác thì có', () => {
-  for (const p of PAPERS) {
-    const qs = buildPaper(p).questions;
-    for (const q of qs) assert.equal(q.plain, q.kind === 'moji' && /:m[12]-/.test(q.id), q.id);
-    // Bộ ôn tập không có kanji nên không có câu đọc/viết kanji
-    assert.ok((p.review || qs.some(q => q.plain)) && qs.some(q => !q.plain));
-  }
-});

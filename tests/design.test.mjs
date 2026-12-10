@@ -1,11 +1,11 @@
-// Kiểm tra bộ thiết kế: token khớp spec, tương phản đạt WCAG AA, CSS không dùng giá trị thô, đủ trạng thái.
+// Kiểm tra bộ thiết kế: tương phản đạt WCAG AA, CSS chỉ dùng token, đủ trạng thái cho điều khiển, tôn trọng giảm chuyển động, không gradient.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const read = f => readFileSync(new URL(`../css/${f}`, import.meta.url), 'utf8');
-const tokensCss = read('tokens.css');
-const styleCss = read('style.css');
+const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+const tokensCss = read('css/tokens.css');
+const styleCss = read('css/style.css');
 
 function vars(block) {
   return Object.fromEntries([...block.matchAll(/--([\w-]+):\s*([^;]+);/g)].map(m => [m[1], m[2].replace(/\/\*.*?\*\//g, '').trim()]));
@@ -15,7 +15,6 @@ function blockOf(css, selector) {
   assert.ok(start >= 0, `không thấy khối ${selector}`);
   return css.slice(start, css.indexOf('\n}', start));
 }
-
 const tokens = vars(blockOf(tokensCss, ':root'));
 
 // ---- Tương phản WCAG ----
@@ -41,7 +40,6 @@ const PAIRS = [
     ['text-secondary', s, TEXT],
     ['text-tertiary', s, TEXT],
     ['accent', s, TEXT],
-    ['brand', s, TEXT], // màu nhấn thương hiệu, cũng dùng làm chữ (số chuỗi ngày...)
     ['success', s, TEXT],
     ['danger', s, TEXT],
     ['warning', s, TEXT],
@@ -49,12 +47,23 @@ const PAIRS = [
     ['focus-ring', s, UI],
   ]),
   ['text-primary', 'surface-hover', TEXT],
+  ['text-secondary', 'surface-hover', TEXT],
   ['text-tertiary', 'surface-hover', TEXT],
-  ['on-action', 'action', TEXT], // nút chính
-  ['on-brand', 'brand', TEXT], // dấu tích trên ngày đã học, số bước hướng dẫn
-  ['on-accent', 'accent', TEXT], // đáp án đang chọn, câu đã trả lời trong đề thi
-  ['on-danger', 'danger', TEXT], // huy hiệu số lỗi
-  ['text-primary', 'surface-inset', TEXT],
+  ['on-action', 'action', TEXT],
+  ['on-accent', 'accent', TEXT],
+  ['accent', 'accent-soft', TEXT],
+  ['success', 'success-soft', TEXT],
+  ['danger', 'danger-soft', TEXT],
+  ['warning', 'warning-soft', TEXT],
+  ['text-primary', 'accent-soft', TEXT],
+  ['text-secondary', 'accent-soft', TEXT],
+  ['text-secondary', 'success-soft', TEXT],
+  ['text-secondary', 'warning-soft', TEXT],
+  ['text-secondary', 'danger-soft', TEXT],
+  ['text-tertiary', 'surface-hover', TEXT],
+  ['border-strong', 'accent-soft', UI],
+  ['level-done', 'level-track', 1.5], // đoạn "đã thuộc" nhìn thấy được trên nền thanh
+  ['level-learn', 'level-track', 1.5],
 ];
 
 test('tương phản đạt AA', () => {
@@ -66,24 +75,16 @@ test('tương phản đạt AA', () => {
   assert.deepEqual(failures, []);
 });
 
-// ---- Token khớp spec ----
-test('token nền tảng (cỡ chữ, khoảng cách, bo góc) khớp spec', () => {
-  const expected = {
-    'font-size-xs': '12px', 'font-size-sm': '15px', 'font-size-md': '20px',
-    'font-weight-base': '400', 'line-height-base': '21px',
-    'space-1': '4px', 'space-2': '8px', 'space-3': '12px', 'space-4': '16px', 'space-5': '36px',
-    'radius-xs': '8px', 'radius-sm': '10px', 'radius-md': '16px', 'radius-lg': '18px',
-    'radius-xl': '50px', 'radius-2xl': '1000px', 'radius-step7': '9999px',
-    'shadow-1': 'rgba(0, 0, 0, 0.08) 0px 6px 8px 0px', 'shadow-2': 'rgba(0, 0, 0, 0.04) 0px 0px 12px 0px',
-    'motion-duration-instant': '100ms', 'motion-duration-fast': '200ms',
-  };
-  for (const [k, v] of Object.entries(expected)) assert.equal(tokens[k], v, `--${k}`);
-  assert.match(tokens['font-family-primary'], /^system-ui, -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial/);
-});
-
 test('chỉ có một giao diện sáng, không còn chế độ tối', () => {
   assert.match(tokensCss, /color-scheme: light/);
   assert.doesNotMatch(tokensCss, /data-theme|prefers-color-scheme/);
+});
+
+test('bảng màu nhẹ: không gradient, không bóng đổ cứng', () => {
+  assert.doesNotMatch(tokensCss + styleCss, /gradient\(/);
+  const shadows = Object.entries(tokens).filter(([k]) => k.startsWith('shadow-'));
+  assert.ok(shadows.length >= 2);
+  for (const [k, v] of shadows) assert.match(v, /rgba\([^)]*0\.\d+\)/, `--${k} phải là bóng mờ nhẹ`);
 });
 
 // ---- style.css chỉ dùng token ----
@@ -114,14 +115,15 @@ test('mọi var(--token) dùng trong style.css đều được định nghĩa tr
 // ---- Trạng thái bắt buộc ----
 test('điều khiển có đủ trạng thái: hover, focus-visible, active, disabled, loading, error', () => {
   const required = [
-    '.btn:hover', '.btn:active', '.btn:disabled', '.btn[aria-busy="true"]', '.btn[data-state="error"]',
-    ':focus-visible', 'input[aria-invalid="true"]', 'input:disabled', 'input:hover',
+    '.btn:hover', '.btn:active', '.btn:disabled', '.btn[aria-busy="true"]', '.btn[data-state="error"]', ':focus-visible',
+    'input[aria-invalid="true"]', 'input:disabled', 'input:hover', 'select:hover', 'textarea:hover',
     '.choice:hover', '.choice:active', '.choice[aria-disabled="true"]', '.choice.correct', '.choice.incorrect',
-    '.seg:hover', '.seg:active', '.seg[aria-pressed="true"]', '.qn:hover', '.qn:active', '.pick:hover', '.pick:active', '.history-row:hover', '.history-row:active',
-    '.kanji-cell[aria-pressed="true"]', '.icon-btn:hover', '.icon-btn:active',
-    '.rail nav a[aria-current="page"]', '.rail nav a:hover', '.rail nav a:active',
+    '.seg:hover', '.seg:active', '.seg[aria-pressed="true"]', '.pick:hover', '.pick:active',
+    '.qn:hover', '.qn:active', '.history-row:hover', '.history-row:active',
+    '.icon-btn:hover', '.icon-btn:active',
+    '.nav nav a[aria-current="page"]', '.nav nav a:hover', '.nav nav a:active',
     '.tabs a[aria-current="page"]', '.tabs a:hover', '.tabs a:active',
-    '.lesson-row:hover', '.lesson-row:active', '.back-link:hover', 'textarea:hover', 'textarea[aria-invalid="true"]',
+    'a.card:hover', 'a.card:active', '.group > summary:hover', '.group > summary:active', '.back-link:hover',
   ];
   const missing = required.filter(sel => !styleCss.includes(sel));
   assert.deepEqual(missing, []);
@@ -135,19 +137,23 @@ test('gợi ý phím tắt (kbd) chỉ hiện trên thiết bị có chuột/bà
 
 test('vòng tiến độ và hiệu ứng tôn trọng giảm chuyển động (dùng token thời lượng)', () => {
   assert.match(styleCss, /\.ring-value \{[^}]*animation: ring-fill var\(--motion-duration-slow\)/);
-  assert.match(tokensCss, /--motion-duration-slow: 0ms/, 'phải về 0 khi prefers-reduced-motion');
-  assert.doesNotMatch(styleCss, /animation: (?!spin)[a-z]+ \d+m?s/, 'animation phải dùng token thời lượng (trừ spinner vòng quay vô tận)');
+  assert.match(tokensCss, /prefers-reduced-motion: reduce[\s\S]*--motion-duration-slow: 0ms/, 'phải về 0 khi prefers-reduced-motion');
+  assert.match(styleCss, /prefers-reduced-motion: reduce/);
+  assert.doesNotMatch(styleCss, /animation: (?!ring-fill|rise)[a-z-]+ \d+m?s/, 'animation phải dùng token thời lượng');
 });
 
-test('tôn trọng prefers-reduced-motion và vùng bấm tối thiểu', () => {
-  assert.match(tokensCss, /prefers-reduced-motion: reduce/);
-  assert.match(styleCss, /prefers-reduced-motion: reduce/);
+test('vùng bấm tối thiểu 44px cho điều khiển chính', () => {
   assert.ok(parseInt(tokens['size-target'], 10) >= 44);
-  assert.ok(parseInt(tokens['size-nav'], 10) >= 44, 'ô icon trên thanh điều hướng phải đủ 44px');
-  assert.ok(parseInt(tokens['size-bar'], 10) >= 44, 'thanh tab dưới phải đủ 44px');
-  for (const sel of ['.btn {', '.icon-btn {', '.seg {', 'input[type="text"],']) {
+  assert.ok(parseInt(tokens['size-bar'], 10) >= 44, 'thanh điều hướng dưới phải đủ 44px');
+  for (const sel of ['.btn {', '.icon-btn {', '.seg,', 'input[type="text"],', '.choice {', '.nav nav a {', '.tabs a {']) {
     const i = styleCss.indexOf(sel);
     assert.ok(i >= 0, sel);
-    assert.match(styleCss.slice(i, styleCss.indexOf('}', i)), /min-height: var\(--size-target\)/, `${sel} thiếu min-height target`);
+    assert.match(styleCss.slice(i, styleCss.indexOf('}', i)), /min-height: (var\(--size-target\)|calc\(var\(--size-target\))/, `${sel} thiếu min-height target`);
   }
+});
+
+test('khung trang: điều hướng chỉ có 4 mục (Trang chủ, Từ vựng, Luyện thi, Cài đặt)', () => {
+  const html = read('index.html');
+  const links = [...html.matchAll(/<a href="(#\/[^"]*)" data-route="(\w+)"/g)].map(m => m[1]);
+  assert.deepEqual(links, ['#/', '#/words', '#/exams', '#/settings']);
 });

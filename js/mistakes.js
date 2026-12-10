@@ -1,4 +1,4 @@
-// Sổ lỗi sai: câu trả lời sai (từ vựng, kanji, ngữ pháp) tự vào sổ và được ôn lại.
+// Sổ lỗi sai: câu trả lời sai (từ vựng, kanji, katakana, đề thi) tự vào sổ và được ôn lại.
 // Một mục rời sổ sau RESOLVE_AFTER lần trả lời đúng liên tiếp; sai lại thì đếm lại từ đầu.
 
 import { getState, save } from './storage.js';

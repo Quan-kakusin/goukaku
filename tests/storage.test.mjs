@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { normalize, defaults, getState, recordLessonScore, resetState, addExam, clearExams, MAX_EXAMS } from '../js/storage.js';
+import { normalize, defaults, getState, resetState, addExam, clearExams, MAX_EXAMS } from '../js/storage.js';
 
-const item = (ok, extra = {}) => ({ qid: 'g:wo-1', kind: 'grammar', section: 'grammar', lesson: 6, choices: ['を', 'が', 'に', 'で'], chosen: ok ? 'を' : 'が', ok, flagged: false, ...extra });
+const item = (ok, extra = {}) => ({ qid: 'v:n4:ねこ', kind: 'meaning', section: 'vocab', lesson: 6, choices: ['Mèo', 'Chó', 'Cá', 'Chim'], chosen: ok ? 'Mèo' : 'Chó', ok, flagged: false, ...extra });
 const exam = (id, oks = [true, false], extra = {}) => ({ id, at: 1000, title: 'Đề', mode: 'exam', seconds: 90, limit: 600, percent: 0, items: oks.map(ok => item(ok)), ...extra });
 
 test('dữ liệu mặc định hợp lệ và qua được normalize', () => {
@@ -19,16 +19,18 @@ test('normalize từ chối file lạ', () => {
 test('file sao lưu của bản cũ (có thẻ nhớ, chuỗi ngày...) vẫn nhập được, phần không còn dùng bị bỏ', () => {
   const out = normalize({
     version: 1,
-    cards: { 'n5:私': { ef: 2.5, interval: 3, reps: 1, due: 1 } },
+    cards: { 'n4:私': { ef: 2.5, interval: 3, reps: 1, due: 1 } },
     days: { '2026-10-20': { reviews: 5, correct: 4, newCards: 1 } },
     custom: [{ id: 'c:1', word: '猫', kana: 'ねこ', vi: 'Mèo', topic: 'Từ của tôi' }],
-    mistakes: { 'g:wo-1': { type: 'grammar', wrong: 2, streak: 0, last: 5 } },
-    settings: { newPerDay: 50, dailyGoal: 99, mode: 'recall', currentLesson: 4 },
+    mistakes: { 'v:n4:ねこ': { type: 'vocab', wrong: 2, streak: 0, last: 5 }, 'g:wo-1': { type: 'grammar', wrong: 1, streak: 0, last: 5 }, 'x:3:reading:a': { type: 'vocab', wrong: 1, streak: 0, last: 5 } },
+    lessons: { 3: { best: 85 } },
+    settings: { newPerDay: 50, dailyGoal: 99, mode: 'recall', currentLesson: 4, hideSuggested: { 4: true } },
   });
   assert.ok(!('cards' in out) && !('days' in out));
-  assert.deepEqual(Object.keys(out.settings), ['hideSuggested'], 'bài đang học không còn là một cài đặt');
+  assert.equal(out.settings, undefined, 'không còn mục cài đặt trong dữ liệu lưu');
+  assert.ok(!('lessons' in out), 'điểm theo bài không còn');
   assert.equal(out.custom[0].lesson, 0);
-  assert.equal(out.mistakes['g:wo-1'].wrong, 2);
+  assert.deepEqual(Object.keys(out.mistakes), ['v:n4:ねこ'], 'câu ngữ pháp và bài tập theo bài của bản cũ bị bỏ');
 });
 
 test('normalize bỏ mục hỏng và giữ từ riêng hợp lệ', () => {
@@ -39,35 +41,20 @@ test('normalize bỏ mục hỏng và giữ từ riêng hợp lệ', () => {
         { "id": "c2", "word": "", "kana": "x", "vi": "y" },
         "rác"
       ],
-      "kana": { "あ": { "ok": 1, "ng": 2 }, "__proto__": { "ok": 1, "ng": 1 }, "い": { "ok": "x" } }
+      "memory": { "n4:ねこ": { "lv": 2, "at": 5 }, "__proto__": { "lv": 1 }, "kj:日": { "lv": "x" }, "kj:月": { "lv": 9, "at": 1 }, "g:cu": { "lv": 1 }, "kj:火": { "lv": -4 } }
     }`),
   );
   assert.equal(out.custom.length, 1);
-  assert.deepEqual(Object.keys(out.kana), ['あ']);
-  assert.equal(Object.getPrototypeOf(out.kana), Object.prototype);
+  assert.deepEqual(Object.keys(out.memory).sort(), ['kj:月', 'kj:火', 'n4:ねこ'].sort());
+  assert.equal(out.memory['kj:月'].lv, 3, 'mức nhớ bị kẹp trong 0..3');
+  assert.equal(out.memory['kj:火'].lv, 0);
+  assert.equal(Object.getPrototypeOf(out.memory), Object.prototype);
 });
 
 test('từ riêng giữ số bài hợp lệ, số bài sai rơi về 0', () => {
   const mk = lesson => ({ id: `c:${lesson}`, word: '猫', kana: 'ねこ', vi: 'Mèo', lesson });
-  const out = normalize({ custom: [mk(7), mk(25), mk(26), mk(-1), mk(2.5), mk('7')] });
-  assert.deepEqual(out.custom.map(w => w.lesson), [7, 25, 0, 0, 0, 0]);
-});
-
-test('điểm các bài và cài đặt được làm sạch khi nhập; dữ liệu cũ về bài đã học xong bị bỏ qua', () => {
-  const out = normalize(
-    JSON.parse(`{
-      "custom": [],
-      "lessons": { "3": { "best": 85, "last": 60, "attempts": 4, "at": 100 }, "12": { "best": 250 }, "0": { "best": 50 }, "26": { "best": 50 }, "x": { "best": 50 }, "5": { "best": "cao" } },
-      "learned": { "2": true, "3": false, "30": true, "abc": true },
-      "settings": { "currentLesson": 99, "hideSuggested": { "4": true, "5": false, "30": true, "abc": true } }
-    }`),
-  );
-  assert.deepEqual(Object.keys(out.lessons), ['3', '12']);
-  assert.deepEqual(out.lessons[3], { best: 85, last: 60, attempts: 4, at: 100 });
-  assert.equal(out.lessons[12].best, 100);
-  assert.equal('learned' in out, false);
-  assert.equal('currentLesson' in out.settings, false);
-  assert.deepEqual(out.settings.hideSuggested, { 4: true });
+  const out = normalize({ custom: [mk(7), mk(25), mk(50), mk(51), mk(-1), mk(2.5), mk('7')] });
+  assert.deepEqual(out.custom.map(w => w.lesson), [7, 25, 50, 0, 0, 0, 0]);
 });
 
 test('lịch sử đề: bỏ mục hỏng, tính lại điểm, giới hạn số lượng', () => {
@@ -110,14 +97,17 @@ test('addExam: mới nhất đứng đầu, trùng id thì thay, từ chối k�
   resetState();
 });
 
-test('recordLessonScore giữ điểm cao nhất, nhớ điểm lần cuối và đếm số lần làm', () => {
-  resetState();
-  recordLessonScore(4, 60, 1000);
-  recordLessonScore(4, 90, 2000);
-  recordLessonScore(4, 40.6, 3000);
-  assert.deepEqual(getState().lessons[4], { best: 90, last: 41, attempts: 3, at: 3000 });
-  recordLessonScore(9, 150, 1);
-  assert.equal(getState().lessons[9].best, 100);
-  resetState();
+test('mục tiến độ và câu hỏi của dữ liệu đã bỏ (từ vựng N5, katakana, kanji hay thi) bị loại khi đọc', () => {
+  const out = normalize({
+    custom: [],
+    memory: { 'n5:ねこ': { lv: 2, at: 5 }, 'kt:火': { lv: 1, at: 5 }, 'ka:カメラ': { lv: 1, at: 5 }, 'n4:出す': { lv: 1, at: 5 }, 'kj:日': { lv: 3, at: 5 } },
+    mistakes: {
+      'v:n5:ねこ': { type: 'vocab', wrong: 1, streak: 0, last: 5 },
+      'tk:火曜日': { type: 'kanji', wrong: 1, streak: 0, last: 5 },
+      'kam:カメラ': { type: 'vocab', wrong: 1, streak: 0, last: 5 },
+      'v:n4:出す': { type: 'vocab', wrong: 1, streak: 0, last: 5 },
+    },
+  });
+  assert.deepEqual(Object.keys(out.memory).sort(), ['kj:日', 'n4:出す']);
+  assert.deepEqual(Object.keys(out.mistakes), ['v:n4:出す']);
 });
-

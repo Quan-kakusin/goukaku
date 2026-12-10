@@ -1,12 +1,15 @@
-# ja_paines
+# Goukaku (ja_paines)
 
-**ja_paines** là web app học tiếng Nhật theo **25 bài của Minna no Nihongo (Sơ cấp 1)**: mỗi bài có Từ vựng, Ngữ pháp và Bài tập. Chạy hoàn toàn trên máy, không cần backend hay tài khoản.
+Web app **ôn từ vựng và luyện thi JLPT**, chỉ làm hai việc đó:
 
-**Bài học và bài tập chỉ dùng kana** (hiragana, katakana, có khoảng trắng giữa các cụm như sách Minna). Chữ Hán học riêng ở mục **Kanji**: 80 chữ cần thiết nhất cho N5 và 76 từ **Kanji hay thi**.
+1. **Từ vựng N4 theo bài**: 25 bài (Bài 26–50, Minna no Nihongo Sơ cấp 2), mỗi bài gồm từ vựng (1017 từ) và kanji (384 chữ) của bài đó; kanji chưa gặp trong từ vựng nằm ở nhóm *Ngoài bài*. Chọn một bài, vài bài hoặc tất cả, hoặc **học riêng từng loại từ** (danh từ, động từ nhóm I, II・III, tính từ い/な…). Học bằng thẻ lật, trắc nghiệm hoặc gõ romaji; app nhớ mức thuộc của từng mục.
+2. **Luyện thi**: đề thi thử N5 đầy đủ hoặc từng phần, lời giải chi tiết từng câu, sổ lỗi sai, lịch sử điểm.
+
+Chạy hoàn toàn trên máy, không cần backend, không cần tài khoản: dữ liệu học lưu trong `localStorage` của trình duyệt.
+
+Bản cũ (có đủ 25 bài Minna N5, ngữ pháp, bài tập theo bài, bảng kana, số đếm, katakana, kanji hay thi, giao diện hoạt hình) được giữ ở git tag `truoc-tai-cau-truc` (`git checkout truoc-tai-cau-truc`).
 
 ## Chạy
-
-Lần đầu (hoặc sau khi kéo code mới) cài công cụ build một lần:
 
 ```bash
 cd ~/code/personal/nihongo-n5
@@ -14,23 +17,19 @@ npm install        # chỉ cài Vite, công cụ chạy dev và đóng gói
 npm start          # dev server tại http://localhost:8000 (tự tải lại khi sửa code)
 ```
 
-App vẫn là JavaScript thuần (không React/Vue); Vite chỉ lo dev server, gom và nén file khi build. Cổng 8000 bị chiếm thì `npm start` báo lỗi thay vì đổi cổng: hãy tắt server cũ (Ctrl+C) rồi chạy lại. Nếu trình duyệt vẫn hiện giao diện cũ, nhấn Ctrl+Shift+R một lần.
+App là JavaScript thuần (không React/Vue); Vite chỉ lo dev server, gom và nén file khi build. Cổng 8000 bị chiếm thì `npm start` báo lỗi thay vì đổi cổng. Luôn mở đúng một địa chỉ: tiến độ lưu theo từng địa chỉ và cổng.
 
-Mở <http://localhost:8000> bằng trình duyệt (trên Windows cũng được, WSL2 tự chuyển tiếp `localhost`).
-Tên app là ja_paines (tab trình duyệt chỉ hiện favicon, không có chữ), favicon là mặt Peter (file `public/logo.png`; thay file này để đổi), thanh bên không còn logo; tên khóa lưu dữ liệu trong trình duyệt vẫn giữ nguyên (`nihongo-n5:...`) để tiến độ cũ không mất.
-Luôn mở đúng địa chỉ này: tiến độ lưu trong `localStorage` theo từng địa chỉ và cổng.
+## Cách dùng
 
-## Cách học
-
-1. Mở app là vào **Bài học**: chọn bài bằng dải số 1–25 (không có trang chủ).
-2. Mỗi bài có 4 tab: **Tổng quan** (mục tiêu, hướng dẫn cách học, bảng công thức, lưu ý), **Từ vựng**, **Ngữ pháp** (công thức, giải thích, ví dụ, lưu ý) và **Luyện đề**.
-3. App không có trạng thái "đang học" hay "đã học xong", không theo dõi từng từ, không đếm chuỗi ngày, không nhắc nhở: nhịp học do bạn quyết định. Chỉ lưu điểm luyện tập cao nhất của từng bài.
-4. Chữ Hán học riêng ở mục **Kanji**: đúng 80 chữ, một trang đơn giản: trên cùng là **Trắc nghiệm** (4 đáp án, chọn xong thấy đúng sai và giải thích ngay; hai dạng trộn lẫn: nhìn kanji chọn cách đọc hiragana, hoặc nhìn cách đọc chọn kanji; số câu chọn bất kỳ từ 1 đến 80 bằng nút gợi ý 10/20/40, nút Tất cả hoặc gõ số; mỗi chữ ra tối đa một câu), bên dưới là danh sách 80 chữ, mỗi chữ có cấu tạo, mẹo nhớ và các chữ dễ nhầm. Không có lịch ôn hằng ngày. Muốn gõ cách đọc thì dùng **Gõ romaji → Đọc kanji**.
-5. Vào **Luyện đề** để làm đề, được chấm điểm và xem giải thích chi tiết từng câu. Câu sai tự vào **Sổ lỗi sai**.
+- **N5 / N4**: công tắc ở cột trái (thanh trên cùng trên điện thoại) đổi cấp độ cho cả app. Mặc định mở N4 (từ vựng và kanji). N5 chưa có từ vựng, chỉ còn các đề thi thử N5; đề thi N4 chưa có.
+- **Trang chủ**: nút **Ôn nhanh** lấy 10 mục nên ôn trước (vừa nhớ sai → đang nhớ dở → chưa học), cùng tiến độ từng bộ và kết quả đề gần nhất.
+- **Từ vựng**: tích các bài muốn học (hoặc "Chọn tất cả"), mở bài để xem từng mục (chấm màu = mức nhớ), rồi bấm **Thẻ lật**, **Trắc nghiệm** hoặc **Gõ romaji**. Lọc theo **loại mục** (Từ vựng / Kanji) và **loại từ** (số mục tính trong các bài đã chọn), bỏ qua mục đã thuộc, trộn thứ tự, số câu trắc nghiệm. Ô tìm kiếm tìm theo chữ, cách đọc, romaji, nghĩa. Có mục **Thêm từ của bạn** (dán danh sách).
+- **Mức nhớ** của mỗi mục: chưa học → đang nhớ (mỗi lần nhớ đúng thêm một mức) → đã thuộc (3 lần đúng liên tiếp); trả lời sai thì về 0. Cập nhật ở cả thẻ lật, trắc nghiệm và gõ romaji (xem `js/progress.js`).
+- **Luyện thi** có 4 tab: **Đề thi**, **Lời giải**, **Sổ lỗi sai** (câu sai tự vào, đúng 2 lần liên tiếp thì gỡ ra), **Lịch sử**.
+- **Cài đặt**: bật/tắt furigana, xuất/nhập dữ liệu (JSON), xuất từ vựng sang Anki, đặt lại tiến độ.
 
 ## Tính năng
 
-- **25 bài**, mỗi bài chia thành hai mục: **Bài học** (tổng quan, từ vựng, ngữ pháp: chỉ để đọc) và **Bài tập** (để làm). Chuyển qua lại bằng hai tab ở đầu danh sách bài và đầu trang từng bài, cuối mỗi trang bài học có nút sang Bài tập, mỗi mục ngữ pháp có nút "Làm bài tập mục này". Đường dẫn: `#/lessons` · `#/lessons/exercise` · `#/lesson/<n>/overview|vocab|grammar` · `#/lesson/<n>/exercise[/<mã mẫu câu>]`.
 - **Thi thử N5 đầy đủ** (mục Luyện thi → Thi thử N5): mỗi đề theo cấu trúc đề thật, các phần thi nối tiếp có giờ riêng, nộp phần nào rồi thì không quay lại. Mỗi thẻ đề (và bộ đề ôn tập) có mục **Cách làm**: **Giải từng câu** (chọn đáp án xong là thấy đúng/sai và lời giải ngay, không tính giờ, không chia phần có giờ, không đổi được đáp án; cuối cùng vẫn có kết quả toàn bộ) hoặc **Như thi thật** (không báo đúng/sai khi làm, có giờ từng phần, nộp rồi mới xem đáp án và lời giải). Đề thi thử mặc định Như thi thật, bộ ôn tập mặc định Giải từng câu. Mỗi đề có nút **Làm cả đề** và các nút **Chỉ phần 1** / **Chỉ phần 2** (/ **Chỉ phần 3** nếu có phần nghe) để làm riêng từng phần (có giờ riêng của phần đó). Làm một phần thì kết quả chỉ báo số câu đúng của phần ấy (chưa quy ra thang 120 điểm, chưa so mức sàn); làm đủ cả hai phần mới có điểm. "Làm lại đề này" ở màn kết quả làm lại đúng những phần đã làm. Đáp án đang chọn tô xanh đậm, chữ đáp án cỡ lớn. Hiện có 10 đề thi thử và 1 bộ đề ôn tập (đặt ở đầu trang). **Lời thoại phần nghe:** câu nghe nào cũng có bản chữ tiếng Nhật kèm bản dịch tiếng Việt từng dòng, hiện dưới lời giải ngay khi chọn đáp án (cách Giải từng câu) và trong trang xem lại kết quả; bản dịch ở `data/jlpt/script-vi/`.
   - **Bộ đề ôn tập 25 bài** (app soạn, để nhớ lại kiến thức trước khi làm đề thi thử): 150 câu gồm 語彙 (45 câu: chọn từ hợp ngữ cảnh, câu cùng nghĩa), 文法・読解 (75 câu: điền từ 40, sắp xếp câu ★ 10, điền đoạn văn 10, đọc hiểu 15) và 聴解 (30 câu nghe bằng giọng máy, như đề số 3 đến 5). **Không có chữ Hán nào** (mọi chữ là kana), và **mỗi câu gắn với một bài** (từ vựng và ngữ pháp của bài đó, chỉ dùng kiến thức bài 1 đến bài đó), phủ cả 25 bài (mỗi bài ít nhất 3 câu). Giờ làm rộng rãi (60 / 120 / 60 phút), không quy ra điểm đậu/rớt của JLPT: màn kết quả báo phần trăm đúng và "Theo bài" (bài dưới 70% nên ôn lại); câu sai vào Sổ lỗi sai, bài yếu vào mục "Bài nên ôn lại" của trang Thi thử. Đánh dấu `review: true` trong `data/jlpt/on-tap.js`; nội dung soạn theo từng phần ở `data/jlpt/on-tap/` (vocab, g1, b2, listen).
   - **Đề số 1** (app soạn): 67 câu, gồm 文字・語彙 (35 câu, 25 phút) và 文法・読解 (32 câu, 50 phút). Chữ Hán chỉ thuộc 80 chữ của mục Kanji. Chưa có phần nghe vì chưa có file âm thanh.
@@ -42,43 +41,18 @@ Luôn mở đúng địa chỉ này: tiến độ lưu trong `localStorage` theo
   - Đề có phần nghe (đề số 2, 3, 4, 5) chấm theo thang JLPT 180 điểm (120 + 60): đậu khi tổng ≥ 80, phần chữ・ngữ pháp・đọc hiểu ≥ 38, phần nghe ≥ 19. Điểm là ước tính từ tỉ lệ câu đúng, không phải điểm quy đổi chính thức. Có thể làm riêng phần 聴解 (nút "Chỉ phần 3"); khi đó kết quả chỉ báo số câu đúng.
   - Thêm đề: tạo `data/jlpt/de-06.js` theo mẫu `de-03.js` (có nghe bằng giọng máy) hoặc `de-02.js` (nghe bằng file mp3) rồi thêm vào `PAPERS` trong `js/mock.js`. Dạng sắp xếp câu chép từ sách đặt `keepOrder: true` để giữ thứ tự phương án như đề in.
   - Đề số 2 chép từ ảnh scan nên có thể sai sót nhỏ: đáp án nhiễu của 問題2 (chữ Hán na ná) có chỗ ảnh mờ nên phải dựng lại, và câu có hình minh họa (câu 28, 問題4) được mô tả bằng chữ. Nếu để repo ở nơi công khai, hãy cân nhắc bản quyền của đề gốc.
-- **Luyện từ vựng** (mục Từ vựng): **Thẻ flash** (lật thẻ, tự đánh giá nhớ / chưa nhớ, mặt trước chọn tiếng Nhật hoặc tiếng Việt, học lại thẻ chưa nhớ; phím Space để lật, 1/2 để đánh giá), **Trắc nghiệm** (mỗi từ một câu 4 đáp án như đề thi: nhìn từ chọn nghĩa, nhìn nghĩa chọn từ hoặc trộn hai chiều; đáp án nhiễu ưu tiên từ cùng bài; làm ở chế độ luyện tập, câu sai vào Sổ lỗi sai) và **Gõ romaji** (đề là nghĩa tiếng Việt, bạn tự nhớ từ tiếng Nhật rồi gõ romaji; ô nhập tự đổi sang hiragana khi gõ như bàn phím tiếng Nhật: gõ "hoteru" ra ほてる, "-" ra ー, "nn" hoặc n + phụ âm ra ん, chữ n ở cuối từ hiện luôn là ん (gõ "ichiban" ra いちばん; gõ thêm nguyên âm thì tự ghép lại, vd "kana" vẫn ra かな), gõ đôi phụ âm ra っ; từ katakana gõ bằng hiragana vẫn đúng, kể cả ティ/ディ gõ "ti"/"di"/"thi"; chữ Nhật chỉ hiện sau khi trả lời xong; gõ đúng thì hiện đáp án khoảng 2 giây rồi tự sang từ kế (`Enter` hoặc nút "Từ kế ›" để sang ngay, dùng được trên điện thoại; Enter trên bàn phím ảo cũng được); gõ sai thì gõ lại; "Xem đáp án" hiện đáp án vài giây rồi ẩn đi (nút "Gõ lại" hoặc Enter để ẩn ngay) và bạn phải gõ lại từ đó mới sang từ kế (không đổi điểm: xem đáp án là 0 điểm); có nút "Bỏ qua từ"; phím tắt: `Enter` kiểm tra, `Esc` bỏ qua từ, `Ctrl+Enter` xem đáp án (có ngay từ đầu); chấm điểm: đúng ngay 1 điểm, đúng sau khi gõ lại nửa điểm, bỏ qua hoặc xem đáp án 0 điểm; luyện lại các từ chưa đúng). Ở **Thẻ flash**, **Trắc nghiệm** và **Gõ romaji → Từ vựng** có mục **Bộ từ** với 3 mức (nhớ lựa chọn lần trước): **Hay gặp trong đề N5** (mặc định, **490 từ**: từ có trong ít nhất một trong hai danh sách N5 trên mạng, riki.edu.vn và jlptsensei.com, cộng các từ xuất hiện trong đề thật số 2; các danh sách này do trang tự tổng hợp, không phải danh sách chính thức của JLPT; danh sách ở `data/n5-common.js`), **Từ vựng chính** (877 từ: bỏ câu dài, trợ từ và nối ngắn, từ cảm thán, hậu tố đếm; `data/vocab-skip.js`) và **Tất cả** (991 từ). Từ riêng người dùng thêm luôn được giữ ở mọi mức. Chọn bài bằng dải số 1–25 (bấm nhiều số để luyện nhiều bài một lượt, có nút Tất cả / Bỏ chọn); luyện toàn bộ từ của các bài đã chọn. Có ô "Trộn thứ tự" (mặc định tắt: luyện đúng thứ tự trong sách; tích để trộn). Không lưu theo dõi từng từ, chỉ là một lượt luyện. Gõ romaji còn có chế độ **Câu ví dụ**, **Số đếm・ngày tháng** và **Đọc kanji** (nhìn từ kanji trong 80 chữ N5, gõ cách đọc). Mục **Kanji/Kata** (cùng mục với Kanji, tab Katakana) là bộ **59 từ katakana hay gặp trong đề N5** (danh sách do người học tra trên mạng, các nguồn ước khoảng 60 từ; không phải danh sách chính thức của JLPT), chia 6 nhóm (học tập・văn phòng, máy móc・âm nhạc, quần áo, nhà cửa・nơi chốn, ăn uống・bếp, đo lường・khác), mỗi từ có cách đọc romaji, nghĩa tiếng Việt, từ gốc tiếng Anh và lưu ý dễ nhầm (アパート/デパート, コップ/カップ, シャツ/ワイシャツ). Cùng kiểu trang với Kanji: **Trắc nghiệm** ở trên (katakana → nghĩa và nghĩa → katakana trộn lẫn, đáp án nhiễu là từ giống nhau, chọn số câu bất kỳ từ 1 đến 59), **danh sách** bên dưới (nghe phát âm, che nghĩa để tự kiểm tra); gõ romaji ở **Gõ romaji → Katakana thi**. Dữ liệu ở `data/katakana-n5.js`. Tab **Tra từ** để tìm từ.
-  - **Gõ romaji** có ba bộ (nút chọn trên đầu trang): **Từ vựng** (theo bài), **Câu ví dụ** (gõ cả câu của bài, bỏ qua dấu cách và dấu câu; は/へ/を gõ theo chữ viết hay theo cách đọc đều được; 338 câu một mệnh đề toàn kana) và **Số đếm・ngày tháng** (`data/counting.js`: số 0–50.000, giá tiền 円, ngày 1–31, tháng, năm, giờ và phút, đếm người 人, vật mỏng 枚, máy móc 台, đếm chung ひとつ…, và 本・冊・個・匹・杯, 歳・階・回, 時間・週間・か月; mỗi nhóm chọn riêng; số có hai cách đọc như 4 = よん/し, 7 = なな/しち gõ cách nào cũng đúng). Ô nhập hiện katakana ở đúng ký tự katakana của từ (エアコン, コピーします, けしゴム).
-  - Tab **Số đếm** (cạnh Tra từ, `#/counting`) là **bảng tra cứu**: bảng trợ số từ (cột 人, 枚, 台, 本, 冊, 個, 匹, 杯, 歳, 階, 回, 時間, 週間, か月, つ; hàng 1–10 và "Mấy?"), rồi số đếm, ngày 1–31, tháng, năm, giờ・phút, giá tiền. Bấm vào ô để nghe phát âm; cách đọc bất quy tắc tô đậm màu cam có gạch chân.
-- **Bài tập theo bài** (tab Bài tập của từng bài): mỗi bài khoảng 100–340 câu hỏi (hơn 4.000 câu cho 25 bài, chưa kể từ vựng) sinh tự động từ chính từ vựng, câu ví dụ, bảng, lỗi hay gặp và công thức của bài (`js/exercises.js`), gồm các dạng sau (trang Bài tập gộp lại thành bốn dạng lớn):
-  - **Từ vựng**: chọn nghĩa của từ, chọn từ theo nghĩa, điền từ vào câu ví dụ.
-  - **Câu và trợ từ**: điền trợ từ (は, が, を, に, で, へ, と, も, の, から, まで, や) vào câu ví dụ, sắp xếp các cụm thành câu đúng (chọn thứ tự đúng), hiểu nghĩa câu Nhật, chọn câu Nhật theo nghĩa Việt.
-  - **Công thức mẫu câu**: nghĩa → mẫu câu, mẫu câu → nghĩa, hoàn thành bảng (động từ → nghĩa, thể ます → thể ない...), vai trò từng thành phần trong câu mẫu.
-  - **Lỗi hay gặp**: chọn câu đúng giữa các câu sai thường gặp, tìm câu sai trong ba câu đúng.
-  - **Câu hỏi trong sách**: các câu điền chỗ trống viết tay cho từng mẫu câu.
-  - Trang Bài tập chỉ hiện vài lựa chọn cho gọn: **Luyện tổng hợp** (ô chọn 10/20/30 câu + nút Bắt đầu, lấy đều giữa các dạng) và bốn dạng lớn **Từ vựng**, **Chọn câu đúng** (câu đúng/sai, hiểu nghĩa câu, chọn câu Nhật, điền trợ từ, câu hỏi trong sách), **Sắp xếp câu**, **Công thức** (`exerciseSummary` trong `js/lesson-exercises.js`; mỗi dạng lớn trộn nhiều loại câu bên trong). Có thêm lối tắt Gõ romaji (từ vựng, câu ví dụ). Nút "Làm bài tập mục này" ở từng mục ngữ pháp mở bài tập riêng của mục đó. Khi làm, đáp án không làm trang cuộn, meme và giải thích nằm cùng một hàng gọn bên dưới đáp án. Không tính giờ, chọn xong thấy đúng sai và giải thích ngay; câu sai vào Sổ lỗi sai.
-  - Câu hỏi có id cố định `x:<bài>:<dạng>:<mã>` và đáp án nhiễu cố định theo id nên sổ lỗi sai và lịch sử dựng lại đúng câu. Dạng sắp xếp câu có đáp án sai đều đặt vị ngữ lệch khỏi cuối câu (thứ tự các thành phần khác khá tự do trong tiếng Nhật nên chỉ lỗi này mới chắc chắn là sai). Điền trợ từ không đưa trợ từ dễ lẫn (は/が/を/も/の, に/へ/で, と/や, から/まで) vào đáp án nhiễu của nhau.
-  - Cuối mỗi lần làm có **chấm điểm** theo phần trăm với xếp loại, phần **Sửa đề** đi hết mọi câu từ đầu đến cuối (câu đúng, câu sai đều ghi rõ) và giải chi tiết từng câu (lý do từng đáp án nhiễu sai, mẫu ngữ pháp liên quan), nút làm lại và luyện lại câu sai. Câu sai vào **Sổ lỗi sai**. Mục Thi thử N5 lưu lịch sử, điểm trung bình và các bài làm yếu.
-- **Ngữ pháp giảng giải chi tiết** (141 mục của sách): mỗi mục theo thứ tự học: công thức → ý chính và giải thích từng thành phần → dùng khi nào → cách tạo câu từng bước (kèm bảng chia/bảng so sánh khi cần) → bóc tách một câu ví dụ thành từng phần có vai trò → ví dụ → lỗi hay gặp (câu sai ✗ và câu đúng ✓ kèm lý do) → dễ nhầm với mẫu nào → mẹo nhớ → lưu ý trong sách → bài tập. Mỗi bài có thêm "Hướng dẫn của bài" ở tab Tổng quan nói bài xoay quanh khung câu nào và nên học theo thứ tự nào. Phần giảng giải mở rộng do AI soạn dựa trên nội dung sách, nên có thể có chỗ cần đối chiếu lại với giáo trình.
-- **Ngữ pháp theo mẫu tài liệu** của bạn: công thức, giải thích, ví dụ, lưu ý, đánh số (12.1, 12.2…), kèm bài tập từng mục.
-- **Nhập từ vựng của sách**: dán danh sách cho từng bài, hoặc thêm từng từ. Có thể ẩn các từ gợi ý của app để chỉ dùng từ của bạn.
-- **Furigana** (chữ hiragana nhỏ phía trên chữ Hán): mục Kanji hiện cách đọc chính trên từng chữ và furigana ở từ ví dụ; trong đề thi thử, chữ Hán trong câu hỏi, đáp án và đoạn văn tự có furigana theo từ vựng của app (công tắc "Hiện furigana" khi làm bài và khi xem lại, nhớ lựa chọn). Câu đọc kanji và viết kanji (問題1, 問題2) và phần luyện đọc ở mục Kanji **không** hiện furigana vì đó chính là đáp án. Chữ Hán app chưa biết cách đọc thì để nguyên, không đoán.
 - **Lời giải đề** (mục Luyện thi, tab thứ hai, hoặc nút "Xem lời giải" trên thẻ đề): xem sẵn đáp án và giải thích từng câu của mọi đề mà không cần làm đề, chia theo phần; câu nghe có file âm thanh hoặc nút nghe lại và lời thoại kèm bản dịch.
-- **Kanji hay thi** (mục Kanji/Kata, tab thứ hai): **100 từ** viết bằng chữ Hán đã bị hỏi cách đọc hoặc cách viết trong 8 đề lấy từ ngoài (7/2024, 7/2025, 12/2025, đề web số 2, 6, 7/9, 8 và đề chụp ảnh trang 12–25); 42 từ ⭐ nên học trước (hỏi ở 2 đề trở lên hoặc ở 3 đề 2024-2025). Trắc nghiệm 4 đáp án hai chiều trộn lẫn (kanji → hiragana, hiragana → kanji), chọn số câu bất kỳ từ 1 đến 100; danh sách lọc theo nhóm hoặc ⭐, trộn ngẫu nhiên thứ tự (có nút Trộn lại), che cách đọc để tự kiểm tra. Dữ liệu ở `data/kanji-thi.js`. Câu hỏi về động từ (ở mục này và mục Kanji) giải thích thêm thể ます, thể て và cách chia theo nhóm; thêm động từ mới thì ghi nhóm vào `js/verb-forms.js`.
-- **Kanji N5** (mục Kanji/Kata, 80 chữ cần thiết, có Hán Việt, âm On/Kun, từ ví dụ; trắc nghiệm có chấm điểm, giải chi tiết), **Kana**, **Tra từ** (lọc theo bài, tìm bằng kana, romaji, nghĩa hoặc cả chữ Hán gốc).
+- **Furigana** (hiragana nhỏ phía trên chữ Hán): mục Kanji hiện cách đọc chính; trong đề thi, chữ Hán trong câu hỏi tự có furigana (bật/tắt trong Cài đặt hoặc ngay trên màn làm bài).
 - **Sổ lỗi sai**, **sao lưu** JSON và xuất sang Anki.
-- Giao diện sáng kiểu hoạt hình Family Guy (nền trời xanh, viền đen, ảnh meme sau mỗi câu đúng/sai; xem mục Meme), bàn phím là chính, theo WCAG 2.2 AA. Xem [docs/DESIGN.md](docs/DESIGN.md).
+- Giao diện sáng, nhẹ: nền kem, một màu nhấn chàm, không gradient; bàn phím là chính; theo WCAG 2.2 AA. Xem [docs/DESIGN.md](docs/DESIGN.md).
 
 Nghe phát âm cần máy có giọng tiếng Nhật (Windows: Settings → Time & language → Language → thêm Japanese).
 
-## Nội dung hiện có và nguồn gốc
+## Nội dung và nguồn gốc
 
-- **Từ vựng và ngữ pháp của 25 bài** được nhập từ 100 ảnh chụp giáo trình Minna no Nihongo Sơ cấp 1 (bản tiếng Việt) của bạn: 1036 mục từ vựng (đúng như danh sách "I. Từ vựng" của sách, giữ dạng ます của động từ) và 141 mục ngữ pháp theo đúng đánh số của sách ("IV. Giải thích ngữ pháp"), kèm phần giải thích và ví dụ của sách. Chữ viết tay trong ảnh bị bỏ qua.
-- **Phần do app soạn thêm:** 437 câu hỏi ngữ pháp viết tay (mục "Câu hỏi trong sách"), hơn 4.000 câu bài tập sinh tự động từ nội dung sách, ví dụ khi sách thiếu (đủ 2 ví dụ mỗi mục) và tên chủ đề của từng bài. Ví dụ và câu hỏi được viết bằng kana có dấu cách, vì bài học không dùng chữ Hán.
-- **Chỗ lệch có chủ ý so với sách:** bỏ tên riêng giả định (công ty, trường, bệnh viện), cột cách đọc không có dấu ～, từ trùng giữa các bài được giữ lại với mã riêng (vd `飲みます#16`) nên có thể thấy một từ hiện ở hai bài với nghĩa khác nhau.
-- Việc nhập do AI đọc ảnh nên có thể còn sai sót ở chỗ ảnh nghiêng hoặc bị cắt mép. Thấy chỗ nào sai so với sách thì sửa thẳng trong file `data/minna/bai-NN.js` hoặc báo để sửa.
-- Bản cũ (nội dung app tự soạn trước khi nhập sách): `~/code/personal/nihongo-n5-truoc-khi-nhap-sach.tar.gz`.
-
-## Meme sau mỗi câu đúng/sai
-
-Meme là ảnh của bạn trong `public/memes/dung/` (hiện khi trả lời đúng) và `public/memes/sai/` (khi trả lời sai), mỗi nhóm đang có 5 ảnh (`dung-1.png`…, `sai-1.png`…). Meme hiện sau mỗi câu trả lời (luyện tập, gõ romaji, luyện kana) và ở đầu màn kết quả (thi thử, luyện tập, thẻ flash, gõ romaji; chưa đạt thì dùng ảnh sai).
-
-Muốn thêm ảnh: bỏ thêm file (png, jpg, gif, webp, svg, tên gì cũng được) vào hai thư mục `public/memes/dung/` và `public/memes/sai/` rồi tải lại trang. `npm start` đọc lại cả thư mục mỗi lần; khi deploy thì `npm run build` sinh `memes/list.json`. Server khác không có danh sách này nên chỉ dùng 5 + 5 ảnh `dung-N.png` / `sai-N.png`, vì vậy đừng xóa hoặc đổi tên các file này.
+- **Từ vựng và kanji N4**: nhập từ file xuất (CSV) của KOTOBA, gói khởi đầu N4: 1017 từ, 384 kanji. Nội dung do nguồn đó soạn, có thể còn sai sót; thấy chỗ nào sai thì sửa thẳng trong `data/n4/bai-NN.js`. Cân nhắc bản quyền trước khi để repo công khai.
+- **Kanji N5** (`data/kanji-n5.js`, 80 chữ) chỉ còn dùng làm dữ liệu tra cứu cho đề thi thử N5 (giải thích, furigana); không còn bộ học N5.
+- **Đề thi thử**: xem nguồn từng đề ở mục Thi thử N5 ở trên.
 
 ## Đưa lên GitHub / Vercel
 
@@ -91,82 +65,45 @@ App là web tĩnh (JavaScript thuần đóng gói bằng Vite, không backend), 
 
 ## Thêm dữ liệu
 
-Mỗi bài một file: `data/minna/bai-01.js` … `bai-25.js`, gồm `meta` (tên bài), `vocab` (từ vựng) và `grammar` (ngữ pháp). Sau khi sửa, chạy `npm test`: các test bắt lỗi nhập liệu thường gặp.
+- **Từ vựng và kanji N4**: mở `data/n4/bai-NN.js`. `vocab`: `['猫', 'ねこ', 'Con mèo', 'ねこがすきです。', 'Tôi thích mèo.', 'Danh từ']` (chữ, cách đọc, nghĩa, câu ví dụ viết bằng kana, nghĩa câu ví dụ, loại từ; nhiều cách đọc thì ngăn bằng `; `). `kanji`: `[chữ, Hán Việt, nghĩa, âm On, âm Kun, [[từ ví dụ, cách đọc, nghĩa], ...], cấu tạo, mẹo nhớ]`. Loại từ được xếp vào nhóm trong `POS` ở `data/n4.js`. Hoặc dùng mục **Thêm từ của bạn** ngay trong app.
+- **Đề thi**: tạo `data/jlpt/de-NN.js` theo mẫu `de-03.js` (nghe bằng giọng máy) hoặc `de-02.js` (nghe bằng file mp3) rồi thêm vào `PAPERS` trong `js/mock.js`.
 
-**Quy tắc kana:** mọi câu ví dụ, câu hỏi, đáp án, giải thích trong file bài phải viết bằng kana, **không chứa chữ Hán** (test `bài học và bài tập không chứa chữ Hán` sẽ báo lỗi). Cột đầu của một dòng từ vựng là ngoại lệ: có thể ghi chữ Hán của sách (`['猫', 'ねこ', ...]`) để làm id và để tra cứu, nhưng app chỉ hiển thị cách đọc.
-
-**Cách nhanh nhất cho từ vựng:** mở bài trong app → tab Từ vựng → "Thêm từ vào Bài N" → dán danh sách, mỗi dòng:
-
-```
-chữ | cách đọc | nghĩa | câu ví dụ | nghĩa câu ví dụ
-```
-
-Chỉ ba cột đầu là bắt buộc. Muốn chỉ dùng từ của sách thì tích "Ẩn các từ gợi ý của app".
-
-**Từ vựng trong file** (`vocab`): thêm một dòng `['猫', 'ねこ', 'Con mèo', 'ねこが すきです。', 'Tôi thích mèo.']`. Phần tử thứ 6 là romaji ghi tay, chỉ cần khi は đọc là "wa". `id` tự sinh từ chữ Nhật (`n5:猫`), nên đổi thứ tự hay chuyển bài không làm mất tiến độ. Cách đọc phải toàn kana.
-
-**Ngữ pháp** (`grammar`): thêm một đối tượng, số mục (12.3…) tự đánh theo thứ tự:
-
-```js
-{
-  id: 'ten-mau-cau',
-  title: 'N1 は N2 より adj',
-  formula: 'N1 は N2 より adj です',
-  meaning: 'N1 hơn N2',
-  explain: ['Đoạn giải thích...'],
-  examples: [ex('とうきょうは ハノイより おおきいです。', 'Tokyo lớn hơn Hà Nội.') /* tối thiểu 2 */],
-  notes: ['Lưu ý...'],                       // có thể để []
-  quiz: [quiz('id-duy-nhat-1', 'とうきょうは ハノイ＿ おおきいです。', 'Tokyo lớn hơn Hà Nội.', ['より', 'から', 'まで', 'だけ'], 'より', 'Giải thích đáp án') /* tối thiểu 2 */],
-},
-```
-
-Câu điền chỗ trống có đúng một `＿`, đúng 4 lựa chọn khác nhau, đáp án nằm trong đó. Câu hỏi nên có gợi ý nghĩa để chỉ có một đáp án đúng. Id câu hỏi (`g:...`, `k:...`, `v:...`) được lưu trong sổ lỗi sai, nên **không đổi id** sau khi đã có người học.
-
-**Kanji** (`data/kanji-n5.js`, hiện 80 chữ; test kiểm tra đúng 80, sửa số trong `tests/content.test.mjs` nếu bạn đổi danh sách): `[chữ, Hán Việt IN HOA, nghĩa, âm On, âm Kun, [[từ, cách đọc, nghĩa], ...]]`, tối thiểu 2 từ ví dụ, mỗi từ phải chứa chữ Hán đó. Ngoài file này, chữ Hán còn ở `data/kanji-thi.js` và các đề thi.
+Sau khi sửa dữ liệu, chạy `npm test`: các test bắt lỗi nhập liệu phổ biến.
 
 ## Cấu trúc
 
 ```
-index.html          trang duy nhất, các màn hình đổi theo #/route
-css/tokens.css      design token (nơi duy nhất có giá trị thô: màu, px)
-css/style.css       component, chỉ dùng token
-data/minna/         25 file bài (từ vựng + ngữ pháp + bài tập)
-data/lessons.js     ghép 25 bài thành LESSONS, VOCAB, GRAMMAR
-data/kanji-n5.js    kanji N5
-data/katakana-n5.js 59 từ katakana hay gặp trong đề N5 (nghĩa, từ gốc, nhóm)
-data/kanji-thi.js   100 từ Kanji hay thi
-js/verb-forms.js    thể ます, thể て của động từ trong hai mục kanji (hiện ở lời giải thích)
-data/kanji-notes.js cấu tạo + mẹo nhớ của 80 chữ, nhóm chữ dễ nhầm
-vite.config.js      cấu hình Vite (thư mục public/, plugin danh sách meme)
-js/main.js          router (có tham số)
-js/progress.js      ngưỡng điểm "đạt"
-js/import.js        phân tích danh sách từ dán vào (hàm thuần)
-js/storage.js       lưu/đọc/kiểm tra dữ liệu trong localStorage
-js/mistakes.js      sổ lỗi sai
-js/quiz-set.js      bộ câu trắc nghiệm Kanji (80 chữ), Kanji hay thi (100 từ) và Katakana (59 từ), chọn số câu bất kỳ
-js/questions.js     sinh câu hỏi trắc nghiệm (ngữ pháp cho Luyện đề, đọc kanji cho mục Kanji) và giải thích đáp án
-js/exercises.js     sinh bài tập từng bài (hàm thuần, id cố định, đáp án nhiễu gieo theo id)
-js/lesson-exercises.js danh mục bài tập của bài cho trang Bài tập, chọn/trộn câu
-js/sentences.js     câu ví dụ để luyện gõ (các cách viết は/へ/を chấp nhận được)
-data/counting.js    số đếm, ngày, tháng, năm, giờ, trợ số từ để luyện gõ
-js/exam.js          dựng đề theo bài, chấm điểm, xếp loại, thống kê lịch sử (hàm thuần)
-js/mock.js          dựng và chấm đề thi thử N5 đầy đủ theo thang 180 điểm (hàm thuần)
-data/jlpt/          đề thi thử N5 (de-06 đến de-09 chép từ dethitracnghiem.vn, đáp án app tự giải; de-10 chép từ file PDF của bạn, không có nghe) và bộ đề ôn tập 25 bài (on-tap.js + on-tap/: 150 câu, không kanji, mỗi câu gắn một bài) (de-01.js: app soạn, 67 câu; de-02.js: chép từ PDF của bạn, 65 câu + 24 câu nghe; de-03.js đến de-05.js: app soạn, 90 câu gồm 23 câu nghe bằng giọng máy)
-js/exam-session.js  chuyển đề từ nơi tạo sang màn làm bài
-js/insights.js      lời nhận xét, lời khen
-js/furigana.js      furigana: cách đọc chính của 80 kanji, tự gắn furigana cho câu trong đề (hàm thuần)
-js/ime.js           đổi romaji sang hiragana khi gõ (hàm thuần)
-js/words.js         chọn từ và chấm điểm cho thẻ flash, gõ romaji (hàm thuần)
-js/deck.js          bộ từ đang dùng (gợi ý + từ của bạn)
-js/views/           lessons, lesson, flash, word-quiz, typing (+ word-setup), vocab, count-picker, katakana, exams, exam (+ exam-run, exam-result), solutions, launch, kanji, kanji-thi, kana, notebook, data, parts
-tests/              node --test
-scripts/memes.mjs   đọc danh sách ảnh meme (dùng cho dev server và lúc build)
-vercel.json         cấu hình Vercel (lệnh build, thư mục kết quả, header)
-public/             file tĩnh chép nguyên vào bản build:
-  logo.png          favicon
-  memes/            ảnh meme: dung/ (trả lời đúng), sai/ (trả lời sai)
-  audio/de-02/      file nghe N5Q1-4.mp3 và hình đề nghe (c1-q*.jpg, c3-q*.jpg) của đề số 2
-.github/workflows/  chạy test trên GitHub
+index.html           khung trang (điều hướng 4 mục), các màn hình đổi theo #/route
+css/tokens.css       design token (nơi duy nhất có giá trị thô: màu, px)
+css/style.css        component, chỉ dùng token
+data/n4/             25 file bài N4 (Bài 26–50: từ vựng + kanji) và ngoai-bai.js (kanji chưa gặp trong từ vựng)
+data/n4.js           ghép các file trên: N4_LESSONS, N4_VOCAB, KANJI_N4, loại từ (POS)
+data/kanji-all.js    kanji N5 + N4 để tra theo chữ
+data/kanji-n5.js     80 chữ kanji N5
+data/furigana-n5.js cách đọc từ có chữ Hán của N5 cũ, chỉ để tự gắn furigana cho đề thi thử N5
+data/kanji-notes.js  cấu tạo + mẹo nhớ của 80 chữ, nhóm chữ dễ nhầm
+data/jlpt/           đề thi thử N5 và bộ đề ôn tập
+js/main.js           router (có tham số)
+js/decks.js          bộ từ vựng N4 theo bài (từ + kanji mỗi bài, loại từ) về một dạng "thẻ" chung, ôn nhanh
+js/progress.js       mức nhớ từng mục (hàm thuần), chọn mục nên ôn
+js/prefs.js          lựa chọn giao diện nhỏ (cấp độ N5/N4, bài đã tích, tùy chọn buổi học)
+js/art.js            minh hoạ SVG phẳng (trang chủ, trạng thái trống)
+js/study-session.js  chuyển buổi học (thẻ lật, gõ) sang màn hình học
+js/exam-session.js   chuyển đề từ nơi tạo sang màn làm bài
+js/exam.js           chấm điểm, xếp loại, thống kê lịch sử (hàm thuần)
+js/mock.js           dựng và chấm đề thi thử N5 theo thang 180 điểm (hàm thuần)
+js/questions.js      sinh câu trắc nghiệm (từ vựng, kanji) và giải thích đáp án
+js/quiz-set.js       bộ câu trắc nghiệm theo nhóm đã chọn
+js/words.js          chọn từ theo mức và chấm điểm thẻ lật, gõ romaji (hàm thuần)
+js/deck.js           bộ từ vựng đang dùng (N4 + từ của bạn)
+js/storage.js        lưu/đọc/kiểm tra dữ liệu trong localStorage
+js/mistakes.js       sổ lỗi sai
+js/import.js         phân tích danh sách từ dán vào (hàm thuần)
+js/furigana.js, ime.js, romaji.js, kana-data.js, verb-forms.js, tts.js, insights.js, ui.js
+js/views/            home, words (chọn bài và học), study (thẻ lật, gõ), exams, exam (+ exam-run, exam-result), solutions, notebook, history, settings
+tests/               node --test
+vercel.json          cấu hình Vercel (lệnh build, thư mục kết quả, header)
+public/              file tĩnh chép nguyên vào bản build (logo.svg: hoa anh đào, logo.png: bản ảnh cho biểu tượng trang)
 ```
 
 ## Test
@@ -175,12 +112,4 @@ public/             file tĩnh chép nguyên vào bản build:
 npm test
 ```
 
-Gồm test logic ( dựng đề và chấm điểm, nhập từ, lưu trữ, sổ lỗi, sinh câu hỏi), kiểm tra dữ liệu 25 bài (cấu trúc, id duy nhất, đáp án hợp lệ, số mục Bài 11–16 khớp tài liệu), và kiểm tra bộ thiết kế (tương phản WCAG, CSS không dùng giá trị thô, đủ trạng thái). Giao diện trong trình duyệt chưa có test tự động trong `npm test` (đã kiểm tra thủ công bằng trình duyệt headless).
-
-## Kế hoạch
-
-- Đối chiếu từ vựng, ngữ pháp 25 bài với giáo trình khi bạn cung cấp dữ liệu.
-- Phần nghe thật (file âm thanh) cho các đề, dạng nghe nhìn tranh (問題3) cần có hình, và hiển thị hình minh họa trong đề.
-- Đếm ngược ngày thi.
-- Bản trước khi chuyển bài học sang kana (còn chữ Hán trong ví dụ, 101 kanji): `~/code/personal/nihongo-n5-truoc-khi-bo-kanji.tar.gz`.
-- Nếu muốn dùng lại thẻ ghi nhớ ngắt quãng (SRS) và chuỗi ngày: bản cũ nằm trong `~/code/personal/nihongo-n5-truoc-khi-lam-nhe.tar.gz`.
+Gồm test logic (chấm điểm và dựng đề thi thử, mức nhớ từng mục, bộ từ vựng N4, nhập từ, lưu trữ, sổ lỗi, sinh câu hỏi), kiểm tra dữ liệu (từ vựng 25 bài, kanji, katakana, đề thi: cấu trúc, id duy nhất, đáp án hợp lệ) và kiểm tra bộ thiết kế (tương phản WCAG, CSS chỉ dùng token, không gradient, đủ trạng thái). Giao diện trong trình duyệt chưa có test tự động: kiểm tra bằng mắt khi đổi.

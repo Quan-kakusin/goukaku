@@ -1,55 +1,12 @@
-// Luyện đề (chỉ gồm các mẫu ngữ pháp của bài): dựng đề, chấm điểm, thống kê. Hàm thuần (không đụng DOM/storage) nên test được với rng cố định.
+// Luyện thi: chấm điểm, xếp loại và thống kê lịch sử làm đề. Hàm thuần (không đụng DOM/storage) nên test được.
 
-import { LESSON_COUNT, GRAMMAR } from '../data/lessons.js';
-import { shuffle, grammarQuestion } from './questions.js';
 import { PASS_SCORE } from './progress.js';
 
 export const PASS_PERCENT = PASS_SCORE;
 const SECONDS_PER_QUESTION = 45;
 
-// Thời gian gợi ý cho đề thi thử: 45 giây mỗi câu, làm tròn lên bội số của 5 phút
+// Thời gian gợi ý khi làm lại một bộ câu theo giờ: 45 giây mỗi câu, làm tròn lên bội số của 5 phút
 export const defaultMinutes = count => Math.max(5, Math.ceil((count * SECONDS_PER_QUESTION) / 60 / 5) * 5);
-
-const range = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
-
-// Phạm vi → các số bài. 0 = từ riêng chưa xếp bài, được tính vào phạm vi "tất cả".
-// scope: 'all' | số bài (1–25). Giá trị khác → không có bài nào.
-export function scopeLessons(scope) {
-  if (scope === 'all') return [0, ...range(1, LESSON_COUNT)];
-  const n = Number(scope);
-  return Number.isInteger(n) && n >= 1 && n <= LESSON_COUNT ? [n] : [];
-}
-
-export function scopeLabel(scope) {
-  if (scope === 'all') return `Tất cả ${LESSON_COUNT} bài`;
-  const n = Number(scope);
-  return Number.isInteger(n) && n >= 1 && n <= LESSON_COUNT ? `Bài ${n}` : 'Không rõ phạm vi';
-}
-
-// Số câu ngữ pháp có thể dựng trong một phạm vi. Đề chỉ gồm câu hỏi của các mẫu ngữ pháp trong bài, toàn kana.
-export function poolSize(lessons) {
-  const inScope = new Set(lessons);
-  return GRAMMAR.filter(p => inScope.has(p.lesson)).reduce((a, p) => a + p.quiz.length, 0);
-}
-
-// Dựng đề: lấy ngẫu nhiên câu hỏi ngữ pháp của các bài trong phạm vi, không trùng.
-// Có thể trả về ít câu hơn `count` nếu phạm vi không đủ câu.
-export function buildExam({ lessons, count, rng }) {
-  const inScope = new Set(lessons);
-  const ids = GRAMMAR.filter(p => inScope.has(p.lesson)).flatMap(p => p.quiz.map(q => q.id));
-  if (count < 1) return [];
-  const out = [];
-  const used = new Set();
-  for (const id of shuffle(ids, rng)) {
-    if (out.length >= count) break;
-    const q = grammarQuestion(id, rng);
-    if (q && !used.has(q.id)) {
-      used.add(q.id);
-      out.push(q);
-    }
-  }
-  return out;
-}
 
 // Một câu trả lời → mục lưu trong lịch sử. chosen = null nghĩa là bỏ trống.
 export const toItem = (q, chosen, flagged = false) => ({

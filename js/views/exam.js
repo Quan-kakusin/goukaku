@@ -7,6 +7,6 @@ export function mount(root, params = []) {
   const [page, ...rest] = params;
   if (page === 'run') return mountRun(root);
   if (page === 'result') return mountResult(root, rest);
-  show(root, h('h1', null, 'Không tìm thấy trang'), h('a', { class: 'btn primary', href: '#/exams' }, 'Về Thi thử N5'));
+  show(root, h('h1', null, 'Không tìm thấy trang'), h('a', { class: 'btn primary', href: '#/exams' }, 'Về Luyện thi'));
   return undefined;
 }

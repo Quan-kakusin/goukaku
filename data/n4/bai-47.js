@@ -1,0 +1,45 @@
+// Bài 47 (Minna no Nihongo Sơ cấp 2, N4): từ vựng và kanji. Nguồn: file xuất từ KOTOBA (gói khởi đầu N4), có thể sửa trực tiếp ở đây.
+// vocab: [chữ, cách đọc, nghĩa, câu ví dụ (kana), nghĩa câu ví dụ, loại từ]
+// kanji: [chữ, Hán Việt, nghĩa, âm On, âm Kun, [[từ ví dụ, cách đọc, nghĩa], ...], cấu tạo, mẹo nhớ]
+
+export default {
+  meta: { title: '' },
+  vocab: [
+    ["医学","いがく","y học","あにはだいがくでいがくをべんきょうしています。","Anh trai tôi đang học y ở đại học.","Danh từ"],
+    ["天気予報","てんきよほう","dự báo thời tiết","てんきよほうによると、あしたはゆきがふるそうです。","Theo dự báo thời tiết thì ngày mai sẽ có tuyết.","Danh từ"],
+    ["におい","におい","mùi, mùi hương","だいどころからいいにおいがします。","Từ bếp bay ra mùi thơm.","Danh từ"],
+    ["ひどい","ひどい","tồi tệ, dữ dội, nặng; quá đáng, tàn nhẫn [nói về cách đối xử]","きのうはひどいあめでしたね。","Hôm qua mưa dữ quá nhỉ.","Tính từ い"],
+    ["文学","ぶんがく","văn học","だいがくでにほんのぶんがくをけんきゅうしたいです。","Tôi muốn nghiên cứu văn học Nhật ở đại học.","Danh từ"],
+    ["科学","かがく","khoa học","かがくがしんぽして、せいかつがべんりになりました。","Khoa học tiến bộ nên cuộc sống trở nên tiện lợi.","Danh từ"],
+    ["実験","じっけん","thí nghiệm, thực nghiệm","りかのじゅぎょうでじっけんをしました。","Chúng tôi đã làm thí nghiệm trong giờ khoa học.","Danh từ"],
+    ["発表","はっぴょう","sự công bố, thông báo; bài thuyết trình, phát biểu [ở lớp, hội thảo]","しけんのけっかはらいしゅうはっぴょうされます。","Kết quả kỳ thi sẽ được công bố vào tuần sau.","Danh từ"],
+    ["パトカー","パトカー","xe cảnh sát tuần tra","じこがあって、パトカーがきました。","Có tai nạn nên xe cảnh sát đã đến.","Danh từ"],
+    ["反対","はんたい","sự phản đối; ngược lại, trái ngược [反対の / 反対側]","りょうしんはわたしのりゅうがくにはんたいしました。","Bố mẹ tôi đã phản đối việc tôi đi du học.","Danh từ"],
+    ["賛成","さんせい","sự tán thành, đồng ý","わたしはやまださんのいけんにさんせいです。","Tôi tán thành ý kiến của anh Yamada.","Danh từ"],
+    ["長生きする","ながいきする","sống lâu","そぼにはいつまでもながいきしてほしいです。","Tôi mong bà sống thật lâu.","Danh động từ (する)"],
+    ["救急車","きゅうきゅうしゃ","xe cấp cứu","みちでひとがたおれていたので、きゅうきゅうしゃをよびました。","Có người ngã gục trên đường nên tôi đã gọi xe cấp cứu.","Danh từ"],
+    ["差す","さす","giương (ô), che (ô)","あめがふってきたので、かさをさしました。","Trời bắt đầu mưa nên tôi giương ô.","Động từ nhóm I"],
+    ["人口","じんこう","dân số","とうきょうはにほんでいちばんじんこうがおおいとしです。","Tokyo là thành phố đông dân nhất Nhật Bản.","Danh từ"],
+    ["どうも","どうも","có vẻ như, hình như (phán đoán chưa chắc) [đi với ようだ / らしい]; thật là, rất [どうもありがとう / どうもすみません]","どうもかぜをひいたようです。","Hình như tôi bị cảm rồi.","Trạng từ"],
+    ["女性","じょせい","nữ giới, người phụ nữ","はたらくじょせいがふえています。","Số phụ nữ đi làm đang tăng lên.","Danh từ"],
+    ["化粧品","けしょうひん","mỹ phẩm, đồ trang điểm","デパートのいっかいはけしょうひんうりばです。","Tầng 1 trung tâm thương mại là quầy mỹ phẩm.","Danh từ"],
+    ["化粧","けしょう","sự trang điểm","あねはまいあささんじゅっぷんかけてけしょうをします。","Sáng nào chị tôi cũng mất 30 phút để trang điểm.","Danh từ"],
+    ["婚約する","こんやくする","đính hôn","あねはきょねんかいしゃのひととこんやくしました。","Chị tôi năm ngoái đã đính hôn với một người cùng công ty.","Danh động từ (する)"],
+    ["男性","だんせい","nam giới, người đàn ông","うけつけにわかいだんせいがきています。","Có một người đàn ông trẻ đang ở quầy lễ tân.","Danh từ"],
+    ["博士","はかせ","tiến sĩ; người rành rẽ, “chuyên gia” (cách gọi vui) [物知り博士]","やまだはかせはのうのけんきゅうをしています。","Tiến sĩ Yamada đang nghiên cứu về não.","Danh từ"],
+    ["ホルモン","ホルモン","hoóc-môn, nội tiết tố; lòng (bò, lợn) nướng [món ăn ở quán thịt nướng]","ねぶそくがつづくと、ホルモンのバランスがわるくなります。","Thiếu ngủ kéo dài thì cân bằng hoóc-môn sẽ bị rối loạn.","Danh từ"],
+    ["知り合う","しりあう","quen biết, làm quen (với nhau)","つまとはだいがくでしりあいました。","Tôi quen vợ ở trường đại học.","Động từ nhóm I"],
+    ["平均寿命","へいきんじゅみょう","tuổi thọ trung bình","にほんはへいきんじゅみょうがながいくにです。","Nhật Bản là nước có tuổi thọ trung bình cao.","Danh từ"],
+    ["相手","あいて","đối phương, người kia; đối tác, bạn (cùng làm việc gì); đối thủ; nửa kia, người bạn đời (đối tượng hẹn hò, kết hôn) [結婚の相手]","はなすときは、あいてのめをみてください。","Khi nói chuyện hãy nhìn vào mắt người đối diện.","Danh từ"],
+    ["脳","のう","não, bộ não","ねているあいだものうははたらいています。","Ngay cả khi ngủ, não vẫn hoạt động.","Danh từ"],
+    ["〜によると","によると","theo (nguồn tin) 〜","ニュースによると、きのうおおきいじしんがあったそうです。","Theo tin tức, hôm qua đã có một trận động đất lớn.","Cụm / Thành ngữ"],
+    ["調べ","しらべ","sự điều tra, kết quả khảo sát","けいさつのしらべによると、じこのげんいんはスピードのだしすぎだそうです。","Theo điều tra của cảnh sát, nguyên nhân vụ tai nạn là do chạy quá nhanh.","Danh từ"],
+    ["比べる","くらべる","so sánh","ふたつのみせのねだんをくらべてからかいます。","Tôi so sánh giá của hai cửa hàng rồi mới mua.","Động từ nhóm II"],
+  ],
+  kanji: [
+    ["医","Y","y, y học; chữa bệnh","イ","",[["医者","いしゃ","bác sĩ"],["医学","いがく","y học"],["歯医者","はいしゃ","nha sĩ"],["医院","いいん","phòng khám"],["医療","いりょう","y tế, chữa trị"],["医師","いし","bác sĩ (trang trọng)"],["医薬品","いやくひん","dược phẩm"]],"匸 + 矢","Gồm 匸 (cái hộp hở một bên) bao lấy 矢 (mũi tên) — vốn là hộp đựng tên; tiếng Nhật dùng chữ này làm dạng giản lược của 醫 (chữa bệnh). Gặp trong 医者, 医学, 医院."],
+    ["比","TỶ","so sánh; tỷ lệ","ヒ","くら(べる)",[["比べる","くらべる","so sánh"],["比較","ひかく","sự so sánh"],["比較的","ひかくてき","tương đối, khá là"],["対比","たいひ","đối chiếu, tương phản"],["比例","ひれい","tỷ lệ thuận"]],"匕","Hai hình người 匕 đứng sát cạnh nhau, cùng quay về một hướng — đặt cạnh nhau để so sánh. Phân biệt với 北, nơi hai người quay lưng vào nhau."],
+    ["約","ƯỚC","ước hẹn; khoảng, chừng; rút gọn","ヤク","",[["約束","やくそく","lời hứa, cuộc hẹn"],["予約","よやく","đặt trước"],["約百人","やくひゃくにん","khoảng một trăm người"],["婚約","こんやく","đính hôn"],["節約する","せつやくする","tiết kiệm"],["契約","けいやく","hợp đồng"],["要約","ようやく","tóm tắt"]],"糸 + 勺","Bộ mịch 糸 (sợi tơ) cạnh 勺 (cái muôi). Mẹo nhớ: thắt một nút dây để ghi nhớ lời hẹn ước."],
+    ["賛","TÁN","tán thành; khen ngợi","サン","",[["賛成する","さんせいする","tán thành, đồng ý"],["賞賛する","しょうさんする","khen ngợi, tán dương"],["賛否","さんぴ","tán thành hay phản đối"],["絶賛","ぜっさん","hết lời khen ngợi"]],"夫 + 貝","Dạng cũ là 贊: hai người tiến lên dâng 貝 (vỏ sò, lễ vật) để góp sức — gợi nghĩa giúp đỡ, đồng tình; nay viết gọn thành hai chữ 夫 trên 貝."],
+  ],
+};

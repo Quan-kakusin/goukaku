@@ -3,17 +3,17 @@ import assert from 'node:assert/strict';
 import { applyAnswer, pickForReview, RESOLVE_AFTER } from '../js/mistakes.js';
 import { normalize, defaults } from '../js/storage.js';
 
-const Q = { id: 'g:wo-1', type: 'grammar' };
+const Q = { id: 'v:n4:ねこ', type: 'vocab' };
 
 test('trả lời sai thì vào sổ, sai nữa thì đếm thêm và reset chuỗi đúng', () => {
   let book = applyAnswer({}, Q, false, 100);
-  assert.deepEqual(book[Q.id], { type: 'grammar', wrong: 1, streak: 0, last: 100 });
+  assert.deepEqual(book[Q.id], { type: 'vocab', wrong: 1, streak: 0, last: 100 });
 
   book = applyAnswer(book, Q, true, 200);
   assert.equal(book[Q.id].streak, 1);
 
   book = applyAnswer(book, Q, false, 300);
-  assert.deepEqual(book[Q.id], { type: 'grammar', wrong: 2, streak: 0, last: 300 });
+  assert.deepEqual(book[Q.id], { type: 'vocab', wrong: 2, streak: 0, last: 300 });
 });
 
 test(`đúng ${RESOLVE_AFTER} lần liên tiếp thì rời sổ`, () => {
@@ -48,13 +48,13 @@ test('thứ tự ôn: sai nhiều nhất trước, bằng nhau thì sai lâu hơ
 test('sổ lỗi được lưu/nhập qua normalize và bỏ mục hỏng', () => {
   const state = defaults();
   state.mistakes = {
-    'g:wo-1': { type: 'grammar', wrong: 2, streak: 1, last: 5 },
+    'v:n4:ねこ': { type: 'vocab', wrong: 2, streak: 1, last: 5 },
     'k:学校': { type: 'không-hợp-lệ', wrong: 1, streak: 0, last: 1 },
     'v:x': { type: 'vocab', wrong: 'nhiều', streak: 0, last: 1 },
   };
   const out = normalize(JSON.parse(JSON.stringify(state)));
-  assert.deepEqual(Object.keys(out.mistakes), ['g:wo-1']);
-  assert.deepEqual(out.mistakes['g:wo-1'], { type: 'grammar', wrong: 2, streak: 1, last: 5 });
+  assert.deepEqual(Object.keys(out.mistakes), ['v:n4:ねこ']);
+  assert.deepEqual(out.mistakes['v:n4:ねこ'], { type: 'vocab', wrong: 2, streak: 1, last: 5 });
 });
 
 test('dữ liệu cũ chưa có sổ lỗi vẫn nhập được', () => {

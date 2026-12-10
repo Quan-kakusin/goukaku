@@ -1,18 +1,16 @@
 // Kết quả một lần làm đề: điểm, thống kê theo phần/dạng/bài, và sửa đề: giải chi tiết mọi câu theo thứ tự, câu đúng lẫn câu sai.
 
-import { h, show, meme, ring, speakButton, furigana, jaText } from '../ui.js';
+import { h, show, ring, speakButton, furigana, jaText } from '../ui.js';
 import { getFuriganaPref, setFuriganaPref } from '../furigana.js';
 import { getState } from '../storage.js';
 import { getAllWords, lessonTitle } from '../deck.js';
 import { getLast } from '../exam-session.js';
 import { gradeItems, verdict, formatDuration, pct, PASS_PERCENT } from '../exam.js';
-import { KINDS, SECTIONS, THI_BY_WORD, choiceNote, findPattern, resolveQuestion } from '../questions.js';
-import { encouragement, praise, miss } from '../insights.js';
+import { KINDS, SECTIONS, choiceNote, resolveQuestion } from '../questions.js';
+import { encouragement } from '../insights.js';
 import { romajiOf } from '../romaji.js';
 import { speakScript } from '../tts.js';
-import { LESSONS } from '../../data/lessons.js';
-import { KANJI } from '../../data/kanji-n5.js';
-import { formulaBox, examplesList } from './parts.js';
+import { KANJI_N4 as KANJI } from '../../data/n4.js';
 import { scriptBlock } from './script-block.js';
 import { launchFromIds, launchMock } from './launch.js';
 import { scoreMock, findMockQuestion, getPaper, PASS } from '../mock.js';
@@ -38,23 +36,8 @@ function bar(percent, label) {
   return h('div', { class: 'bar', role: 'img', 'aria-label': label }, fill);
 }
 
-// Kiến thức liên quan đến câu hỏi: mẫu ngữ pháp, từ vựng hoặc chữ Hán, kèm đường dẫn để học lại
+// Kiến thức liên quan đến câu hỏi: từ vựng, chữ Hán hoặc từ katakana, kèm đường dẫn để học lại
 function related(q, words) {
-  if (q.ref?.patternId) {
-    const p = findPattern(q.ref.patternId);
-    if (!p) return null;
-    const no = `${p.lesson}.${LESSONS[p.lesson - 1].grammar.indexOf(p) + 1}`;
-    return h(
-      'div',
-      { class: 'related' },
-      h('h3', null, 'Mẫu ngữ pháp liên quan'),
-      h('p', null, h('span', { class: 'section-no' }, no), ' ', h('strong', { lang: 'ja' }, p.title), ` · ${p.meaning}`),
-      formulaBox(p.formula),
-      h('p', null, p.explain[0]),
-      examplesList(p.examples.slice(0, 2)),
-      h('a', { class: 'btn small', href: `#/lesson/${p.lesson}/grammar` }, `Xem đầy đủ mục ${no}`),
-    );
-  }
   if (q.ref?.wordId) {
     const w = words.find(x => x.id === q.ref.wordId);
     if (!w) return null;
@@ -66,19 +49,7 @@ function related(q, words) {
       h('p', null, h('strong', null, w.vi), w.lesson ? ` · ${lessonTitle(w.lesson)}` : ''),
       w.ex && h('div', { class: 'ex-jp', lang: 'ja' }, w.ex, speakButton(w.ex)),
       w.exVi && h('div', { class: 'ex-vi' }, w.exVi),
-      w.lesson > 0 && h('a', { class: 'btn small', href: `#/lesson/${w.lesson}/vocab` }, `Xem từ vựng ${lessonTitle(w.lesson)}`),
-    );
-  }
-  if (q.ref?.thi) {
-    const w = THI_BY_WORD.get(q.ref.thi);
-    if (!w) return null;
-    return h(
-      'div',
-      { class: 'related' },
-      h('h3', null, 'Từ liên quan'),
-      h('div', { class: 'reading-row' }, h('span', { class: 'vword' }, furigana(w.word, w.kana)), speakButton(w.kana)),
-      h('p', null, h('strong', null, w.vi), ` · ${w.group}`),
-      h('a', { class: 'btn small', href: '#/kanjithi' }, 'Mở danh sách Kanji hay thi'),
+      w.lesson > 0 && h('a', { class: 'btn small', href: '#/words' }, 'Mở Từ vựng theo bài'),
     );
   }
   if (q.ref?.word) {
@@ -90,7 +61,7 @@ function related(q, words) {
       ...chars.map(k =>
         h('div', { class: 'kanji-mini' }, h('span', { class: 'k', lang: 'ja' }, k.char), h('div', null, h('strong', null, `${k.hv} · ${k.vi}`), h('div', { class: 'muted', lang: 'ja' }, `On: ${k.on}　Kun: ${k.kun}`))),
       ),
-      h('a', { class: 'btn small', href: '#/kanji' }, 'Mở danh sách Kanji'),
+      h('a', { class: 'btn small', href: '#/words' }, 'Ôn Kanji'),
     );
   }
   return null;
@@ -191,10 +162,6 @@ export function mount(root, params = []) {
   const kindRows = Object.entries(g.byKind).map(([key, s]) => h('li', null, h('span', null, KINDS[key]?.label ?? key), h('span', { class: 'muted' }, `${s.correct}/${s.total} (${pct(s)}%)`)));
   const lessonEntries = Object.entries(g.byLesson).sort(([a], [b]) => a - b);
   const wrongIds = entry.items.filter(i => !i.ok).map(i => i.qid);
-  // Lượt luyện chỉ gồm câu của một bài: có nút về trang Bài tập của bài đó
-  const lessonSet = new Set(entry.items.map(i => i.lesson));
-  const [onlyLesson] = lessonSet;
-  const backToLesson = !entry.paper && lessonSet.size === 1 && onlyLesson > 0 ? onlyLesson : 0;
 
   const isReview = Boolean(entry.paper && getPaper(entry.paper)?.review);
   const mock = entry.paper && !isReview ? scoreMock(entry.items) : null;
@@ -212,10 +179,10 @@ export function mount(root, params = []) {
     ? h(
         'section',
         { class: 'panel mock-score' },
-        h('h2', null, 'Điểm theo thang JLPT N5 (ước tính)'),
+        h('h2', null, 'Điểm theo thang JLPT N4 (ước tính)'),
         mock.total !== null
           ? h('p', { class: 'mock-total' }, h('strong', null, `${mock.total}/${mock.max}`), ' ', h('span', { class: `verdict ${mock.passed ? 'pass' : 'fail'}` }, mock.passed ? 'Đạt' : 'Chưa đạt'))
-          : h('p', { class: 'muted' }, mock.written.pass ? 'Phần chữ・ngữ pháp・đọc hiểu đạt mức sàn của JLPT N5. Không có phần nghe nên chưa kết luận đậu/rớt cả kỳ thi được.' : 'Phần chữ・ngữ pháp・đọc hiểu chưa đạt mức sàn của JLPT N5. Không có phần nghe nên chưa tính tổng 180 điểm.'),
+          : h('p', { class: 'muted' }, mock.written.pass ? 'Phần chữ・ngữ pháp・đọc hiểu đạt mức sàn của JLPT N4. Không có phần nghe nên chưa kết luận đậu/rớt cả kỳ thi được.' : 'Phần chữ・ngữ pháp・đọc hiểu chưa đạt mức sàn của JLPT N5. Không có phần nghe nên chưa tính tổng 180 điểm.'),
         h(
           'div',
           { class: 'stats' },
@@ -237,7 +204,7 @@ export function mount(root, params = []) {
 
   show(
     root,
-    h('a', { class: 'back-link', href: '#/exams' }, 'Thi thử N5'),
+    h('a', { class: 'back-link', href: entry.paper ? '#/exams' : '#/words' }, entry.paper ? 'Luyện thi' : 'Từ vựng'),
     h(
       'section',
       { class: 'result-hero' },
@@ -251,7 +218,6 @@ export function mount(root, params = []) {
         h('p', { class: 'muted' }, encouragement(g.percent / 100)),
         h('p', { class: 'muted' }, date),
       ),
-      meme(['excellent', 'pass'].includes(v.key) ? praise(g.correct) : miss(g.correct)),
     ),
     h(
       'div',
@@ -274,7 +240,7 @@ export function mount(root, params = []) {
           { class: 'lesson-chips' },
           h('p', { class: 'muted' }, 'Theo bài (bài dưới 70% nên ôn lại):'),
           ...lessonEntries.map(([n, s]) =>
-            h('a', { class: `chip${pct(s) < PASS_PERCENT ? ' weak' : ''}`, href: `#/lesson/${n}` }, `Bài ${n}: ${pct(s)}% (${s.correct}/${s.total})`),
+            h('a', { class: `chip${pct(s) < PASS_PERCENT ? ' weak' : ''}`, href: '#/words' }, `Bài ${n}: ${pct(s)}% (${s.correct}/${s.total})`),
           ),
         ),
     ),
@@ -285,7 +251,7 @@ export function mount(root, params = []) {
       h('button', { class: 'btn', type: 'button', onclick: () => (entry.paper ? launchMock({ paperId: entry.paper, instant: entry.mode === 'practice', includeListening: entry.items.some(i => i.section === 'choukai'), partKeys: [...new Set(entry.items.map(i => findMockQuestion(i.qid)?.partKey).filter(Boolean))] }) : launchFromIds({ ids: entry.items.map(i => i.qid), title: entry.title, mode: entry.mode, minutes: entry.limit ? entry.limit / 60 : undefined })) }, 'Làm lại đề này'),
       h('button', { class: 'btn', type: 'button', disabled: wrongIds.length === 0, onclick: () => launchFromIds({ ids: wrongIds, title: `Luyện lại câu sai: ${entry.title}`, mode: 'practice' }) }, `Luyện lại câu sai (${wrongIds.length})`),
       h('a', { class: 'btn', href: '#/notebook' }, 'Sổ lỗi sai'),
-      backToLesson && h('a', { class: 'btn', href: `#/lesson/${backToLesson}/exercise` }, `Bài tập Bài ${backToLesson}`),
+      !entry.paper && h('a', { class: 'btn', href: '#/words' }, 'Về Từ vựng'),
     ),
     review,
   );

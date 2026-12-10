@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  shuffle, pickN, KINDS, grammarQuestion, KANJI_WORDS, kanjiQuestion, vocabQuestion, wordQuestion,
-  resolveQuestion, choiceNote, findPattern,
+  shuffle, pickN, KINDS, KANJI_WORDS, kanjiQuestion, vocabQuestion, wordQuestion,
+  resolveQuestion, choiceNote,
 } from '../js/questions.js';
-import { VOCAB, GRAMMAR } from '../data/lessons.js';
+import { N4_VOCAB as VOCAB } from '../data/n4.js';
 
 // rng có hạt giống để kết quả lặp lại được
 function seeded(seed) {
@@ -37,18 +37,6 @@ test('shuffle giữ nguyên phần tử, không sửa mảng gốc, lặp lại 
   assert.equal(pickN(src, 3, seeded(3)).length, 3);
 });
 
-test('mọi câu ngữ pháp dựng được, hợp lệ và có tham chiếu tới mẫu câu', () => {
-  const ids = GRAMMAR.flatMap(p => p.quiz.map(q => q.id));
-  assert.ok(ids.length >= 200);
-  for (const id of ids) {
-    const q = grammarQuestion(id, seeded(7));
-    assertWellFormed(q);
-    assert.ok(findPattern(q.ref.patternId), `${id}: mẫu câu liên quan không tồn tại`);
-    assert.ok(q.lesson >= 1 && q.lesson <= 25);
-  }
-  assert.equal(grammarQuestion('khong-co', seeded(1)), null);
-});
-
 test('mọi từ kanji dựng được câu hỏi cách đọc hợp lệ, với nhiều hạt giống', () => {
   assert.ok(KANJI_WORDS.length >= 120);
   const words = KANJI_WORDS.map(w => w.word);
@@ -73,20 +61,12 @@ test('mọi từ vựng dựng được câu hỏi chọn nghĩa (trừ từ đ�
   assert.ok(skipped > 0 && skipped < 200, `${skipped} từ đồng âm`);
 });
 
-test('bài học toàn kana: prompt và lựa chọn của câu hỏi từ vựng không chứa chữ Hán', () => {
-  for (const [i, w] of VOCAB.entries()) {
-    for (const q of [vocabQuestion(w, VOCAB, seeded(i)), wordQuestion(w, VOCAB, seeded(i))].filter(Boolean)) {
-      assert.ok(![q.prompt, q.hint, q.explain, ...q.choices].some(t => /[㐀-鿿]/.test(t)), q.id);
-    }
-  }
-});
-
 test('đáp án nhiễu của từ vựng ưu tiên cùng bài và không trùng nghĩa với đáp án', () => {
-  const w = VOCAB.find(x => x.lesson === 8);
-  const sameLesson = new Set(VOCAB.filter(x => x.lesson === 8 && x.id !== w.id).map(x => x.vi));
+  const w = VOCAB.find(x => x.lesson === 30);
+  const sameLesson = new Set(VOCAB.filter(x => x.lesson === 30 && x.id !== w.id).map(x => x.vi));
   const q = vocabQuestion(w, VOCAB, seeded(11));
   assert.ok(q.choices.filter(c => c !== q.answer).every(c => sameLesson.has(c)));
-  assert.equal(q.lesson, 8);
+  assert.equal(q.lesson, 30);
 });
 
 test('lựa chọn sai của kanji ưu tiên cách đọc có độ dài gần đáp án', () => {
@@ -98,15 +78,15 @@ test('lựa chọn sai của kanji ưu tiên cách đọc có độ dài gần �
 
 test('resolveQuestion dựng lại đúng câu từ id của mọi dạng; id lạ hoặc nguồn đã mất trả về null', () => {
   const deck = VOCAB;
-  const first = GRAMMAR[0].quiz[0];
-  const g = resolveQuestion(`g:${first.id}`, { deck, rng: seeded(1) });
-  assert.equal(g.answer, first.answer);
-  assert.equal(resolveQuestion('k:学校', { deck, rng: seeded(1) }).answer, 'がっこう');
+  // Câu ngữ pháp (g:) và bài tập theo bài (x:) của bản cũ không còn: id lưu trong sổ lỗi cũ trả về null
+  assert.equal(resolveQuestion('g:bai1-1', { deck, rng: seeded(1) }), null);
+  assert.equal(resolveQuestion('x:1:reading:abc', { deck, rng: seeded(1) }), null);
+  assert.equal(resolveQuestion(`k:${KANJI_WORDS[0].word}`, { deck, rng: seeded(1) }).answer, KANJI_WORDS[0].kana);
 
-  const w = VOCAB.find(x => x.kanji === '学校');
-  assert.equal(w.id, 'n5:学校', 'id cũ vẫn dùng chữ gốc');
+  const w = VOCAB.find(x => x.kanji === '小説');
+  assert.equal(w.id, 'n4:小説', 'id dùng chữ gốc');
   assert.equal(resolveQuestion(`v:${w.id}`, { deck, rng: seeded(1) }).answer, w.vi);
-  assert.equal(resolveQuestion(`w:${w.id}`, { deck, rng: seeded(1) }).answer, 'がっこう');
+  assert.equal(resolveQuestion(`w:${w.id}`, { deck, rng: seeded(1) }).answer, 'しょうせつ');
 
   assert.equal(resolveQuestion('v:c:123', { deck }), null, 'từ riêng đã xóa');
   assert.equal(resolveQuestion(`r:${w.id}`, { deck }), null, 'dạng câu hỏi cách đọc cũ không còn');
@@ -122,15 +102,14 @@ test('id câu hỏi dựng lại được dù id từ chứa dấu hai chấm', 
 });
 
 test('choiceNote: cho biết đáp án nhiễu thực ra là của từ nào', () => {
-  const eki = VOCAB.find(w => w.kanji === '駅');
-  const gakkou = VOCAB.find(w => w.kanji === '学校');
+  const eki = VOCAB.find(w => w.kanji === '経験');
+  const gakkou = VOCAB.find(w => w.kanji === '小説');
   const meaning = vocabQuestion(gakkou, VOCAB, seeded(1));
-  assert.match(choiceNote(meaning, eki.vi, VOCAB), /えき/);
+  assert.match(choiceNote(meaning, eki.vi, VOCAB), /けいけん/);
   const word = wordQuestion(gakkou, VOCAB, seeded(1));
-  assert.match(choiceNote(word, 'えき', VOCAB), /nhà ga/i);
-  const kanji = kanjiQuestion(KANJI_WORDS.find(w => w.word === '日本人'), seeded(1));
-  assert.match(choiceNote(kanji, 'がっこう', VOCAB), /学校/, 'ghi chú của mục Kanji vẫn dùng chữ Hán');
+  assert.match(choiceNote(word, 'けいけん', VOCAB), /kinh nghiệm/i);
+  const [kw, other] = [KANJI_WORDS[0], KANJI_WORDS[1]];
+  const kanji = kanjiQuestion(kw, seeded(1));
+  assert.match(choiceNote(kanji, other.kana, VOCAB), new RegExp(other.word), 'ghi chú của mục Kanji vẫn dùng chữ Hán');
   assert.equal(choiceNote(meaning, 'không có từ nào nghĩa thế này', VOCAB), null);
-  const grammar = grammarQuestion(GRAMMAR[0].quiz[0].id, seeded(1));
-  assert.equal(choiceNote(grammar, 'が', VOCAB), null, 'ngữ pháp không có ghi chú theo đáp án');
 });

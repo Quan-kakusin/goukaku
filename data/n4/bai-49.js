@@ -1,0 +1,48 @@
+// Bài 49 (Minna no Nihongo Sơ cấp 2, N4): từ vựng và kanji. Nguồn: file xuất từ KOTOBA (gói khởi đầu N4), có thể sửa trực tiếp ở đây.
+// vocab: [chữ, cách đọc, nghĩa, câu ví dụ (kana), nghĩa câu ví dụ, loại từ]
+// kanji: [chữ, Hán Việt, nghĩa, âm On, âm Kun, [[từ ví dụ, cách đọc, nghĩa], ...], cấu tạo, mẹo nhớ]
+
+export default {
+  meta: { title: '' },
+  vocab: [
+    ["〜年〜組","ねんくみ","lớp 〜 khối 〜 (năm thứ 〜, lớp số 〜)","むすこはにねんさんくみです。","Con trai tôi học lớp 3 khối 2.","Cụm / Thành ngữ"],
+    ["勤める","つとめる","làm việc (cho công ty, cơ quan)","ちちはぎんこうにつとめています。","Bố tôi làm việc ở ngân hàng.","Động từ nhóm II"],
+    ["〜様","さま","ông, bà, ngài, quý khách (tôn kính hơn 〜さん)","おきゃくさま、こちらへどうぞ。","Thưa quý khách, xin mời đi lối này.","Hậu tố"],
+    ["世界的に","せかいてきに","trên toàn thế giới, ở tầm thế giới","このがかはせかいてきにゆうめいです。","Họa sĩ này nổi tiếng trên toàn thế giới.","Trạng từ"],
+    ["作品","さくひん","tác phẩm","このさっかのさくひんはほとんどよみました。","Tôi đã đọc gần hết tác phẩm của nhà văn này.","Danh từ"],
+    ["講師","こうし","giảng viên, người giảng dạy","あねはにほんごがっこうでこうしをしています。","Chị tôi làm giảng viên ở trường tiếng Nhật.","Danh từ"],
+    ["遠慮なく","えんりょなく","đừng ngại, cứ tự nhiên, không khách sáo","わからないことがあったら、えんりょなくきいてください。","Có gì không hiểu thì cứ tự nhiên hỏi nhé.","Trạng từ"],
+    ["ご覧になる","ごらんになる","xem, nhìn (tôn kính của 見る)","こちらのしりょうをごらんください。","Xin mời xem tài liệu này ạ.","Động từ nhóm I"],
+    ["なさる","なさる","làm (tôn kính của する)","おのみものはなにになさいますか。","Quý khách dùng đồ uống gì ạ?","Động từ nhóm I"],
+    ["過ごす","すごす","trải qua, sống qua (một khoảng thời gian)","なつやすみはどうすごしましたか。","Kỳ nghỉ hè bạn đã trải qua thế nào?","Động từ nhóm I"],
+    ["バス停","バスてい","trạm xe buýt, bến xe buýt","いえのまえにバスていがあるので、べんりです。","Trước nhà có trạm xe buýt nên tiện lợi.","Danh từ"],
+    ["長男","ちょうなん","con trai cả, trưởng nam","わたしはさんにんきょうだいのちょうなんです。","Tôi là con trai cả trong ba anh em.","Danh từ"],
+    ["受賞する","じゅしょうする","nhận giải, đoạt giải","やまだせんせいのしょうせつがぶんがくしょうをじゅしょうしました。","Tiểu thuyết của thầy Yamada đã đoạt giải thưởng văn học.","Danh động từ (する)"],
+    ["活動","かつどう","hoạt động","しゅうまつはボランティアかつどうをしています。","Cuối tuần tôi tham gia hoạt động tình nguyện.","Danh từ"],
+    ["ちっとも","ちっとも","chẳng… chút nào (đi với phủ định)","このえいがはちっともおもしろくなかったです。","Bộ phim này chẳng hay chút nào.","Trạng từ"],
+    ["作曲","さっきょく","sự sáng tác nhạc, soạn nhạc","このうたはちちがさっきょくしました。","Bài hát này do bố tôi sáng tác.","Danh từ"],
+    ["旅館","りょかん","nhà trọ kiểu Nhật, lữ quán","きょうとではふるいりょかんにとまりました。","Ở Kyoto tôi đã trọ tại một lữ quán cổ.","Danh từ"],
+    ["それでは","それでは","vậy thì, sau đây (mở đầu hoặc kết thúc, trang trọng)","それでは、きょうのじゅぎょうをはじめます。","Vậy thì, bắt đầu buổi học hôm nay.","Liên từ"],
+    ["では","では","vậy thì, thế thì (lịch sự hơn じゃ)","では、かいぎをはじめます。","Vậy thì, chúng ta bắt đầu cuộc họp.","Liên từ"],
+    ["灰皿","はいざら","gạt tàn thuốc","すみません、はいざらはありますか。","Xin lỗi, có gạt tàn không ạ?","Danh từ"],
+    ["お持ちです","おもちです","có, mang (tôn kính của 持っている)","ポイントカードをおもちですか。","Quý khách có thẻ tích điểm không ạ?","Cụm / Thành ngữ"],
+    ["たまに","たまに","thỉnh thoảng, đôi khi (không thường xuyên)","りょうりはたまにしかしません。","Thỉnh thoảng tôi mới nấu ăn.","Trạng từ"],
+    ["会場","かいじょう","hội trường, địa điểm tổ chức (sự kiện)","しけんのかいじょうはえきからあるいてじゅっぷんです。","Địa điểm thi cách ga 10 phút đi bộ.","Danh từ"],
+    ["貿易","ぼうえき","thương mại quốc tế, mậu dịch (xuất nhập khẩu)","あにはぼうえきがいしゃにつとめています。","Anh tôi làm việc ở một công ty xuất nhập khẩu.","Danh từ"],
+    ["寄る","よる","ghé qua, tạt vào; lại gần, xích lại","かいしゃのかえりにぎんこうによります。","Trên đường đi làm về tôi sẽ ghé ngân hàng.","Động từ nhóm I"],
+    ["〜でいらっしゃる","でいらっしゃる","là (tôn kính của 〜です / 〜だ)","しつれいですが、たなかさまでいらっしゃいますか。","Xin lỗi, có phải ông Tanaka không ạ?","Cụm / Thành ngữ"],
+    ["おっしゃる","おっしゃる","nói (tôn kính của 言う)","せんせいがおっしゃったとおりにしました。","Tôi đã làm đúng như thầy nói.","Động từ nhóm I"],
+    ["帰りに","かえりに","trên đường về","かえりにパンをかってきてください。","Trên đường về mua giúp bánh mì nhé.","Trạng từ"],
+    ["障害","しょうがい","khuyết tật; trở ngại, sự cố","あにはみみにしょうがいがありますが、げんきにはたらいています。","Anh tôi bị khiếm thính nhưng vẫn làm việc hăng hái.","Danh từ"],
+    ["あいさつ","あいさつ","lời chào, sự chào hỏi; lời phát biểu ngắn [trong buổi lễ, cuộc họp]","あさあったら、げんきにあいさつしましょう。","Buổi sáng gặp nhau thì hãy chào hỏi thật vui vẻ.","Danh từ"],
+    ["作家","さっか","nhà văn, tác giả","しょうらいはさっかになりたいです。","Sau này tôi muốn trở thành nhà văn.","Danh từ"],
+    ["失礼いたします","しつれいいたします","xin phép ạ (khiêm nhường của 失礼します: khi ra về, kết thúc cuộc gọi, vào phòng)","では、しつれいいたします。","Vậy tôi xin phép ạ.","Cụm / Thành ngữ"],
+    ["多く","おおく","nhiều; phần lớn","このほんはせかいのおおくのくにでよまれています。","Cuốn sách này được đọc ở nhiều nước trên thế giới.","Danh từ; Trạng từ"],
+    ["よろしくお伝えください","よろしくおつたえください","cho tôi gửi lời hỏi thăm (đến ai đó)","おかあさんによろしくおつたえください。","Cho tôi gửi lời hỏi thăm mẹ bạn nhé.","Cụm / Thành ngữ"],
+    ["召し上がる","めしあがる","ăn, uống (tôn kính của 食べる, 飲む)","つめたいうちにめしあがってください。","Xin mời dùng khi còn lạnh ạ.","Động từ nhóm I"],
+    ["ご存じです","ごぞんじです","biết (tôn kính của 知っている)","やまだせんせいのでんわばんごうをごぞんじですか。","Anh/chị có biết số điện thoại của thầy Yamada không ạ?","Cụm / Thành ngữ"],
+  ],
+  kanji: [
+    ["活","HOẠT","sống; hoạt động; sinh động","カツ, カッ","",[["生活","せいかつ","cuộc sống, sinh hoạt"],["活動","かつどう","hoạt động"],["活字","かつじ","chữ in"],["活気","かっき","sức sống, không khí sôi nổi"],["活躍する","かつやくする","hoạt động tích cực, thể hiện xuất sắc"],["活用","かつよう","tận dụng; sự chia (động từ)"],["活発な","かっぱつな","hoạt bát, sôi nổi"],["食生活","しょくせいかつ","thói quen ăn uống"]],"氵 + 舌","Bộ thủy 氵 (nước) cạnh 舌 (lưỡi) — dòng nước chảy róc rách không ngừng như có sức sống; nghĩa là sống, hoạt động."],
+  ],
+};

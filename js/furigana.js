@@ -1,28 +1,15 @@
 // Furigana (chữ hiragana nhỏ phía trên chữ Hán) cho mục Kanji và đề thi thử.
 // Hàm thuần (trừ phần nhớ lựa chọn bật/tắt): không đụng DOM, test được.
 
-import { VOCAB } from '../data/lessons.js';
-import { KANJI } from '../data/kanji-n5.js';
+import { N4_VOCAB, KANJI_N4 } from '../data/n4.js';
 import { toHiragana } from './kana-data.js';
 
 const HAN = /[㐀-鿿々]/;
 const HAN_RUN = /^[㐀-鿿々]+/;
 const isKana = c => /[぀-ヿー]/.test(c);
 
-// Cách đọc chính của từng chữ trong 80 chữ, hiện phía trên chữ ở mục Kanji. Các cách đọc khác xem ở phần chi tiết.
-export const MAIN_READING = {
-  一: 'いち', 二: 'に', 三: 'さん', 四: 'よん', 五: 'ご', 六: 'ろく', 七: 'なな', 八: 'はち', 九: 'きゅう', 十: 'じゅう', 百: 'ひゃく', 円: 'えん',
-  日: 'ひ', 月: 'つき', 火: 'ひ', 水: 'みず', 木: 'き', 金: 'かね', 土: 'つち', 気: 'き', 電: 'でん', 車: 'くるま',
-  人: 'ひと', 子: 'こ', 男: 'おとこ', 女: 'おんな', 父: 'ちち', 母: 'はは', 目: 'め', 口: 'くち', 手: 'て',
-  上: 'うえ', 下: 'した', 中: 'なか', 左: 'ひだり', 右: 'みぎ', 東: 'ひがし', 西: 'にし', 南: 'みなみ', 北: 'きた', 前: 'まえ', 後: 'あと',
-  大: 'おお', 小: 'ちい', 高: 'たか', 安: 'やす', 新: 'あたら', 学: 'がく', 校: 'こう', 生: 'せい', 先: 'せん', 語: 'ご', 話: 'はな', 読: 'よ', 書: 'か', 聞: 'き',
-  見: 'み', 行: 'い', 来: 'く', 食: 'た', 飲: 'の', 買: 'か', 出: 'で', 入: 'はい', 休: 'やす', 会: 'あ',
-  時: 'とき', 分: 'ぶん', 今: 'いま', 年: 'とし', 週: 'しゅう', 間: 'かん', 国: 'くに', 社: 'しゃ', 名: 'な', 店: 'みせ', 道: 'みち', 駅: 'えき', 何: 'なに', 本: 'ほん',
-};
-
-// Với chữ chưa có trong bảng: lấy âm Kun đầu tiên, không có thì lấy âm On đổi sang hiragana
+// Cách đọc chính của một chữ, hiện phía trên chữ ở mục Kanji: âm Kun đầu tiên, không có thì lấy âm On đổi sang hiragana
 export function mainReading(k) {
-  if (MAIN_READING[k.char]) return MAIN_READING[k.char];
   const kun = k.kun.split(/[,、]/).map(t => t.replace(/[(（].*?[)）]/g, '').trim()).find(t => /^[぀-ゟ]+$/.test(t));
   return kun ?? toHiragana(k.on.split(/[,、]/)[0].trim());
 }
@@ -43,8 +30,8 @@ function addPair(word, kana) {
     stems.set(m[1], old === undefined || old === reading ? reading : null); // null = nhiều cách đọc khác nhau, không dùng
   }
 }
-for (const w of VOCAB) addPair(w.kanji, w.kana);
-for (const k of KANJI) for (const w of k.words) addPair(w.word, w.kana);
+for (const w of N4_VOCAB) addPair(w.kanji, w.kana);
+for (const k of KANJI_N4) for (const w of k.words) addPair(w.word, w.kana);
 // Từ hay gặp trong đề nhưng không có trong danh sách trên
 const EXTRA = {
   私: 'わたし', 何: 'なに', 今日: 'きょう', 明日: 'あした', 昨日: 'きのう', 毎日: 'まいにち', 毎朝: 'まいあさ', 毎晩: 'まいばん', 今朝: 'けさ', 今年: 'ことし', 来年: 'らいねん', 去年: 'きょねん',

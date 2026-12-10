@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { pickWords, poolSize, scoreFlash, scoreTyping, isCorrect, lessonsLabel, POINTS } from '../js/words.js';
-import { VOCAB } from '../data/lessons.js';
+import { pickWords, poolSize, scoreFlash, scoreTyping, isCorrect, POINTS } from '../js/words.js';
+import { N4_VOCAB as VOCAB } from '../data/n4.js';
 
 function seeded(seed) {
   let s = seed >>> 0;
@@ -15,18 +15,18 @@ function seeded(seed) {
 }
 
 test('pickWords: đúng phạm vi bài, đủ số từ, không trùng cách đọc, lặp lại được với cùng hạt giống', () => {
-  const a = pickWords({ deck: VOCAB, lessons: [3], count: 10, rng: seeded(1) });
+  const a = pickWords({ deck: VOCAB, lessons: [28], count: 10, rng: seeded(1) });
   assert.equal(a.length, 10);
-  assert.ok(a.every(w => w.lesson === 3));
+  assert.ok(a.every(w => w.lesson === 28));
   assert.equal(new Set(a.map(w => w.kana)).size, 10);
-  assert.deepEqual(a.map(w => w.id), pickWords({ deck: VOCAB, lessons: [3], count: 10, rng: seeded(1) }).map(w => w.id));
-  assert.notDeepEqual(a.map(w => w.id), pickWords({ deck: VOCAB, lessons: [3], count: 10, rng: seeded(2) }).map(w => w.id));
+  assert.deepEqual(a.map(w => w.id), pickWords({ deck: VOCAB, lessons: [28], count: 10, rng: seeded(1) }).map(w => w.id));
+  assert.notDeepEqual(a.map(w => w.id), pickWords({ deck: VOCAB, lessons: [28], count: 10, rng: seeded(2) }).map(w => w.id));
 });
 
 test('pickWords: "all" lấy hết, ít từ hơn số yêu cầu thì lấy hết những gì có', () => {
-  const all = pickWords({ deck: VOCAB, lessons: [20], count: 'all', rng: seeded(1) });
-  assert.equal(all.length, poolSize(VOCAB, [20]));
-  assert.equal(pickWords({ deck: VOCAB, lessons: [20], count: 500, rng: seeded(1) }).length, all.length);
+  const all = pickWords({ deck: VOCAB, lessons: [45], count: 'all', rng: seeded(1) });
+  assert.equal(all.length, poolSize(VOCAB, [45]));
+  assert.equal(pickWords({ deck: VOCAB, lessons: [45], count: 500, rng: seeded(1) }).length, all.length);
   assert.deepEqual(pickWords({ deck: VOCAB, lessons: [0], count: 10, rng: seeded(1) }), []);
 });
 
@@ -55,36 +55,27 @@ test('isCorrect: nhận romaji (kể cả ou/o), kana; sai thì không nhận', 
   assert.ok(isCorrect('konnichiwa', { word: 'こんにちは', kana: 'こんにちは', romaji: 'konnichiwa' }));
 });
 
-test('lessonsLabel: gộp dãy bài liền nhau cho gọn', () => {
-  assert.equal(lessonsLabel([5]), 'Bài 5');
-  assert.equal(lessonsLabel([1, 2]), 'Bài 1, 2');
-  assert.equal(lessonsLabel([3, 1, 2, 5]), 'Bài 1–3, 5');
-  assert.equal(lessonsLabel([1, 2, 3, 7, 8, 9, 12]), 'Bài 1–3, 7–9, 12');
-  assert.equal(lessonsLabel(Array.from({ length: 25 }, (_, i) => i + 1)), 'Tất cả 25 bài');
-  assert.equal(lessonsLabel([]), 'Chưa chọn bài');
-});
-
 test('pickWords: chọn nhiều bài lấy từ của tất cả các bài đó', () => {
-  const words = pickWords({ deck: VOCAB, lessons: [2, 7], count: 'all', rng: seeded(1) });
-  assert.ok(words.some(w => w.lesson === 2) && words.some(w => w.lesson === 7));
-  assert.ok(words.every(w => [2, 7].includes(w.lesson)));
+  const words = pickWords({ deck: VOCAB, lessons: [27, 32], count: 'all', rng: seeded(1) });
+  assert.ok(words.some(w => w.lesson === 27) && words.some(w => w.lesson === 32));
+  assert.ok(words.every(w => [27, 32].includes(w.lesson)));
 });
 
 test('pickWords: tắt trộn thì giữ thứ tự trong sách (theo bài tăng dần), bật trộn thì đổi thứ tự', () => {
-  const ordered = pickWords({ deck: VOCAB, lessons: [3, 1, 2], count: 'all', rng: seeded(1), shuffle: false });
+  const ordered = pickWords({ deck: VOCAB, lessons: [28, 26, 27], count: 'all', rng: seeded(1), shuffle: false });
   const lessons = ordered.map(w => w.lesson);
   assert.deepEqual(lessons, [...lessons].sort((a, b) => a - b), 'theo thứ tự bài');
-  assert.deepEqual(ordered.map(w => w.id), pickWords({ deck: VOCAB, lessons: [3, 1, 2], count: 'all', rng: seeded(99), shuffle: false }).map(w => w.id), 'không phụ thuộc hạt giống');
-  const mixed = pickWords({ deck: VOCAB, lessons: [3, 1, 2], count: 'all', rng: seeded(1) });
+  assert.deepEqual(ordered.map(w => w.id), pickWords({ deck: VOCAB, lessons: [28, 26, 27], count: 'all', rng: seeded(99), shuffle: false }).map(w => w.id), 'không phụ thuộc hạt giống');
+  const mixed = pickWords({ deck: VOCAB, lessons: [28, 26, 27], count: 'all', rng: seeded(1) });
   assert.equal(mixed.length, ordered.length);
   assert.notDeepEqual(mixed.map(w => w.id), ordered.map(w => w.id));
-  assert.deepEqual(pickWords({ deck: VOCAB, lessons: [1], count: 5, rng: seeded(1), shuffle: false }).map(w => w.id), ordered.filter(w => w.lesson === 1).slice(0, 5).map(w => w.id), 'lấy từ đầu bài');
+  assert.deepEqual(pickWords({ deck: VOCAB, lessons: [26], count: 5, rng: seeded(1), shuffle: false }).map(w => w.id), ordered.filter(w => w.lesson === 26).slice(0, 5).map(w => w.id), 'lấy từ đầu bài');
 });
 
 test('vocabSet: trắc nghiệm từ vựng, mỗi từ tối đa một câu 4 đáp án, đúng chiều đã chọn, dựng lại được từ id', async () => {
   const { vocabSet } = await import('../js/quiz-set.js');
   const { resolveQuestion } = await import('../js/questions.js');
-  const words = pickWords({ deck: VOCAB, lessons: [1, 2, 3], count: 'all', rng: seeded(2), scope: 'common' });
+  const words = pickWords({ deck: VOCAB, lessons: [26, 27, 28], count: 'all', rng: seeded(2) });
   for (const dir of ['mix', 'meaning', 'word']) {
     const qs = vocabSet(words, VOCAB, dir, seeded(3));
     assert.ok(qs.length >= words.length - 3, `${dir}: ${qs.length}/${words.length}`);

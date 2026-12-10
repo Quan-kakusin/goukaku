@@ -1,5 +1,6 @@
 import { speak } from './tts.js';
 import { annotate } from './furigana.js';
+import { getState } from './storage.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -66,8 +67,8 @@ export function h(tag, props, ...kids) {
   return el;
 }
 
-// Một ảnh meme (lấy từ praise/miss trong insights.js). Dấu ✓/✗ do CSS vẽ trước ảnh theo .result.ok / .result.ng
-export const meme = ({ src, alt }) => h('span', { class: 'meme' }, h('img', { class: 'meme-img', src, alt }));
+// Phản hồi sau mỗi câu: dấu ✓ / ✗ gọn
+export const mark = ok => h('span', { class: `mark ${ok ? 'ok' : 'ng'}` }, ok ? '✓ Đúng' : '✗ Chưa đúng');
 
 // Như el.replaceChildren(...kids) nhưng bỏ qua false/null/undefined: DOM thật sẽ in chữ "false"/"undefined" ra màn hình
 // nên mọi chỗ viết `điều_kiện && h(...)` trong danh sách con phải đi qua hàm này.
@@ -126,22 +127,28 @@ export function field(label, input, ...extra) {
   return h('label', { class: 'field' }, h('span', null, label), input, ...extra);
 }
 
-// Hàng tab của từng mục lớn trên thanh điều hướng (như tab "Dành cho bạn / Đang theo dõi" của Threads)
-//   Từ vựng: thẻ flash, gõ romaji, tra từ, bảng số đếm · Kanji/Kata: kanji, kanji hay thi, katakana · Luyện thi: thi thử N5, sổ lỗi sai
-function tabRow(label, items, active) {
+// Hàng tab của một mục lớn (Luyện thi: Đề thi · Lời giải · Sổ lỗi sai · Lịch sử). Liên kết, tab đang mở có aria-current="page".
+export function tabRow(label, items, active) {
   return h(
     'nav',
     { class: 'tabs', 'aria-label': label },
-    ...items.map(([route, text]) => h('a', { href: `#/${route}`, 'aria-current': route === active ? 'page' : undefined }, text)),
+    ...items.map(([route, text, count]) =>
+      h('a', { href: `#/${route}`, 'aria-current': route === active ? 'page' : undefined }, text, count > 0 && h('span', { class: 'count' }, String(count))),
+    ),
   );
 }
 
-export const wordsTabs = active =>
-  tabRow('Các phần của mục Từ vựng', [['flash', 'Thẻ flash'], ['wordquiz', 'Trắc nghiệm'], ['typing', 'Gõ romaji'], ['vocab', 'Tra từ'], ['counting', 'Số đếm']], active);
-export const kanjiTabs = active =>
-  tabRow('Các phần của mục Kanji và Katakana', [['kanji', 'Kanji'], ['kanjithi', 'Kanji hay thi'], ['katakana', 'Katakana']], active);
 export const testTabs = active =>
-  tabRow('Các phần của mục Luyện thi', [['exams', 'Thi thử N5'], ['solutions', 'Lời giải'], ['notebook', 'Sổ lỗi sai']], active);
+  tabRow(
+    'Các phần của mục Luyện thi',
+    [
+      ['exams', 'Đề thi'],
+      ['solutions', 'Lời giải'],
+      ['notebook', 'Sổ lỗi sai', Object.keys(getState().mistakes).length],
+      ['history', 'Lịch sử'],
+    ],
+    active,
+  );
 
 // Văn bản tiếng Nhật kèm furigana (chữ hiragana nhỏ phía trên chữ Hán) theo từ điển của app; on=false thì trả về chữ thường.
 // 【...】 là phần gạch chân trong đề. Chữ Hán chưa biết cách đọc để nguyên.
@@ -158,3 +165,29 @@ export function jaText(text, { furi = true } = {}) {
 export function setPressed(btn, on) {
   btn.setAttribute('aria-pressed', String(on));
 }
+
+// Thanh tiến độ ôn từ gồm hai đoạn xếp chồng: đã thuộc (xanh lá), đang nhớ (chàm nhạt); phần còn lại là chưa học.
+// c = { new, learning, mastered, total } (xem tally trong progress.js). Có nhãn chữ cho trình đọc màn hình.
+export function meter(c, { slim = false } = {}) {
+  const part = n => `${c.total ? (n / c.total) * 100 : 0}%`;
+  const done = h('span', { class: 'm-done' });
+  const learn = h('span', { class: 'm-learn' });
+  done.style.width = part(c.mastered);
+  learn.style.width = part(c.learning);
+  return h(
+    'div',
+    { class: `meter${slim ? ' slim' : ''}`, role: 'img', 'aria-label': `Đã thuộc ${c.mastered}, đang nhớ ${c.learning}, chưa học ${c.new} trên ${c.total}` },
+    done,
+    learn,
+  );
+}
+
+// Chú thích ba trạng thái kèm số lượng
+export const legend = c =>
+  h(
+    'ul',
+    { class: 'legend' },
+    h('li', null, h('i', { class: 'sw done' }), `Đã thuộc ${c.mastered}`),
+    h('li', null, h('i', { class: 'sw learn' }), `Đang nhớ ${c.learning}`),
+    h('li', null, h('i', { class: 'sw new' }), `Chưa học ${c.new}`),
+  );

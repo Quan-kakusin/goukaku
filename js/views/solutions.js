@@ -5,9 +5,21 @@ import { getFuriganaPref, setFuriganaPref } from '../furigana.js';
 import { PAPERS, getPaper, buildPaper } from '../mock.js';
 import { speakScript } from '../tts.js';
 import { scriptBlock } from './script-block.js';
+import { getLevel } from '../prefs.js';
 
 export function mount(root, params = []) {
-  const paper = getPaper(params[0]) ?? PAPERS.find(p => !p.review);
+  const level = getLevel();
+  const levelPapers = PAPERS.filter(p => (p.level ?? 'n5') === level);
+  if (!levelPapers.length) {
+    show(
+      root,
+      testTabs('solutions'),
+      h('h1', null, 'Lời giải đề'),
+      h('section', { class: 'card empty-state' }, h('div', { class: 'empty-art' }, h('img', { src: '/icons/exam.svg', alt: '', width: 112, height: 112 })), h('h2', null, 'Chưa có đề thi'), h('p', { class: 'muted' }, `Lời giải sẽ có khi đề ${level.toUpperCase()} được thêm.`)),
+    );
+    return undefined;
+  }
+  const paper = levelPapers.find(p => p.id === params[0]) ?? levelPapers.find(p => !p.review) ?? levelPapers[0];
   const { questions, parts } = buildPaper(paper);
   const part = parts.find(p => p.key === params[1]) ?? parts[0];
   const shown = questions.slice(part.from, part.to + 1);
@@ -79,11 +91,11 @@ export function mount(root, params = []) {
     root,
     testTabs('solutions'),
     h('h1', null, 'Lời giải đề'),
-    h('p', { class: 'muted' }, 'Đáp án và giải thích sẵn từng câu, để xem lại bất cứ lúc nào. Muốn tự làm trước thì sang tab Thi thử N5.'),
+    h('p', { class: 'muted' }, 'Đáp án và giải thích sẵn từng câu, để xem lại bất cứ lúc nào. Muốn tự làm trước thì sang tab Đề thi.'),
     h(
       'div',
       { class: 'toolbar' },
-      h('select', { 'aria-label': 'Chọn đề', onchange: e => go(e.target.value) }, ...PAPERS.map(p => h('option', { value: p.id, selected: p.id === paper.id }, p.title))),
+      h('select', { 'aria-label': 'Chọn đề', onchange: e => go(e.target.value) }, ...levelPapers.map(p => h('option', { value: p.id, selected: p.id === paper.id }, p.title))),
       h('label', { class: 'check furi-toggle', for: 'sol-furi' }, h('input', { type: 'checkbox', id: 'sol-furi', checked: furi, onchange: e => { furi = e.target.checked; setFuriganaPref(furi); draw(); } }), h('span', null, 'Hiện furigana')),
     ),
     h(

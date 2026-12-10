@@ -1,24 +1,12 @@
-// Đề thi thử JLPT N5 đầy đủ: dựng câu hỏi từ data/jlpt, chấm điểm theo thang 180 của JLPT. Hàm thuần, không đụng DOM/storage.
+// Đề thi thử JLPT đầy đủ: dựng câu hỏi từ data/jlpt, chấm điểm theo thang 180 của JLPT. Hàm thuần, không đụng DOM/storage.
 
-import de01 from '../data/jlpt/de-01.js';
-import de02 from '../data/jlpt/de-02.js';
-import de03 from '../data/jlpt/de-03.js';
-import de04 from '../data/jlpt/de-04.js';
-import de05 from '../data/jlpt/de-05.js';
-import de06 from '../data/jlpt/de-06.js';
-import de07 from '../data/jlpt/de-07.js';
-import de08 from '../data/jlpt/de-08.js';
-import de09 from '../data/jlpt/de-09.js';
-import de10 from '../data/jlpt/de-10.js';
-import onTap from '../data/jlpt/on-tap.js';
-import SCRIPT_VI from '../data/jlpt/script-vi.js';
-
-export const PAPERS = [de01, de02, de03, de04, de05, de06, de07, de08, de09, de10, onTap];
+// Đề thi thử: thêm đề vào đây (data/jlpt/de-NN.js, xem README). Hiện chưa có đề nào.
+export const PAPERS = [];
 export const getPaper = id => PAPERS.find(p => p.id === id) ?? null;
 
-// Thang điểm N5: 言語知識(文字・語彙・文法)・読解 120 điểm, 聴解 60 điểm. Đậu khi tổng ≥ 80 và mỗi phần ≥ mức sàn.
+// Thang điểm JLPT N4: 言語知識(文字・語彙・文法)・読解 120 điểm, 聴解 60 điểm. Đậu khi tổng ≥ 90 và mỗi phần ≥ mức sàn.
 export const SCALE = { written: 120, listening: 60 };
-export const PASS = { total: 80, written: 38, listening: 19 };
+export const PASS = { total: 90, written: 38, listening: 19 };
 
 // Xáo trộn ổn định theo id để thứ tự cụm trong dạng sắp xếp câu không lộ đáp án và không đổi giữa các lần dựng
 function stableShuffle(arr, seed) {
@@ -65,7 +53,7 @@ function toQuestion(paper, part, section, raw, n) {
     image: raw.image,
     bare: raw.bare ?? section.bare ?? false,
     script: raw.script, // lời chép của file âm thanh thật (đề có file nghe)
-    scriptVi: SCRIPT_VI[id] ?? raw.scriptVi, // bản dịch từng dòng lời thoại
+    scriptVi: raw.scriptVi, // bản dịch từng dòng lời thoại
     plays: section.plays,
     // 問題1 (đọc kanji) và 問題2 (viết kanji) kiểm tra chính cách đọc/viết, nên không được hiện furigana
     plain: section.kind === 'moji' && ['m1', 'm2'].includes(section.id),

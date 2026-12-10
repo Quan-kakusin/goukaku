@@ -1,96 +1,16 @@
-// Trang Thi thử N5: đề thi thử đầy đủ, thống kê và lịch sử các lần làm. Luyện tập theo bài nằm trong trang từng bài.
+// Trang Luyện thi → Đề thi: mỗi đề một thẻ (làm cả đề hoặc từng phần, như thi thật hoặc giải từng câu).
 
-import { h, show, toast, testTabs, setPressed } from '../ui.js';
-import { getState, save, clearExams } from '../storage.js';
-import { SECTIONS } from '../questions.js';
-import { historyStats, verdict, formatDuration, PASS_PERCENT } from '../exam.js';
-import { launchExam, launchMock } from './launch.js';
+import { h, show, testTabs, setPressed } from '../ui.js';
+import { getState } from '../storage.js';
+import { launchMock } from './launch.js';
+import { getLevel } from '../prefs.js';
 import { PAPERS, buildPaper, scoreMock, PASS } from '../mock.js';
 import { hasJapaneseVoice } from '../tts.js';
 
-export function mount(root, params) {
+export function mount(root) {
   const s = getState();
-
-  // ---------- Thống kê + lịch sử ----------
-  const exams = s.exams;
-  const stats = historyStats(exams);
-  const statsPanel =
-    exams.length === 0
-      ? h('section', { class: 'panel' }, h('h2', null, 'Kết quả của bạn'), h('p', { class: 'muted' }, 'Chưa có lần làm đề nào. Làm một đề để xem điểm, thống kê và lịch sử ở đây.'))
-      : h(
-          'section',
-          { class: 'panel' },
-          h('h2', null, 'Kết quả của bạn'),
-          h(
-            'div',
-            { class: 'stats' },
-            h('div', { class: 'stat' }, h('strong', null, String(stats.count)), h('span', null, 'Lần làm đề')),
-            h('div', { class: 'stat' }, h('strong', null, `${stats.average}%`), h('span', null, 'Điểm trung bình')),
-            h('div', { class: 'stat' }, h('strong', null, `${stats.best}%`), h('span', null, 'Cao nhất')),
-            h('div', { class: 'stat' }, h('strong', null, String(stats.questions)), h('span', null, 'Câu đã làm')),
-          ),
-          ...Object.entries(stats.bySection).map(([k, p]) => {
-            const fill = h('span', { class: p >= PASS_PERCENT ? 'ok' : 'low' });
-            fill.style.width = `${p}%`;
-            return h('div', { class: 'break-row' }, h('span', null, SECTIONS[k]), h('div', { class: 'bar', role: 'img', 'aria-label': `${SECTIONS[k]}: ${p}%` }, fill), h('strong', null, `${p}%`));
-          }),
-          stats.weakLessons.length > 0 &&
-            h(
-              'div',
-              { class: 'weak' },
-              h('h3', null, 'Bài nên ôn lại'),
-              ...stats.weakLessons.map(w =>
-                h(
-                  'div',
-                  { class: 'weak-row' },
-                  h('span', null, h('strong', null, `Bài ${w.lesson}`), ` · đúng ${w.percent}% (${w.total} câu)`),
-                  h('a', { class: 'btn small', href: `#/lesson/${w.lesson}` }, 'Xem bài'),
-                  h('button', { class: 'btn small', type: 'button', onclick: () => launchExam({ scope: String(w.lesson), count: 10, mode: 'practice' }) }, 'Luyện lại'),
-                ),
-              ),
-            ),
-        );
-
-  const history =
-    exams.length === 0
-      ? null
-      : h(
-          'section',
-          { class: 'panel' },
-          h('h2', null, 'Lịch sử'),
-          h(
-            'ul',
-            { class: 'history' },
-            ...exams.map(e => {
-              const v = verdict(e.percent);
-              return h(
-                'li',
-                null,
-                h(
-                  'a',
-                  { class: 'history-row', href: `#/exam/result/${e.id}`, 'aria-label': `${e.title}, ${e.percent} phần trăm, ${v.label}. Xem kết quả chi tiết` },
-                  h('span', { class: 'hr-main' }, h('strong', null, e.title), h('small', { class: 'muted' }, `${e.mode === 'exam' ? 'Thi thử' : 'Luyện tập'} · ${e.items.length} câu · ${formatDuration(e.seconds)} · ${new Date(e.at).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' })}`)),
-                  h('span', { class: `verdict ${v.key}` }, `${e.percent}% ${v.label}`),
-                ),
-              );
-            }),
-          ),
-          h(
-            'button',
-            {
-              class: 'btn danger small',
-              type: 'button',
-              onclick: () => {
-                if (!confirm('Xóa toàn bộ lịch sử làm đề? Sổ lỗi sai và điểm của từng bài vẫn giữ nguyên.')) return;
-                clearExams();
-                save();
-                toast('Đã xóa lịch sử làm đề.');
-                mount(root, params);
-              },
-            },
-            'Xóa lịch sử',
-          ),
-        );
+  const level = getLevel();
+  const levelPapers = PAPERS.filter(p => (p.level ?? 'n5') === level);
 
   // ---------- Thi thử N5 đầy đủ: mỗi đề một thẻ ----------
   const paintVoiceFns = [];
@@ -163,8 +83,8 @@ export function mount(root, params) {
       paper.review
         ? h('p', { class: 'muted' }, 'Không tính điểm đậu/rớt của JLPT: bộ này chỉ để nhớ lại kiến thức. Mỗi câu gắn với một bài, kết quả cho biết bài nào dưới 70% để bạn ôn lại. Giờ làm rộng rãi, làm cả bộ hoặc từng phần đều được.')
         : h('p', { class: 'muted' }, hasListening
-        ? `Chấm theo thang 180 điểm của JLPT N5: đậu khi tổng từ ${PASS.total}/180, phần chữ・ngữ pháp・đọc hiểu từ ${PASS.written}/120 và phần nghe từ ${PASS.listening}/60. Điểm là ước tính theo tỉ lệ câu đúng, không phải điểm quy đổi chính thức.`
-        : `Đề này chưa có phần nghe 聴解. Chấm phần chữ・ngữ pháp・đọc hiểu theo thang 120 điểm, mức sàn của JLPT N5 là ${PASS.written}/120. Điểm là ước tính theo tỉ lệ câu đúng, không phải điểm quy đổi chính thức.`),
+        ? `Chấm theo thang 180 điểm của JLPT N4: đậu khi tổng từ ${PASS.total}/180, phần chữ・ngữ pháp・đọc hiểu từ ${PASS.written}/120 và phần nghe từ ${PASS.listening}/60. Điểm là ước tính theo tỉ lệ câu đúng, không phải điểm quy đổi chính thức.`
+        : `Đề này chưa có phần nghe 聴解. Chấm phần chữ・ngữ pháp・đọc hiểu theo thang 120 điểm, mức sàn của JLPT N4 là ${PASS.written}/120. Điểm là ước tính theo tỉ lệ câu đúng, không phải điểm quy đổi chính thức.`),
       hasListening && h('label', { class: 'check', for: `f-listen-${index}` }, listenBox, h('span', null, needsVoice ? 'Có phần nghe 聴解 (dùng giọng đọc của trình duyệt)' : 'Có phần nghe 聴解 (file âm thanh của đề)')),
       needsVoice && voiceNote,
       lastLine,
@@ -181,6 +101,21 @@ export function mount(root, params) {
     );
   }
 
-  show(root, testTabs('exams'), h('h1', null, 'Thi thử N5'), ...PAPERS.filter(x => x.review).map(x => paperCard(x, PAPERS.indexOf(x))), ...PAPERS.filter(x => !x.review).map(x => paperCard(x, PAPERS.indexOf(x))), statsPanel, history);
+  show(
+    root,
+    testTabs('exams'),
+    h('header', { class: 'page-head' }, h('h1', null, 'Luyện thi'), h('p', { class: 'muted' }, 'Làm đề thi thử đầy đủ hoặc từng phần. Làm xong có điểm theo thang JLPT và lời giải từng câu.')),
+    ...(levelPapers.length
+      ? [...levelPapers.filter(x => x.review), ...levelPapers.filter(x => !x.review)].map(x => paperCard(x, PAPERS.indexOf(x)))
+      : [
+          h(
+            'section',
+            { class: 'card empty-state' },
+            h('div', { class: 'empty-art' }, h('img', { src: '/icons/exam.svg', alt: '', width: 112, height: 112 })),
+            h('h2', null, 'Chưa có đề thi'),
+            h('p', { class: 'muted' }, `Đề thi thử ${level.toUpperCase()} đang được chuẩn bị. Khi có đề, bạn sẽ làm cả đề hoặc từng phần, có đồng hồ và lời giải chi tiết từng câu.`),
+          ),
+        ]),
+  );
   return undefined;
 }

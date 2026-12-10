@@ -1,17 +1,13 @@
-import { VOCAB, LESSONS } from '../data/lessons.js';
+import { N4_VOCAB } from '../data/n4.js';
 import { getState } from './storage.js';
 
-// Bài học chỉ hiển thị kana, nên từ người dùng tự thêm (có thể nhập bằng kanji) cũng được đổi sang cách đọc
+// Từ vựng của bài chỉ hiển thị kana, nên từ người dùng tự thêm (có thể nhập bằng kanji) cũng được đổi sang cách đọc
 const asKana = w => (w.word === w.kana ? { ...w, kanji: w.word } : { ...w, kanji: w.word, word: w.kana });
 
-// Bộ từ đang dùng: từ gợi ý có sẵn (trừ những bài đã chọn ẩn) cộng với từ người dùng tự thêm
-export function getDeck() {
-  const s = getState();
-  return [...VOCAB.filter(w => !s.settings.hideSuggested[w.lesson]), ...s.custom.map(asKana)];
-}
+// Bộ từ đang dùng: từ vựng N4 (Bài 26–50) cộng với từ người dùng tự thêm
+export const getDeck = () => [...N4_VOCAB, ...getState().custom.map(asKana)];
 
-// Mọi từ kể cả từ gợi ý đang bị ẩn: dùng để tra theo id, để thẻ và sổ lỗi sai cũ không bị mất nguồn
-export const getAllWords = () => [...VOCAB, ...getState().custom.map(asKana)];
+// Giữ tên cũ cho chỗ dựng lại câu hỏi từ id (sổ lỗi sai, lịch sử đề): luôn gồm mọi từ
+export const getAllWords = getDeck;
 
-export const lessonWords = (deck, n) => deck.filter(w => w.lesson === n);
-export const lessonTitle = n => (n ? `Bài ${n}` : 'Ngoài sách');
+export const lessonTitle = n => (n ? `Bài ${n}` : 'Từ của bạn');

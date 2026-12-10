@@ -1,6 +1,6 @@
 import { h, icon, ICON, show, testTabs } from '../ui.js';
 import { getState } from '../storage.js';
-import { getAllWords, lessonTitle } from '../deck.js';
+import { getAllWords } from '../deck.js';
 import { resolveQuestion, TYPE_LABEL, KINDS } from '../questions.js';
 import { pickForReview, removeMistake, RESOLVE_AFTER } from '../mistakes.js';
 import { launchFromIds } from './launch.js';
@@ -48,7 +48,6 @@ export function mount(root) {
                 'li',
                 { class: 'nb-row' },
                 h('span', { class: 'chip' }, KINDS[q.kind].short),
-                q.lesson && h('span', { class: 'chip' }, lessonTitle(q.lesson)),
                 h(
                   'div',
                   { class: 'nb-main' },
@@ -77,10 +76,9 @@ export function mount(root) {
       : h(
           'div',
           { class: 'done-box' },
-          h('div', { class: 'glyph' }, icon(...ICON.check)),
-          h('p', null, h('strong', null, 'Sổ lỗi sai đang trống')),
-          h('p', { class: 'muted' }, 'Câu sai khi làm đề (từ vựng, ngữ pháp, kanji) sẽ tự được ghi vào đây để bạn ôn lại.'),
-          h('div', { class: 'row' }, h('a', { class: 'btn primary', href: '#/lessons/exercise' }, 'Bài tập theo bài'), h('a', { class: 'btn', href: '#/exams' }, 'Thi thử N5')),
+                    h('p', null, h('strong', null, 'Sổ lỗi sai đang trống')),
+          h('p', { class: 'muted' }, 'Câu sai khi làm đề (từ vựng, kanji, đề thi) sẽ tự được ghi vào đây để bạn ôn lại.'),
+          h('div', { class: 'row' }, h('a', { class: 'btn primary', href: '#/exams' }, 'Làm đề thi thử'), h('a', { class: 'btn', href: '#/words' }, 'Ôn từ vựng')),
         ),
   );
 }

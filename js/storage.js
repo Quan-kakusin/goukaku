@@ -1,36 +1,34 @@
 // Toàn bộ dữ liệu của người học nằm trong localStorage, dưới một khóa duy nhất.
 // Mỗi địa chỉ (cả cổng) là một origin riêng, nên luôn mở app ở cùng một địa chỉ.
 
-import { LESSON_COUNT } from '../data/lessons.js';
 
 const KEY = 'nihongo-n5:v1';
-export const QUESTION_TYPES = ['vocab', 'kanji', 'grammar', 'moji', 'bunpou', 'dokkai', 'choukai'];
+export const QUESTION_TYPES = ['vocab', 'kanji', 'moji', 'bunpou', 'dokkai', 'choukai'];
 export const MAX_EXAMS = 40;
 const MAX_ITEMS = 200;
+const MAX_MEMORY = 6000;
+export const MAX_LEVEL = 3; // mức nhớ của một mục từ: 0 chưa nhớ · 1–2 đang nhớ · 3 đã thuộc (xem js/progress.js)
+
+// Câu hỏi và mục tiến độ của bản cũ (ngữ pháp, bài tập theo bài, từ vựng N5, katakana, kanji hay thi) không còn trong app: bỏ khỏi sổ lỗi, lịch sử và tiến độ khi đọc dữ liệu cũ
+const retired = id => /^(?:[gx]|tk|tp|kam|kaw|kt|ka|n5|[vw]:n5):/.test(id);
 
 const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
 const num = v => typeof v === 'number' && Number.isFinite(v);
 const text = v => (typeof v === 'string' ? v : '');
 const entries = o => Object.entries(o).filter(([k]) => k !== '__proto__');
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
-const lessonNo = v => (Number.isInteger(v) && v >= 0 && v <= LESSON_COUNT ? v : 0); // 0 = chưa xếp vào bài
-const validLesson = key => {
-  const n = Number(key);
-  return Number.isInteger(n) && n >= 1 && n <= LESSON_COUNT ? n : null;
-};
+const lessonNo = v => (Number.isInteger(v) && v >= 0 && v <= 50 ? v : 0); // 0 = chưa xếp vào bài
 
 export const defaults = () => ({
-  version: 1,
+  version: 2,
   custom: [], // từ người dùng tự thêm: { id, word, kana, vi, ex, exVi, lesson }
-  kana: {}, // ký tự → { ok, ng }: kana nào hay sai thì được hỏi nhiều hơn
+  memory: {}, // id mục từ (từ vựng, kanji, katakana) → { lv, at }: mức nhớ, xem js/progress.js
   mistakes: {}, // id câu hỏi → { type, wrong, streak, last } — xem js/mistakes.js
-  lessons: {}, // số bài → { best, last, attempts, at }: điểm đề của đúng bài đó
   exams: [], // lịch sử làm đề, mới nhất trước — xem normalizeExam
-  settings: { hideSuggested: {} },
 });
 
 function normalizeItem(it) {
-  if (!isObj(it) || typeof it.qid !== 'string' || !QUESTION_TYPES.includes(it.section) || typeof it.kind !== 'string') return null;
+  if (!isObj(it) || typeof it.qid !== 'string' || retired(it.qid) || !QUESTION_TYPES.includes(it.section) || typeof it.kind !== 'string') return null;
   if (!Array.isArray(it.choices) || !it.choices.every(c => typeof c === 'string')) return null;
   if (!(it.chosen === null || typeof it.chosen === 'string') || typeof it.ok !== 'boolean') return null;
   return {
@@ -83,31 +81,16 @@ export function normalize(raw) {
       lesson: lessonNo(w.lesson),
     }));
 
-  if (isObj(raw.kana)) {
-    for (const [ch, s] of entries(raw.kana)) {
-      if (isObj(s) && num(s.ok) && num(s.ng)) out.kana[ch] = { ok: s.ok, ng: s.ng };
+  if (isObj(raw.memory)) {
+    for (const [id, m] of entries(raw.memory).slice(0, MAX_MEMORY)) {
+      if (id.length <= 120 && !retired(id) && isObj(m) && num(m.lv)) out.memory[id] = { lv: clamp(Math.round(m.lv), 0, MAX_LEVEL), at: num(m.at) ? m.at : 0 };
     }
   }
 
   if (isObj(raw.mistakes)) {
     for (const [id, m] of entries(raw.mistakes)) {
-      if (isObj(m) && QUESTION_TYPES.includes(m.type) && num(m.wrong) && num(m.streak) && num(m.last)) {
+      if (!retired(id) && isObj(m) && QUESTION_TYPES.includes(m.type) && num(m.wrong) && num(m.streak) && num(m.last)) {
         out.mistakes[id] = { type: m.type, wrong: m.wrong, streak: m.streak, last: m.last };
-      }
-    }
-  }
-
-  if (isObj(raw.lessons)) {
-    for (const [key, s] of entries(raw.lessons)) {
-      const n = validLesson(key);
-      if (n && isObj(s) && num(s.best)) {
-        const best = clamp(s.best, 0, 100);
-        out.lessons[n] = {
-          best,
-          last: num(s.last) ? clamp(s.last, 0, 100) : best,
-          attempts: num(s.attempts) ? Math.max(1, Math.round(s.attempts)) : 1,
-          at: num(s.at) ? s.at : 0,
-        };
       }
     }
   }
@@ -116,15 +99,6 @@ export function normalize(raw) {
     out.exams = raw.exams.map(normalizeExam).filter(Boolean).slice(0, MAX_EXAMS);
   }
 
-  if (isObj(raw.settings)) {
-    const { hideSuggested } = raw.settings;
-    if (isObj(hideSuggested)) {
-      for (const [key, on] of entries(hideSuggested)) {
-        const n = validLesson(key);
-        if (n && on === true) out.settings.hideSuggested[n] = true;
-      }
-    }
-  }
   return out;
 }
 
@@ -163,13 +137,6 @@ export function replaceState(raw) {
 export function resetState() {
   state = defaults();
   save();
-}
-
-// Điểm đề của một bài: giữ điểm cao nhất, đếm số lần làm
-export function recordLessonScore(n, percent, now = Date.now()) {
-  const prev = state.lessons[n];
-  const pct = clamp(Math.round(percent), 0, 100);
-  state.lessons[n] = { best: Math.max(prev?.best ?? 0, pct), last: pct, attempts: (prev?.attempts ?? 0) + 1, at: now };
 }
 
 // Thêm một lần làm đề vào lịch sử (mới nhất đứng đầu, giữ tối đa MAX_EXAMS)

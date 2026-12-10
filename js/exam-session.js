@@ -1,16 +1,20 @@
-// Chuyển đề từ nơi tạo (trang bài, trang Luyện đề, Sổ lỗi...) sang màn hình làm bài.
-// Chỉ nằm trong bộ nhớ: tải lại trang giữa chừng thì phiên làm bài kết thúc (màn hình làm bài sẽ báo và về trang Thi thử N5).
+// Chuyển đề từ nơi tạo (bộ từ, Sổ lỗi sai...) sang màn hình làm bài.
+// Chỉ nằm trong bộ nhớ: tải lại trang giữa chừng thì phiên làm bài kết thúc (màn hình làm bài sẽ báo và về trang Luyện thi).
 
 let pending = null;
 let last = null;
+let area = null;
 
-// cfg: { title, questions, mode: 'practice' | 'exam', limitSec?, record?: boolean, lessonScore?: số bài, returnHash?, parts?, paper? }
+// cfg: { title, questions, mode: 'practice' | 'exam', limitSec?, record?: boolean, returnHash?, parts?, paper? }
 //   parts: các phần thi nối tiếp [{ name, vi, intro, from, to, limitSec, listening }] (đề thi thử N5), paper: id đề.
-//   record: lưu vào lịch sử (mặc định có). lessonScore: ghi điểm cho bài đó (đề của đúng một bài).
+//   record: lưu vào lịch sử (mặc định có). returnHash: nơi quay về khi bấm "Làm xong" hoặc thoát.
 export function startExam(cfg) {
   pending = { record: true, returnHash: '#/exams', limitSec: null, ...cfg };
+  area = pending.returnHash.startsWith('#/words') ? 'words' : null; // trắc nghiệm từ bộ từ vựng: thanh điều hướng vẫn sáng mục Từ vựng
   location.hash = '#/exam/run';
 }
+
+export const navArea = () => area;
 
 export function takePending() {
   const p = pending;

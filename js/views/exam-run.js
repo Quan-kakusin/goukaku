@@ -3,15 +3,16 @@
 //   exam (thi thử): không báo đúng/sai, có thể đổi đáp án và đánh dấu xem lại, có đồng hồ, nộp bài rồi mới chấm.
 // Đề thi thử N5 đầy đủ chạy theo từng phần thi (cfg.parts): mỗi phần có màn giới thiệu và giờ riêng, nộp phần này mới sang phần sau và không quay lại.
 
-import { h, show, fill, meme, toast, jaText } from '../ui.js';
+import { h, show, fill, mark, toast, jaText } from '../ui.js';
 import { getFuriganaPref, setFuriganaPref } from '../furigana.js';
 import { takePending, setLast } from '../exam-session.js';
 import { toItem, makeEntry, formatDuration, spokenDuration } from '../exam.js';
-import { addExam, recordLessonScore, save } from '../storage.js';
+import { addExam, save } from '../storage.js';
 import { recordAnswer } from '../mistakes.js';
-import { praise, miss } from '../insights.js';
 import { KINDS } from '../questions.js';
 import { lessonTitle } from '../deck.js';
+import { memoryIdOfQuestion } from '../decks.js';
+import { recordReview } from '../progress.js';
 import { speakScript, hasJapaneseVoice } from '../tts.js';
 import { scriptBlock } from './script-block.js';
 
@@ -275,13 +276,13 @@ export function mount(root) {
     });
     if (!exam && locked) {
       const ok = chosen === q.answer;
-      // Gọn để cả đáp án lẫn phần giải thích vừa một màn hình: meme bên trái, đáp án đúng (nếu sai) và giải thích bên phải
+      // Gọn để cả đáp án lẫn phần giải thích vừa một màn hình: dấu đúng/sai bên trái, đáp án đúng (nếu sai) và giải thích bên phải
       fill(
         feedback,
         h(
           'div',
           { class: 'feedback-row practice-feedback' },
-          h('p', { class: `result ${ok ? 'ok' : 'ng'}` }, meme(ok ? praise(answeredCount() - 1) : miss(answeredCount() - 1))),
+          h('p', { class: `result ${ok ? 'ok' : 'ng'}` }, mark(ok)),
           h('div', { class: 'feedback-text' }, !ok && h('p', { class: 'right-answer', lang: q.choiceLang }, `Đáp án: ${q.answer}`), h('p', { class: 'explain-text' }, q.explain)),
         ),
         // Câu nghe: đã chọn xong thì đưa lời thoại ra để đọc
@@ -295,6 +296,7 @@ export function mount(root) {
     if (!exam && answers[idx] !== null) return;
     // Thi thử: bấm lại đáp án đang chọn thì bỏ chọn
     answers[idx] = exam && answers[idx] === c ? null : c;
+    if (!exam) recordReview(memoryIdOfQuestion(questions[idx]), c === questions[idx].answer);
     const keep = document.activeElement?.dataset?.choice;
     showQuestion();
     // preventScroll: focus() mặc định cuộn trang tới nút "Câu sau", làm các đáp án vừa chọn trượt lên khỏi màn hình
@@ -302,8 +304,6 @@ export function mount(root) {
     else if (!exam) {
       (nextBtn.disabled ? card.querySelector('.choice') : nextBtn)?.focus({ preventScroll: true });
       revealFeedback();
-      // Ảnh meme tải xong có thể đẩy phần giải thích xuống dòng: cuộn bù lần nữa
-      card.querySelector('.feedback img')?.addEventListener('load', revealFeedback, { once: true });
     }
     refreshHeader();
     refreshNav();
@@ -314,9 +314,9 @@ export function mount(root) {
     const fb = card.querySelector('.feedback');
     const first = card.querySelector('.choice');
     if (!fb || !first || !fb.childElementCount) return;
-    // Điện thoại: thanh tab cố định ở dưới che mất phần cuối màn hình
-    const rail = document.querySelector('.rail');
-    const bar = rail && getComputedStyle(rail).position === 'fixed' ? rail.offsetHeight : 0;
+    // Điện thoại: thanh điều hướng cố định ở dưới che mất phần cuối màn hình
+    const nav = document.querySelector('.nav');
+    const bar = nav && getComputedStyle(nav).position === 'fixed' ? nav.offsetHeight : 0;
     const hiddenBelow = fb.getBoundingClientRect().bottom - (window.innerHeight - bar) + 16;
     const room = first.getBoundingClientRect().top - 16;
     if (hiddenBelow > 0 && room > 0) window.scrollBy({ top: Math.min(hiddenBelow, room), behavior: 'instant' });
@@ -390,6 +390,7 @@ export function mount(root) {
     questions.forEach((q, i) => {
       if (answers[i] !== null) {
         recordAnswer(q, items[i].ok);
+        if (exam) recordReview(memoryIdOfQuestion(q), items[i].ok);
       }
     });
 
@@ -397,7 +398,6 @@ export function mount(root) {
     if (cfg.record) {
       try {
         addExam(entry);
-        if (cfg.lessonScore) recordLessonScore(cfg.lessonScore, entry.percent);
         save();
       } catch (err) {
         toast(`Không lưu được kết quả: ${err.message}`);
@@ -453,7 +453,7 @@ export function mount(root) {
 
   // ---------- Dựng trang ----------
   root.classList.add('wide');
-  const layout = h('div', { class: 'exam-layout' }, h('div', { class: 'exam-main' }, card, actions, submitRow, confirmBox), h('aside', { class: 'exam-side', 'aria-label': 'Danh sách câu hỏi' }, qnavPanel));
+  const layout = h('div', { class: 'exam-layout' }, h('div', { class: 'exam-main' }, card, h('div', { class: 'exam-foot' }, actions, submitRow), confirmBox), h('aside', { class: 'exam-side', 'aria-label': 'Danh sách câu hỏi' }, qnavPanel));
   show(
     root,
     // Luyện tập: bỏ tiêu đề cho vừa khung hình (chỉ giữ cho trình đọc màn hình). Thi thử cần tiêu đề và đồng hồ.
