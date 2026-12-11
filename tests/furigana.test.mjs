@@ -69,3 +69,20 @@ test('annotate: chữ chưa biết cách đọc thì để nguyên, không đoá
   assert.equal(annotate('').length, 0);
 });
 
+
+test('annotate: từ N5 cơ bản không bị đoán theo từ điển N4', () => {
+  assert.equal(show('行きます'), '行[い]きます');
+  assert.equal(show('行って'), '行[い]って');
+  assert.equal(show('行います'), '行[おこな]います');
+  assert.equal(show('文を'), '文[ぶん]を');
+  assert.equal(show('作り方'), '作[つく]り方[かた]');
+  assert.equal(show('の方が'), 'の方[ほう]が');
+  assert.equal(show('出さない'), '出[だ]さない');
+  assert.equal(show('外に'), '外[そと]に');
+  assert.ok(show('机の上を').endsWith('上[うえ]を'));
+  assert.equal(show('楽しかった'), '楽[たの]しかった');
+  assert.equal(show('次の'), '次[つぎ]の');
+  assert.equal(show('親切'), '親切[しんせつ]');
+  assert.ok(show('二か月').endsWith('か月[げつ]'));
+  assert.equal(show('1回'), '1回[かい]');
+});

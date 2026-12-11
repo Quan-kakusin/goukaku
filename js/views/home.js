@@ -7,11 +7,11 @@ import { tally, getMemory } from '../progress.js';
 import { getLevel } from '../prefs.js';
 import { verdict } from '../exam.js';
 import { PAPERS } from '../mock.js';
-import { HERO_LAYERS, BAND_PARTS, FOOTER_PARTS, SPLASH_AT } from '../hero-layers.js';
+import { HERO_LAYERS, FOOTER_PARTS, SPLASH_AT } from '../hero-layers.js';
+import { clayScene, place } from './clay-art.js';
 
 const icon = (name, size = 36) => h('img', { src: `/icons/${name}.webp`, alt: '', width: size, height: size });
 const picture = (src, width, height, extra = {}) => h('img', { src, alt: '', width, height, ...extra });
-const place = ({ left, top, width }) => `left:${left}%;top:${top}%;width:${width}%`;
 const link = (cls, href, text) => h('a', { class: cls, href }, text, h('span', { 'aria-hidden': 'true' }, '→'));
 
 export function mount(root) {
@@ -82,12 +82,7 @@ export function mount(root) {
     h(
       'section',
       { class: `band band-${tone}` },
-      h(
-        'div',
-        { class: 'band-art', 'aria-hidden': 'true' },
-        picture(`/art/${art}.webp`, 840, 546, { loading: 'lazy' }),
-        ...BAND_PARTS[art].map(p => h('img', { class: `layer part-${art}-${p.name}`, src: `/art/${art}-${p.name}.webp`, alt: '', loading: 'lazy', style: place(p) })),
-      ),
+      clayScene(art),
       h('div', { class: 'band-text' }, h('span', { class: 'band-tag' }, tag), h('h2', null, title, ' ', h('span', null, accent)), h('p', null, text), link('btn band-btn', href, action)),
     );
 

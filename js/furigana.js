@@ -43,6 +43,12 @@ const EXTRA = {
   真ん中: 'まんなか', 炊き上: 'たきあ', 熱い: 'あつい', 北口: 'きたぐち', 何時間: 'なんじかん', 何人: 'なんにん', 東大寺: 'とうだいじ', 本田: 'ほんだ', 花田: 'はなだ', 水村: 'みずむら',
   果物: 'くだもの', 一緒: 'いっしょ', 一杯: 'いっぱい', 大好き: 'だいすき', 好き: 'すき', 嫌い: 'きらい', 時間: 'じかん', 誕生日: 'たんじょうび', 日本: 'にほん', 日本語: 'にほんご',
 };
+// Từ cơ bản (N5) và từ ghép gặp trong đề N4 mà danh sách từ N4 không có
+Object.assign(EXTRA, {
+  親切: 'しんせつ', 大切: 'たいせつ', 案内: 'あんない', 文章: 'ぶんしょう', 外国: 'がいこく', 外国人: 'がいこくじん', 外国語: 'がいこくご', 夕方: 'ゆうがた', 大きらい: 'だいきらい',
+  朝ご飯: 'あさごはん', 晩ご飯: 'ばんごはん', 一回: 'いっかい', 二回: 'にかい', 三回: 'さんかい', 何回: 'なんかい', 何枚: 'なんまい', 何度: 'なんど',
+  北海道: 'ほっかいどう', 大阪: 'おおさか', 佐藤: 'さとう', 山本: 'やまもと', 先輩: 'せんぱい', 日帰り: 'ひがえり', 坂: 'さか',
+});
 for (const [w, r] of Object.entries(EXTRA)) dict.set(w, r);
 
 // Các chữ Hán chỉ ngày trong tuần/ngày/tháng đứng một mình đọc rất khác nhau tùy ngữ cảnh, nên không tra từ điển; xử lý theo mẫu bên dưới
@@ -150,6 +156,22 @@ function contextStem(run, rest) {
   return null;
 }
 
+// Chữ mà từ điển N4 đoán sai khi đứng ngoài từ ghép: chọn cách đọc theo chữ đứng sau (hoặc trước)
+const SINGLE = {
+  行: rest => (/^[かきくけこっ]/.test(rest) ? 'い' : /^[いうわえお]/.test(rest) ? 'おこな' : null),
+  出: rest => (/^[さしすせそ]/.test(rest) ? 'だ' : /^[るてたなまよれば]/.test(rest) ? 'で' : null),
+  外: rest => (/^[さしすせそれ]/.test(rest) ? 'はず' : 'そと'),
+  上: rest => (/^(げ|が[らりるっれろ])/.test(rest) ? 'あ' : 'うえ'),
+  楽: rest => (/^[しみむまも]/.test(rest) ? 'たの' : 'らく'),
+  次: rest => (/^[ぐい]/.test(rest) ? 'つ' : 'つぎ'),
+  回: rest => (/^[らりるれろっさしすせ]/.test(rest) ? 'まわ' : 'かい'),
+  連: rest => (/^れ/.test(rest) ? 'つ' : null),
+  文: () => 'ぶん',
+  飯: () => 'はん',
+  方: (rest, before) => (/(やり|[使言買払習歌洗会吸]い|[㐀-鿿][りきしみちびぎえけ])$/.test(before) ? 'かた' : 'ほう'),
+  月: (rest, before) => (/[\d０-９一二三四五六七八九十何]か$/.test(before) ? 'げつ' : null),
+};
+
 // Trả về các đoạn: { text } hoặc { text, ruby }
 export function annotate(text) {
   const out = [];
@@ -228,6 +250,13 @@ export function annotate(text) {
       }
     }
     const key = keys.find(k => text.startsWith(k, i));
+    const single = key && key.length > 1 ? null : SINGLE[text[i]]?.(text.slice(i + 1), text.slice(0, i));
+    if (single) {
+      flush();
+      out.push({ text: text[i], ruby: single });
+      i += 1;
+      continue;
+    }
     if (key) {
       // chữ đơn đứng trước okurigana: ưu tiên gốc động từ (話します → はな, không phải はなし)
       const nextCh = text[i + key.length];

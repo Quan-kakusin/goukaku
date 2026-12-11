@@ -47,7 +47,11 @@ test('scoreTyping: đúng ngay 1 điểm, đúng sau khi gõ lại nửa điểm
 test('isCorrect: nhận romaji (kể cả ou/o), kana; sai thì không nhận', () => {
   const w = { word: 'がっこう', kana: 'がっこう' };
   assert.ok(isCorrect('gakkou', w));
-  assert.ok(isCorrect('gakko', w), 'kéo dài nguyên âm được châm chước');
+  assert.equal(isCorrect('gakko', w), false, 'thiếu âm dài là sai');
+  assert.ok(isCorrect('gakkoo', w), 'oo và ou là cùng một âm dài');
+  assert.equal(isCorrect('おじい', { word: 'おじ', kana: 'おじ' }), false, 'ông không phải chú');
+  assert.equal(isCorrect('ojii', { word: 'おじ', kana: 'おじ' }), false);
+  assert.ok(isCorrect('こおひい', { word: 'コーヒー', kana: 'コーヒー' }));
   assert.ok(isCorrect(' GAKKOU ', w));
   assert.ok(isCorrect('がっこう', w));
   assert.equal(isCorrect('gakkoo', { word: 'x', kana: 'ねこ' }), false);

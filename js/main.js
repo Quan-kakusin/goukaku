@@ -1,6 +1,7 @@
 import '@fontsource-variable/plus-jakarta-sans/wght.css';
 import { h, toast } from './ui.js';
 import { navArea } from './exam-session.js';
+import { setupNav } from './nav.js';
 import * as home from './views/home.js';
 import * as words from './views/words.js';
 import * as study from './views/study.js';
@@ -63,12 +64,4 @@ window.addEventListener('save-failed', () =>
 );
 render();
 
-// Menu thả xuống: chọn xong thì đóng ngay, rê chuột ra ngoài rồi mới mở lại được
-for (const item of document.querySelectorAll('.nav-item')) {
-  item.addEventListener('click', e => {
-    if (!e.target.closest('a')) return;
-    item.classList.add('closed');
-    document.activeElement?.blur();
-  });
-  item.addEventListener('mouseleave', () => item.classList.remove('closed'));
-}
+setupNav();

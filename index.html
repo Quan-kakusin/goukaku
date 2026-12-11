@@ -18,37 +18,45 @@
   <div class="shell">
     <!-- Điều hướng: thanh trên có menu thả xuống (máy tính) / thanh dưới (điện thoại). Chỉ 4 mục: Trang chủ, Từ vựng, Luyện thi, Cài đặt. -->
     <aside class="nav">
+      <span class="nav-bg" aria-hidden="true"></span>
+      <svg class="nav-notch" width="36" height="9" viewBox="0 0 36 9" aria-hidden="true"><path d="M0 8.5C3 8.5 4.5 8 6 6.9L14 1.3C16.3-.1 19.7-.1 22 1.3L30 6.9C31.5 8 33 8.5 36 8.5"/></svg>
+      <span class="nav-panel" aria-hidden="true"></span>
       <a class="wordmark" href="#/"><img src="/logo.png" alt="" width="34" height="34">lumj</a>
       <nav aria-label="Điều hướng chính">
-        <a href="#/" data-route="home"><img class="nav-icon" src="/icons/home.webp" alt="" width="28" height="28"><span>Trang chủ</span></a>
+        <a href="#/" data-route="home"><img class="nav-icon" src="/icons/home.webp" alt="" width="28" height="28"><span class="roll"><b>Trang chủ</b></span></a>
         <div class="nav-item">
-          <a href="#/words" data-route="words"><img class="nav-icon" src="/icons/vocab.webp" alt="" width="28" height="28"><span>Từ vựng</span></a>
+          <a href="#/words" data-route="words"><img class="nav-icon" src="/icons/vocab.webp" alt="" width="28" height="28"><span class="roll"><b>Từ vựng</b></span></a>
           <div class="menu">
-            <div class="menu-col">
-              <p>Học theo bài</p>
-              <a class="menu-item" href="#/words/vocab"><img src="/icons/vocab.webp" alt="" width="34" height="34"><span><strong>Từ vựng</strong><small>1017 từ, bài 26–50</small></span></a>
-              <a class="menu-item" href="#/words/kanji"><img src="/icons/kanji.webp" alt="" width="34" height="34"><span><strong>Kanji</strong><small>384 chữ Hán</small></span></a>
-              <a class="menu-item" href="#/words"><img src="/icons/all.webp" alt="" width="34" height="34"><span><strong>Học cả hai</strong><small>Chọn bài rồi ôn</small></span></a>
+            <div class="menu-main">
+              <div class="menu-col">
+                <p>Học theo bài</p>
+                <a class="menu-item" href="#/words/vocab"><img src="/icons/vocab.webp" alt="" width="34" height="34"><span><strong>Từ vựng</strong><small>1017 từ, bài 26–50</small></span></a>
+                <a class="menu-item" href="#/words/kanji"><img src="/icons/kanji.webp" alt="" width="34" height="34"><span><strong>Kanji</strong><small>384 chữ Hán</small></span></a>
+                <a class="menu-item" href="#/words"><img src="/icons/all.webp" alt="" width="34" height="34"><span><strong>Học cả hai</strong><small>Chọn bài rồi ôn</small></span></a>
+              </div>
             </div>
             <a class="menu-promo" href="#/words"><img src="/art/vocab-full.webp" alt="" width="840" height="546" loading="lazy"><small>Ba cách ôn</small><strong>Thẻ lật, trắc nghiệm, gõ romaji</strong></a>
           </div>
         </div>
         <div class="nav-item">
-          <a href="#/exams" data-route="test"><img class="nav-icon" src="/icons/exam.webp" alt="" width="28" height="28"><span>Luyện thi</span></a>
+          <a href="#/exams" data-route="test"><img class="nav-icon" src="/icons/exam.webp" alt="" width="28" height="28"><span class="roll"><b>Luyện thi</b></span></a>
           <div class="menu">
-            <div class="menu-col">
-              <p>Làm bài</p>
-              <a class="menu-item" href="#/exams"><img src="/icons/exam.webp" alt="" width="34" height="34"><span><strong>Đề thi</strong><small>Thi thử cả đề hoặc từng phần</small></span></a>
-              <a class="menu-item" href="#/solutions"><img src="/icons/solutions.webp" alt="" width="34" height="34"><span><strong>Lời giải</strong><small>Giải thích từng câu</small></span></a>
+            <div class="menu-main">
+              <div class="menu-col">
+                <p>Làm bài</p>
+                <a class="menu-item" href="#/exams"><img src="/icons/exam.webp" alt="" width="34" height="34"><span><strong>Đề thi</strong><small>Thi thử cả đề hoặc từng phần</small></span></a>
+                <a class="menu-item" href="#/solutions"><img src="/icons/solutions.webp" alt="" width="34" height="34"><span><strong>Lời giải</strong><small>Giải thích từng câu</small></span></a>
+              </div>
+              <div class="menu-col">
+                <p>Xem lại</p>
+                <a class="menu-item" href="#/notebook"><img src="/icons/mistakes.webp" alt="" width="34" height="34"><span><strong>Sổ lỗi sai</strong><small>Câu bạn từng sai</small></span></a>
+                <a class="menu-item" href="#/history"><img src="/icons/history.webp" alt="" width="34" height="34"><span><strong>Lịch sử</strong><small>Điểm các lần thi</small></span></a>
+              </div>
             </div>
-            <div class="menu-col">
-              <p>Xem lại</p>
-              <a class="menu-item" href="#/notebook"><img src="/icons/mistakes.webp" alt="" width="34" height="34"><span><strong>Sổ lỗi sai</strong><small>Câu bạn từng sai</small></span></a>
-              <a class="menu-item" href="#/history"><img src="/icons/history.webp" alt="" width="34" height="34"><span><strong>Lịch sử</strong><small>Điểm các lần thi</small></span></a>
-            </div>
+            <a class="menu-promo" href="#/exams"><img src="/art/exam-full.webp" alt="" width="840" height="546" loading="lazy"><small>Luyện thi</small><strong>Thi thử rồi xem lại chỗ sai</strong></a>
           </div>
         </div>
-        <a href="#/settings" data-route="settings"><img class="nav-icon" src="/icons/settings.webp" alt="" width="28" height="28"><span>Cài đặt</span></a>
+        <a href="#/settings" data-route="settings"><img class="nav-icon" src="/icons/settings.webp" alt="" width="28" height="28"><span class="roll"><b>Cài đặt</b></span></a>
       </nav>
     </aside>
     <header class="topbar">

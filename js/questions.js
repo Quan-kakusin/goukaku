@@ -8,6 +8,7 @@
 
 import { KANJI_N4 as KANJI, KANJI_NOTES_N4 as KANJI_NOTES } from '../data/n4.js';
 import { findMockQuestion } from './mock.js';
+import { askedMeaning } from './meaning.js';
 
 export const SECTIONS = {
   vocab: 'Từ vựng',
@@ -142,7 +143,8 @@ export function kanjiHvQuestion(k, rng) {
 // ---- Từ vựng ----
 // Đáp án nhiễu ưu tiên cùng bài để dễ nhầm hơn; loại các từ trùng nghĩa với đáp án.
 function distractorWords(w, deck, rng, filter) {
-  const others = deck.filter(x => x.id !== w.id && x.vi !== w.vi && filter(x));
+  const asked = askedMeaning(w.vi);
+  const others = deck.filter(x => x.id !== w.id && askedMeaning(x.vi) !== asked && filter(x));
   const same = shuffle(others.filter(x => x.lesson === w.lesson), rng);
   const rest = shuffle(others.filter(x => x.lesson !== w.lesson), rng);
   return [...same, ...rest];
@@ -151,15 +153,17 @@ function distractorWords(w, deck, rng, filter) {
 // Chọn nghĩa đúng của từ. Bài học chỉ có kana nên từ đồng âm (はし: đũa / cầu) không hỏi được: trả về null.
 export function vocabQuestion(w, deck, rng) {
   if (deck.some(x => x.id !== w.id && x.kana === w.kana)) return null;
-  const wrong = firstUnique(distractorWords(w, deck, rng, () => true), x => x.vi, 3).map(x => x.vi);
+  // nghĩa trong lựa chọn bỏ phần cách dùng tiếng Nhật (nó chứa đúng từ đang hỏi)
+  const meaning = askedMeaning(w.vi);
+  const wrong = firstUnique(distractorWords(w, deck, rng, () => true), x => askedMeaning(x.vi), 3).map(x => askedMeaning(x.vi));
   return {
     id: `v:${w.id}`,
     type: 'vocab',
     kind: 'meaning',
     prompt: w.word,
     hint: w.word === w.kana ? 'Chọn nghĩa đúng' : `Chọn nghĩa đúng (đọc: ${w.kana})`,
-    choices: shuffle([w.vi, ...wrong], rng),
-    answer: w.vi,
+    choices: shuffle([meaning, ...wrong], rng),
+    answer: meaning,
     explain: `${w.word} (${w.kana}) nghĩa là "${w.vi}".${w.ex ? ` Ví dụ: ${w.ex} (${w.exVi})` : ''}`,
     tag: 'Từ vựng',
     lesson: w.lesson || undefined,
@@ -176,7 +180,7 @@ export function wordQuestion(w, deck, rng) {
     id: `w:${w.id}`,
     type: 'vocab',
     kind: 'word',
-    prompt: w.vi,
+    prompt: askedMeaning(w.vi),
     hint: 'Chọn từ tiếng Nhật đúng',
     choices: shuffle([w.word, ...wrong], rng),
     answer: w.word,
@@ -210,12 +214,15 @@ export function resolveQuestion(id, { deck = [], rng } = {}) {
   return null;
 }
 
+// Lựa chọn này có phải đáp án đúng không. Lịch sử đề cũ lưu nghĩa còn kèm cách dùng tiếng Nhật nên so theo nghĩa đã lược.
+export const isAnswerChoice = (q, c) => c === q.answer || (q.kind === 'meaning' && askedMeaning(c) === q.answer);
+
 // Giải thích vì sao một lựa chọn (đáp án nhiễu) thuộc về từ khác, để người học thấy mình nhầm với gì.
 // words: mọi từ (kể cả từ gợi ý đang ẩn). Trả về null nếu không có gì để nói.
 export function choiceNote(q, text, words) {
   const show = w => `${w.word}${w.word === w.kana ? '' : ` (${w.kana})`}`;
   if (q.kind === 'meaning') {
-    const w = words.find(x => x.vi === text);
+    const w = words.find(x => askedMeaning(x.vi) === askedMeaning(text));
     return w ? `"${text}" là nghĩa của ${show(w)}.` : null;
   }
   if (q.kind === 'word') {

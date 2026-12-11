@@ -78,7 +78,7 @@ export function mount(root) {
     testTabs('history'),
     h('header', { class: 'page-head' }, h('h1', null, 'Lịch sử')),
     exams.length === 0
-      ? h('section', { class: 'card' }, h('p', { class: 'muted' }, 'Chưa có lần làm đề nào. Làm một đề ở tab Đề thi để xem điểm, thống kê và lịch sử tại đây.'), h('a', { class: 'btn primary', href: '#/exams' }, 'Đến Đề thi'))
+      ? h('section', { class: 'card empty-state' }, h('img', { class: 'empty-bob', src: '/icons/history.webp', alt: '', width: 96, height: 96 }), h('p', { class: 'muted' }, 'Chưa có lần làm đề nào. Làm một đề ở tab Đề thi để xem điểm, thống kê và lịch sử tại đây.'), h('a', { class: 'btn primary', href: '#/exams' }, 'Đến Đề thi'))
       : [statsPanel, list],
   );
   return undefined;

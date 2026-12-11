@@ -9,11 +9,14 @@ import { takePending, setLast } from '../exam-session.js';
 import { toItem, makeEntry, formatDuration, spokenDuration } from '../exam.js';
 import { addExam, save } from '../storage.js';
 import { recordAnswer } from '../mistakes.js';
-import { KINDS, KANJI_WORDS } from '../questions.js';
+import { KINDS, KANJI_WORDS, shuffle } from '../questions.js';
+import { GAP, dueRetry } from '../review.js';
+import { getRetypePref, setRetypePref } from '../prefs.js';
+import { convertInput, finalizeKana } from '../ime.js';
+import { isCorrect } from '../words.js';
 import { KANJI_N4 } from '../../data/n4.js';
 import { studyInfo } from '../explain.js';
 import { answerBox } from './word-parts.js';
-import { studyDeco } from './deco.js';
 import { lessonTitle, getAllWords } from '../deck.js';
 import { memoryIdOfQuestion } from '../decks.js';
 import { recordReview } from '../progress.js';
@@ -48,6 +51,12 @@ export function mount(root) {
   let timerId = null;
   let announced = new Set();
   let player = null;
+  // Luyện tập: câu sai quay lại sau vài câu. answers[] giữ lần trả lời đầu (để tính điểm), lần làm lại không đổi nó.
+  let pending = []; // { i, due }: câu còn phải làm lại, đến lượt khi đã trả lời đủ `due` câu
+  let steps = 0;
+  let retry = null; // đang làm lại một câu: { i, choices, chosen, typed }
+  let retype = getRetypePref();
+  const typed = new Set(); // câu đã gõ lại đúng
   const part = () => parts[partIdx];
   const isLastPart = () => partIdx === parts.length - 1;
   const inPart = i => i >= part().from && i <= part().to;
@@ -56,7 +65,6 @@ export function mount(root) {
   // ---------- Khung cố định ----------
   const live = h('div', { class: 'sr-only', role: 'status', 'aria-live': 'polite' });
   const barFill = h('div', { class: 'progress-fill' });
-  const deco = studyDeco('quiz');
   const counter = h('span', { class: 'muted' });
   const timerText = h('span', { class: 'timer-text' });
   const timerEl = parts.some(p => p.limitSec) ? h('div', { class: 'timer', role: 'timer', 'aria-label': 'Thời gian còn lại' }, timerText) : null;
@@ -66,7 +74,7 @@ export function mount(root) {
   const audioLabel = h('p', { class: 'audio-bar-label' });
   const audioBar = h('div', { class: 'audio-bar', hidden: true }, audioLabel, sectionAudio);
   const prevBtn = h('button', { class: 'btn', type: 'button', onclick: () => go(idx - 1) }, '‹ Câu trước');
-  const nextBtn = h('button', { class: 'btn', type: 'button', onclick: () => go(idx + 1) }, 'Câu sau ›');
+  const nextBtn = h('button', { class: 'btn', type: 'button', onclick: () => advance() }, 'Câu sau ›');
   const headTitle = h('h1', null, title);
   const eyebrow = h('p', { class: 'eyebrow' }, exam ? 'Thi thử' : 'Luyện tập');
   const submitBtn = h('button', { class: 'btn primary', type: 'button', onclick: () => requestSubmit() }, exam ? 'Nộp bài' : 'Kết thúc và xem kết quả');
@@ -84,10 +92,11 @@ export function mount(root) {
 
   function refreshHeader() {
     barFill.style.width = `${(partAnswered() / partTotal()) * 100}%`;
-    counter.textContent = `Đã trả lời ${partAnswered()}/${partTotal()}`;
+    counter.textContent = `Đã trả lời ${partAnswered()}/${partTotal()}${pending.length ? ` · còn ${pending.length} câu cần sửa` : ''}`;
   }
 
   function refreshNav() {
+    const at = retry ? retry.i : idx;
     navButtons.forEach((btn, i) => {
       const q = questions[i];
       btn.hidden = !inPart(i);
@@ -96,7 +105,7 @@ export function mount(root) {
       const answered = answers[i] !== null;
       const state = [];
       btn.className = 'qn';
-      if (i === idx) btn.className += ' current';
+      if (i === at) btn.className += ' current';
       if (answered) btn.className += ' answered';
       if (flags[i]) btn.className += ' flagged';
       if (!exam && answered) btn.className += answers[i] === q.answer ? ' right' : ' wrong';
@@ -104,20 +113,22 @@ export function mount(root) {
       if (!exam && answered) state.push(answers[i] === q.answer ? 'đúng' : 'sai');
       if (flags[i]) state.push('đã đánh dấu');
       btn.setAttribute('aria-label', `Câu ${i - part().from + 1}: ${state.join(', ')}`);
-      if (i === idx) btn.setAttribute('aria-current', 'step');
+      if (i === at) btn.setAttribute('aria-current', 'step');
       else btn.removeAttribute('aria-current');
     });
     prevBtn.disabled = idx === part().from;
-    nextBtn.disabled = idx === part().to;
+    // hết đường đi tiếp: câu cuối, không còn câu sai nào chờ làm lại
+    const end = idx === part().to && !pending.length;
+    nextBtn.disabled = end || mustType();
     nextBtn.classList.toggle('primary', !nextBtn.disabled);
-    submitBtn.classList.toggle('primary', nextBtn.disabled);
+    submitBtn.classList.toggle('primary', end);
     revealNumber();
   }
 
   // Danh sách số câu cuộn riêng: giữ câu đang làm trong tầm nhìn mà không cuộn cả trang
   function revealNumber() {
     const list = qnavPanel.querySelector('.qnav');
-    const item = navItems[idx];
+    const item = navItems[retry ? retry.i : idx];
     if (!list || !item.offsetHeight) return;
     const box = list.getBoundingClientRect();
     const at = item.getBoundingClientRect();
@@ -173,7 +184,7 @@ export function mount(root) {
       player = mine;
       mine.done.then(() => {
         if (player === mine) player = null;
-        if (finished || questions[idx] !== q) return;
+        if (finished || current().q !== q) return;
         const now = playsLeft.get(q.id);
         btn.disabled = now <= 0;
         btn.textContent = now > 0 ? '▶ Nghe lại' : 'Hết lượt nghe';
@@ -222,6 +233,8 @@ export function mount(root) {
     partStart = Date.now();
     announced = new Set();
     idx = part().from;
+    pending = [];
+    retry = null;
     refreshAll();
     showQuestion();
     if (part().limitSec) {
@@ -251,11 +264,11 @@ export function mount(root) {
 
   function showQuestion() {
     if (gate) return showGate();
-    const q = questions[idx];
+    const { q, choices, chosen } = current();
     syncSectionAudio(q);
-    const locked = !exam && answers[idx] !== null;
+    const locked = !exam && chosen !== null;
     // bare: lựa chọn là hình hoặc chỉ nghe được, trên nút chỉ ghi số
-    const buttons = q.choices.map((c, i) =>
+    const buttons = choices.map((c, i) =>
       h('button', { type: 'button', class: `choice${q.bare ? ' bare' : ''}`, 'data-choice': c, onclick: () => choose(c) }, h('kbd', null, String(i + 1)), h('span', { lang: q.choiceLang }, q.bare ? `Đáp án ${c}` : q.choiceLang === 'ja' ? ja(q, c) : [c]), h('span', { class: 'mark', 'aria-hidden': 'true' })),
     );
     const feedback = h('div', { class: 'feedback', role: 'status', 'aria-live': 'polite' });
@@ -263,7 +276,7 @@ export function mount(root) {
 
     card.replaceChildren(
       ...[
-      h('div', { class: 'card-top' }, h('span', { class: 'chip' }, `Câu ${idx - part().from + 1}/${partTotal()}`), h('span', { class: 'chip' }, q.mondai ? `${q.mondai} · ${q.tag.split(' · ')[1]}` : KINDS[q.kind].short), q.lesson && h('span', { class: 'chip' }, lessonTitle(q.lesson))),
+      h('div', { class: 'card-top' }, h('span', { class: `chip${retry ? ' fix' : ''}` }, retry ? 'Làm lại câu sai' : `Câu ${idx - part().from + 1}/${partTotal()}`), h('span', { class: 'chip' }, q.mondai ? `${q.mondai} · ${q.tag.split(' · ')[1]}` : KINDS[q.kind].short), q.lesson && h('span', { class: 'chip' }, lessonTitle(q.lesson))),
       q.instr && h('p', { class: 'q-instr' }, h('span', { lang: 'ja' }, q.instr), h('small', { class: 'muted' }, q.instrVi)),
       h(
         'div',
@@ -280,12 +293,11 @@ export function mount(root) {
       ].filter(Boolean),
     );
     card.dataset.idx = String(idx);
-    paintChoices(buttons, feedback, q, locked);
-    live.textContent = `Câu ${idx - part().from + 1} trên ${partTotal()}. ${q.audio ? 'Câu nghe, bấm nút Nghe.' : q.audioSrc ? 'Câu nghe, dùng thanh nghe phía trên.' : q.prompt}. ${q.hint ?? ''}`;
+    paintChoices(buttons, feedback, q, chosen, locked);
+    live.textContent = `${retry ? 'Làm lại câu sai' : `Câu ${idx - part().from + 1} trên ${partTotal()}`}. ${q.audio ? 'Câu nghe, bấm nút Nghe.' : q.audioSrc ? 'Câu nghe, dùng thanh nghe phía trên.' : q.prompt}. ${q.hint ?? ''}`;
   }
 
-  function paintChoices(buttons, feedback, q, locked) {
-    const chosen = answers[idx];
+  function paintChoices(buttons, feedback, q, chosen, locked) {
     buttons.forEach(b => {
       const c = b.dataset.choice;
       b.classList.remove('selected', 'correct', 'incorrect');
@@ -307,7 +319,91 @@ export function mount(root) {
     });
     card.classList.toggle('answered', !exam && locked);
     // Câu nghe: đã chọn xong thì đưa lời thoại ra để đọc
-    if (!exam && locked) fill(feedback, explainBox(q, chosen === q.answer), scriptBlock(q, { replay: replayScript }));
+    if (!exam && locked) fill(feedback, mustType() && retypeForm(retypeTarget(q)), explainBox(q, chosen === q.answer), scriptBlock(q, { replay: replayScript }));
+  }
+
+  function current() {
+    if (!retry) return { q: questions[idx], choices: questions[idx].choices, chosen: answers[idx] };
+    return { q: questions[retry.i], choices: retry.choices, chosen: retry.chosen };
+  }
+
+  // ----- Gõ lại để qua câu (bật bằng ô "Sai thì gõ lại") -----
+  // Từ cần gõ là từ tiếng Nhật mà câu đang hỏi; câu không gắn với từ nào (chữ Hán đơn, đề thi) thì không bắt gõ
+  function retypeTarget(q) {
+    const info = studyInfo(q, { words: getAllWords(), kanjiWords: KANJI_WORDS, kanji: KANJI_N4 });
+    if (!info?.kana) return null;
+    return getAllWords().find(w => w.id === q.ref?.wordId) ?? { word: info.written, kana: info.kana };
+  }
+
+  function mustType() {
+    if (exam || !retype || gate) return false;
+    const { q, chosen } = current();
+    if (chosen === null || chosen === q.answer) return false;
+    return !(retry ? retry.typed : typed.has(idx)) && Boolean(retypeTarget(q));
+  }
+
+  function retypeForm(w) {
+    let shown = { raw: '', text: '' };
+    let composing = false;
+    const input = h('input', { type: 'text', class: 'typing-input retype-input', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', lang: 'ja', 'aria-label': `Gõ lại ${w.kana} bằng romaji`, placeholder: 'Gõ romaji rồi nhấn Enter' });
+    input.addEventListener('compositionstart', () => { composing = true; });
+    input.addEventListener('compositionend', () => { composing = false; });
+    input.addEventListener('input', () => {
+      if (composing) return;
+      input.classList.remove('wrong', 'miss');
+      shown = convertInput(input.value, shown, { target: w.kana });
+      if (shown.text !== input.value) input.value = shown.text;
+    });
+    return h(
+      'form',
+      {
+        class: 'retype',
+        onsubmit: e => {
+          e.preventDefault();
+          if (!isCorrect(finalizeKana(input.value).trim(), w)) {
+            input.value = '';
+            shown = { raw: '', text: '' };
+            void input.offsetWidth;
+            input.classList.add('wrong', 'miss');
+            return;
+          }
+          if (retry) retry.typed = true;
+          else typed.add(idx);
+          e.target.replaceChildren(mark(true), h('span', null, 'Gõ đúng rồi, sang câu tiếp được.'));
+          refreshNav();
+          (nextBtn.disabled ? submitBtn : nextBtn).focus({ preventScroll: true });
+        },
+      },
+      h('label', null, 'Gõ lại cho nhớ: ', h('strong', { lang: 'ja' }, w.kana)),
+      input,
+    );
+  }
+
+  // ----- Làm lại câu sai -----
+  function startRetry(i) {
+    const q = questions[i];
+    // đề thi có đáp án gắn với số thứ tự (hình, nghe) thì giữ nguyên thứ tự
+    retry = { i, choices: q.mondai || q.audio || q.bare ? q.choices : shuffle(q.choices), chosen: null, typed: false };
+    playsLeft.delete(q.id);
+    stopAudio();
+    confirmBox.hidden = true;
+    showQuestion();
+    refreshNav();
+    card.scrollIntoView({ block: 'nearest' });
+  }
+
+  // Nút "Câu sau": đến lượt thì chen một câu sai vào trước câu mới
+  function advance() {
+    if (finished || gate || mustType()) return;
+    if (exam) return go(idx + 1);
+    const fromRetry = Boolean(retry);
+    const last = idx === part().to;
+    retry = null;
+    if (!fromRetry || last) {
+      const due = dueRetry(pending, steps, last);
+      if (due) return startRetry(due.i);
+    }
+    return go(last ? idx : idx + 1);
   }
 
   // Hộp giải thích (luyện tập)
@@ -322,21 +418,32 @@ export function mount(root) {
 
   function choose(c) {
     if (finished) return;
-    if (!exam && answers[idx] !== null) return;
-    // Thi thử: bấm lại đáp án đang chọn thì bỏ chọn
-    answers[idx] = exam && answers[idx] === c ? null : c;
-    if (!exam) recordReview(memoryIdOfQuestion(questions[idx]), c === questions[idx].answer);
-    if (!exam && c === questions[idx].answer) deco.cheer();
+    if (!exam && current().chosen !== null) return;
+    if (retry) {
+      retry.chosen = c;
+      steps += 1;
+      pending = pending.filter(p => p.i !== retry.i);
+      if (c !== questions[retry.i].answer) pending.push({ i: retry.i, due: steps + GAP });
+    } else {
+      // Thi thử: bấm lại đáp án đang chọn thì bỏ chọn
+      answers[idx] = exam && answers[idx] === c ? null : c;
+      if (!exam) {
+        const ok = c === questions[idx].answer;
+        recordReview(memoryIdOfQuestion(questions[idx]), ok);
+        steps += 1;
+        if (!ok) pending.push({ i: idx, due: steps + GAP });
+      }
+    }
     const keep = document.activeElement?.dataset?.choice;
     showQuestion();
     // preventScroll: focus() mặc định cuộn trang tới nút "Câu sau", làm các đáp án vừa chọn trượt lên khỏi màn hình
     if (exam && keep) card.querySelector(`[data-choice="${CSS.escape(keep)}"]`)?.focus({ preventScroll: true });
-    else if (!exam) {
-      (nextBtn.disabled ? card.querySelector('.choice') : nextBtn)?.focus({ preventScroll: true });
-      revealFeedback();
-    }
     refreshHeader();
     refreshNav();
+    if (!exam) {
+      (card.querySelector('.retype-input') ?? (nextBtn.disabled ? submitBtn : nextBtn)).focus({ preventScroll: true });
+      revealFeedback();
+    }
   }
 
   // Sau khi chọn đáp án (luyện tập): nếu phần giải thích nằm dưới mép màn hình thì cuộn vừa đủ để thấy, nhưng không bao giờ đẩy các đáp án ra khỏi màn hình
@@ -363,6 +470,7 @@ export function mount(root) {
   function go(i) {
     if (finished || gate || !inPart(i)) return;
     stopAudio();
+    retry = null;
     idx = i;
     confirmBox.hidden = true;
     showQuestion();
@@ -393,16 +501,17 @@ export function mount(root) {
     const blank = partTotal() - partAnswered();
     const flagged = flags.slice(p.from, p.to + 1).filter(Boolean).length;
     const next = multi && !isLastPart();
-    if (!blank && !flagged && !next) return endPart(false);
+    if (!blank && !flagged && !next && !pending.length) return endPart(false);
     const parts = [];
+    if (pending.length) parts.push(`${pending.length} câu sai chưa làm lại`);
     if (blank) parts.push(`${blank} câu chưa trả lời`);
     if (flagged) parts.push(`${flagged} câu đã đánh dấu xem lại`);
     const back = h('button', { class: 'btn', type: 'button', onclick: () => { confirmBox.hidden = true; } }, 'Quay lại làm tiếp');
     fill(
       confirmBox,
-      parts.length ? h('p', null, h('strong', null, 'Bạn còn '), parts.join(' và '), '. Câu chưa trả lời được tính là sai.') : h('p', null, 'Nộp phần này?'),
+      parts.length ? h('p', null, h('strong', null, 'Bạn còn '), parts.join(' và '), blank ? '. Câu chưa trả lời được tính là sai.' : '.') : h('p', null, 'Nộp phần này?'),
       next && h('p', { class: 'muted' }, 'Sau khi nộp sẽ không quay lại phần này được.'),
-      h('div', { class: 'row' }, back, h('button', { class: 'btn primary', type: 'button', onclick: () => endPart(false) }, next ? 'Nộp phần này' : 'Nộp bài ngay')),
+      h('div', { class: 'row' }, back, h('button', { class: 'btn primary', type: 'button', onclick: () => endPart(false) }, next ? 'Nộp phần này' : exam ? 'Nộp bài ngay' : 'Kết thúc luôn')),
     );
     confirmBox.hidden = false;
     back.focus();
@@ -467,12 +576,13 @@ export function mount(root) {
     if (finished || gate || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.target instanceof Element && e.target.closest('input, select, textarea')) return;
     const n = Number(e.key);
-    if (n >= 1 && n <= 4 && questions[idx].choices[n - 1] !== undefined) {
+    const { choices } = current();
+    if (n >= 1 && n <= 4 && choices[n - 1] !== undefined) {
       e.preventDefault();
-      choose(questions[idx].choices[n - 1]);
+      choose(choices[n - 1]);
     } else if (e.key === 'ArrowRight') {
       e.preventDefault();
-      go(idx + 1);
+      advance();
     } else if (e.key === 'ArrowLeft') {
       e.preventDefault();
       go(idx - 1);
@@ -494,14 +604,27 @@ export function mount(root) {
     // Nút câu trước / câu sau và nút nộp bài nằm ngay dưới ô câu hỏi. Màn rộng: danh sách câu hỏi dính bên phải. Màn hẹp: xếp dọc theo thứ tự này.
     layout,
     live,
-    deco,
   );
   const furiBox = h('input', { type: 'checkbox', id: 'furi-toggle', checked: furi, onchange: e => {
     furi = e.target.checked;
     setFuriganaPref(furi);
     if (!gate && !finished) showQuestion();
   } });
-  metaLine.replaceChildren(counter, h('div', { class: 'progress' }, barFill), h('label', { class: 'check furi-toggle', for: 'furi-toggle' }, furiBox, h('span', null, 'Hiện furigana')));
+  const retypeBox = h('input', { type: 'checkbox', id: 'retype-toggle', checked: retype, onchange: e => {
+    retype = e.target.checked;
+    setRetypePref(retype);
+    if (!gate && !finished) {
+      showQuestion();
+      refreshNav();
+    }
+  } });
+  fill(
+    metaLine,
+    counter,
+    h('div', { class: 'progress' }, barFill),
+    !exam && h('label', { class: 'check furi-toggle', for: 'retype-toggle' }, retypeBox, h('span', null, 'Sai thì gõ lại')),
+    h('label', { class: 'check furi-toggle', for: 'furi-toggle' }, furiBox, h('span', null, 'Hiện furigana')),
+  );
   qnavPanel.replaceChildren(
     h('h2', null, 'Danh sách câu hỏi'),
     h('ol', { class: 'qnav' }, ...navItems),

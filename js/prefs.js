@@ -30,3 +30,7 @@ export const setStudyOpts = o => write('nihongo-n5:study-opts', o);
 
 // Cấp độ đang học: app hiện chỉ có N4 (từ vựng và kanji). Các màn hình hỏi qua đây để sau này thêm cấp mới chỉ cần sửa một chỗ.
 export const getLevel = () => 'n4';
+
+// Trắc nghiệm: trả lời sai thì phải gõ lại từ đó mới sang câu (mặc định tắt)
+export const getRetypePref = () => read('nihongo-n5:quiz-retype', false) === true;
+export const setRetypePref = on => write('nihongo-n5:quiz-retype', on);

@@ -4,7 +4,6 @@
 import { tmpdir } from 'node:os';
 import { toWebp } from './webp.mjs';
 import { writeMotion } from './motion.mjs';
-import { backdrops } from './backdrops.mjs';
 import { writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { render, bounds, png, sphere } from './engine.mjs';
@@ -41,6 +40,8 @@ const unseen = prims => prims.flat(Infinity).map(o => ({ ...o, ghost: true })); 
 const heroAir = { haze: SKY, fog: [46, 82, 0.24], terrain: heroTerrain };
 const standing = heroLayers.filter(l => ['stand', 'windmill', 'mailbox', 'steps', 'lens', 'flower'].includes(l.name)).map(l => l.prims);
 images.push(['art/hero', await renderLand({ ...heroAir, cam: heroCamera, prims: [heroTrees, heroLoose, unseen(standing)] })]);
+// cùng đồi đó nhưng không có bóng của các vật đứng giữa: làm nền đáy cho các màn học
+images.push(['art/hills', await renderLand({ ...heroAir, cam: heroCamera, prims: [heroTrees, heroLoose] })]);
 const layers = [];
 for (const { name, anim, prims } of heroLayers) {
   const list = prims.flat(Infinity);
@@ -65,6 +66,7 @@ for (const [name, { base, parts }] of Object.entries(bands)) {
 }
 const { base, parts } = bands.vocab;
 images.push(['art/vocab-full', await render({ prims: [base, parts.filter(p => p.name !== 'back').map(p => p.prims)], cam: studioCamera, ...studios.vocab })]);
+images.push(['art/exam-full', await render({ prims: [bands.exam.base, bands.exam.parts.filter(p => p.name !== 'wrong').map(p => p.prims)], cam: studioCamera, ...studios.exam })]);
 writeMotion();
 
 // Chân trang: nền (đồi, rừng, máng, hồ bi); cây gần, logo, viên bi đỏ và các vòng bi là lớp riêng
@@ -92,10 +94,6 @@ const at = projectLand(SPLASH_AT, footerCamera);
 const splash = percent([at[0] - 11, at[1] - 11, 22], footerCamera.size);
 writeFileSync(`${JS}hero-layers.js`, `// Sinh bởi scripts/clay/build.mjs: vị trí (%) từng lớp trên tranh đầu trang, tranh từng khu và chân trang\nexport const HERO_LAYERS = ${JSON.stringify(layers, null, 2)};\nexport const BAND_PARTS = ${JSON.stringify(places, null, 2)};\nexport const FOOTER_PARTS = ${JSON.stringify(footerParts, null, 2)};\nexport const SPLASH_AT = ${JSON.stringify(splash)};\n`);
 console.log('footer');
-
-// Nền các màn học
-images.push(...(await backdrops()));
-console.log('study');
 
 // ---------- Lưu PNG tạm rồi nén sang WebP ----------
 for (const [name, image] of images) writeFileSync(`${stage}/${name.replaceAll('/', '__')}.png`, png(image));

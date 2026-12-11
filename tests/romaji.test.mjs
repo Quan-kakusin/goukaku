@@ -34,7 +34,7 @@ test('luyện kana: chấp nhận cách gõ khác nhưng không dễ dãi về �
 
 test('canon bỏ dấu cách, dấu nháy và quy macron', () => {
   assert.equal(canon("hon'ya"), 'honya');
-  assert.equal(canon('kyō', { lenient: true }), 'kyo');
+  assert.equal(canon('kyō'), 'kyou');
 });
 
 test('đáp án từ vựng: chữ, kana, katakana hoặc romaji', () => {
@@ -43,7 +43,8 @@ test('đáp án từ vựng: chữ, kana, katakana hoặc romaji', () => {
   assert.ok(matchesWord(' きょう ', w));
   assert.ok(matchesWord('キョウ', w));
   assert.ok(matchesWord('kyou', w));
-  assert.ok(matchesWord('kyo', w), 'bỏ qua độ dài nguyên âm khi gõ từ vựng');
+  assert.ok(!matchesWord('kyo', w), 'thiếu âm dài là sai');
+  assert.ok(matchesRomaji('ko-hi-', 'koohii'), 'gạch ngang là âm dài');
   assert.ok(!matchesWord('あした', w));
   assert.ok(!matchesWord('', w));
 });

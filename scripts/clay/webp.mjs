@@ -39,7 +39,7 @@ export async function toWebp(from, to) {
   const files = readdirSync(from).filter(f => f.endsWith('.png'));
   for (const file of files) {
     const data = readFileSync(`${from}/${file}`).toString('base64');
-    const expression = `new Promise((ok, bad) => { const i = new Image(); i.onload = () => { const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; c.getContext('2d').drawImage(i, 0, 0); ok(c.toDataURL('image/webp', ${/^art__(hero|footer)\.png$/.test(file) ? 0.84 : /^art__study-/.test(file) ? 0.76 : 0.9}).split(',')[1]); }; i.onerror = bad; i.src = 'data:image/png;base64,${data}'; })`;
+    const expression = `new Promise((ok, bad) => { const i = new Image(); i.onload = () => { const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; c.getContext('2d').drawImage(i, 0, 0); ok(c.toDataURL('image/webp', ${/^art__(hero|hills|footer)\.png$/.test(file) ? 0.84 : 0.9}).split(',')[1]); }; i.onerror = bad; i.src = 'data:image/png;base64,${data}'; })`;
     const reply = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
     const webp = Buffer.from(reply.result.result.value, 'base64');
     total += webp.length;

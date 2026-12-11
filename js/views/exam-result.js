@@ -6,7 +6,7 @@ import { getState } from '../storage.js';
 import { getAllWords, lessonTitle } from '../deck.js';
 import { getLast } from '../exam-session.js';
 import { gradeItems, verdict, formatDuration, pct, PASS_PERCENT } from '../exam.js';
-import { KINDS, SECTIONS, choiceNote, resolveQuestion } from '../questions.js';
+import { KINDS, SECTIONS, choiceNote, isAnswerChoice, resolveQuestion } from '../questions.js';
 import { encouragement } from '../insights.js';
 import { romajiOf } from '../romaji.js';
 import { speakScript } from '../tts.js';
@@ -70,13 +70,12 @@ function related(q, words) {
 function reviewItem({ it, i, q }, words, furi) {
   const ja = text => jaText(text, { furi: furi && !q?.plain });
   const st = statusOf(it);
-  const answer = q?.answer;
   const lang = q?.choiceLang;
   const choices = h(
     'ul',
     { class: 'review-choices' },
     ...it.choices.map(c => {
-      const isAnswer = q ? c === answer : false;
+      const isAnswer = q ? isAnswerChoice(q, c) : false;
       const isChosen = c === it.chosen;
       const note = q && !isAnswer ? choiceNote(q, c, words) : null;
       const cls = isAnswer ? 'correct' : isChosen ? 'incorrect' : '';
@@ -126,7 +125,7 @@ export function mount(root, params = []) {
   const id = params[0];
   const entry = id === 'last' ? getLast() : getState().exams.find(e => e.id === id);
   if (!entry) {
-    show(root, h('h1', null, 'Không tìm thấy kết quả'), h('p', { class: 'muted' }, 'Kết quả này không còn trong lịch sử (hoặc là lần làm không được lưu và phiên đã kết thúc).'), h('a', { class: 'btn primary', href: '#/exams' }, 'Về Thi thử N5'));
+    show(root, h('h1', null, 'Không tìm thấy kết quả'), h('p', { class: 'muted' }, 'Kết quả này không còn trong lịch sử (hoặc là lần làm không được lưu và phiên đã kết thúc).'), h('a', { class: 'btn primary', href: '#/exams' }, 'Về Luyện thi'));
     return undefined;
   }
 
@@ -182,7 +181,7 @@ export function mount(root, params = []) {
         h('h2', null, 'Điểm theo thang JLPT N4 (ước tính)'),
         mock.total !== null
           ? h('p', { class: 'mock-total' }, h('strong', null, `${mock.total}/${mock.max}`), ' ', h('span', { class: `verdict ${mock.passed ? 'pass' : 'fail'}` }, mock.passed ? 'Đạt' : 'Chưa đạt'))
-          : h('p', { class: 'muted' }, mock.written.pass ? 'Phần chữ・ngữ pháp・đọc hiểu đạt mức sàn của JLPT N4. Không có phần nghe nên chưa kết luận đậu/rớt cả kỳ thi được.' : 'Phần chữ・ngữ pháp・đọc hiểu chưa đạt mức sàn của JLPT N5. Không có phần nghe nên chưa tính tổng 180 điểm.'),
+          : h('p', { class: 'muted' }, mock.written.pass ? 'Phần chữ・ngữ pháp・đọc hiểu đạt mức sàn của JLPT N4. Không có phần nghe nên chưa kết luận đậu/rớt cả kỳ thi được.' : 'Phần chữ・ngữ pháp・đọc hiểu chưa đạt mức sàn của JLPT N4. Không có phần nghe nên chưa tính tổng 180 điểm.'),
         h(
           'div',
           { class: 'stats' },

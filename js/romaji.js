@@ -57,35 +57,35 @@ const EQUIV = [
 ];
 const MACRON = { ā: 'aa', ī: 'ii', ū: 'uu', ē: 'ee', ō: 'ou' };
 
-// lenient: bỏ qua độ dài nguyên âm (kyou = kyo = kyō)
-export function canon(s, { lenient = false } = {}) {
+// Độ dài nguyên âm phải đúng (おじ chú ≠ おじい ông); chỉ coi các cách viết của cùng một âm dài là một (ō = ou = oo)
+export function canon(s) {
   let r = s
     .toLowerCase()
     .normalize('NFC')
     .replace(/[āīūēō]/g, c => MACRON[c])
+    .replace(/([aiueo])-/g, '$1$1') // ko-hi- = koohii
     .replace(/[\s'’\-.,]/g, '');
   for (const [re, to] of EQUIV) r = r.replace(re, to);
-  if (lenient) r = r.replace(/ou|oo/g, 'o').replace(/uu/g, 'u').replace(/aa/g, 'a').replace(/ii/g, 'i').replace(/ee/g, 'e');
-  return r;
+  return r.replace(/oo/g, 'ou');
 }
 
-export function matchesRomaji(input, expected, { alts = [], lenient = false } = {}) {
-  const a = canon(input, { lenient });
-  return a !== '' && [expected, ...alts].some(e => canon(e, { lenient }) === a);
+export function matchesRomaji(input, expected, { alts = [] } = {}) {
+  const a = canon(input);
+  return a !== '' && [expected, ...alts].some(e => canon(e) === a);
 }
 
 // Romaji của một từ: ưu tiên trường romaji ghi tay (cho trường hợp は đọc là "wa"), không thì sinh từ kana
 export const romajiOf = w => w.romaji ?? toRomaji(w.kana);
 
 // Đáp án từ vựng đúng nếu gõ đúng chữ, cách đọc kana (hiragana/katakana) hoặc romaji
-// Kana được so theo hiragana nên gõ ほてる cho ホテル vẫn đúng; kéo dài nguyên âm (こおひい ↔ こーひー) được châm chước.
+// Kana được so theo hiragana nên gõ ほてる cho ホテル vẫn đúng; こおひい cũng đúng cho こーひー vì cùng độ dài âm.
 // w.alts: các cách đọc khác cũng đúng (4 = よん/し ...). w.sentence: câu ví dụ, bỏ dấu câu và khoảng trắng trước khi so.
 const matchesOne = (input, w) => {
   const t = input.trim();
   if (!t) return false;
   if (t === w.word || t === w.kana || toHiragana(t.replace(/\s/g, '')) === toHiragana(w.kana)) return true;
-  if (matchesRomaji(t, romajiOf(w), { lenient: true })) return true;
-  return /[぀-ヿ]/.test(t) && matchesRomaji(toRomaji(t), romajiOf(w), { lenient: true });
+  if (matchesRomaji(t, romajiOf(w))) return true;
+  return /[぀-ヿ]/.test(t) && matchesRomaji(toRomaji(t), romajiOf(w));
 };
 
 const PUNCT = /[。、，．？！…「」・,.?!\s]/g;

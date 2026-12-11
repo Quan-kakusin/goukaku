@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PAPERS, getPaper, buildPaper, findMockQuestion, scoreMock, paperSize, PASS, SCALE } from '../js/mock.js';
+import { getPaper, buildPaper, findMockQuestion, scoreMock, paperSize, PASS, SCALE } from '../js/mock.js';
 
-// Chưa có đề thi nào trong app (PAPERS rỗng); các test dùng một đề giả nhỏ để kiểm tra phần dựng đề và chấm điểm.
+// Dùng một đề giả nhỏ để kiểm tra phần dựng đề và chấm điểm; đề thật được kiểm tra ở jlpt.test.mjs.
 const qs = (n, extra = {}) => Array.from({ length: n }, (_, i) => ({ prompt: `câu ${i + 1}`, choices: ['A', 'B', 'C', 'D'], answer: 2, explain: 'vì B', ...extra }));
 const section = (id, kind, n, extra = {}) => ({ id, kind, mondai: `問題${id}`, title: 'tiêu đề', instr: 'chọn', instrVi: 'chọn', questions: qs(n), ...extra });
 const paper = {
@@ -15,8 +15,7 @@ const paper = {
   ],
 };
 
-test('chưa có đề nào trong app; tra đề lạ hoặc câu lạ trả về null', () => {
-  assert.deepEqual(PAPERS, []);
+test('tra đề lạ hoặc câu lạ trả về null', () => {
   assert.equal(getPaper('khong-co'), null);
   assert.equal(findMockQuestion('j:khong-co:m1-1'), null);
 });

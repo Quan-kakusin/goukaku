@@ -1,6 +1,7 @@
 // Lời giải đề: xem sẵn đáp án và giải thích từng câu của mỗi đề, không cần làm đề.
 // Đường dẫn: #/solutions/<đề>/<phần>. Số câu đánh theo từng phần, giống lúc làm bài.
 import { h, show, testTabs, jaText } from '../ui.js';
+import { clayScene } from './clay-art.js';
 import { getFuriganaPref, setFuriganaPref } from '../furigana.js';
 import { PAPERS, getPaper, buildPaper } from '../mock.js';
 import { speakScript } from '../tts.js';
@@ -15,7 +16,7 @@ export function mount(root, params = []) {
       root,
       testTabs('solutions'),
       h('h1', null, 'Lời giải đề'),
-      h('section', { class: 'card empty-state' }, h('div', { class: 'empty-art' }, h('img', { src: '/icons/exam.webp', alt: '', width: 112, height: 112 })), h('h2', null, 'Chưa có đề thi'), h('p', { class: 'muted' }, `Lời giải sẽ có khi đề ${level.toUpperCase()} được thêm.`)),
+      h('section', { class: 'card empty-state empty-wide' }, clayScene('exam', 'play'), h('div', null, h('h2', null, 'Chưa có đề thi'), h('p', { class: 'muted' }, `Lời giải sẽ có khi đề ${level.toUpperCase()} được thêm.`))),
     );
     return undefined;
   }
@@ -73,7 +74,8 @@ export function mount(root, params = []) {
       if (q.tag !== section) {
         section = q.tag;
         passage = '';
-        nodes.push(h('h2', { lang: 'ja' }, q.tag), h('p', { class: 'muted' }, q.instrVi));
+        // chỉ phần 問題 là tiếng Nhật: gắn lang cho cả dòng thì font Nhật làm tách dấu tiếng Việt
+        nodes.push(h('h2', null, h('span', { lang: 'ja' }, q.mondai), q.tag.slice(q.mondai.length)), h('p', { class: 'muted' }, q.instrVi));
       }
       // File nghe dùng chung cho cả mục: đặt một thanh nghe ở đầu
       if (q.audioSrc && q.audioSrc !== audio) {

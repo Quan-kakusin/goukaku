@@ -1,7 +1,8 @@
 // Mục Từ vựng (#/words): một trang duy nhất cho mỗi cấp N5/N4. Mỗi bài gồm từ vựng, kanji và katakana;
 // chọn bài (một, vài hoặc tất cả) → học bằng thẻ lật, trắc nghiệm hoặc gõ romaji. Mỗi mục có mức nhớ (xem js/progress.js).
 
-import { h, show, fill, meter, legend, speakButton, toast, icon, field } from '../ui.js';
+import { h, show, fill, meter, legend, speakButton, toast, icon, field, setPressed } from '../ui.js';
+import { foldable, glider } from '../motion.js';
 import { getState, save } from '../storage.js';
 import { deckOfLevel, allIds, KIND_LABELS } from '../decks.js';
 import { getLevel } from '../prefs.js';
@@ -16,6 +17,8 @@ import { parseVocabLines, IMPORT_HELP } from '../import.js';
 import { getDeck } from '../deck.js';
 
 const COUNTS = [10, 20, 40, 'all'];
+const STAGGER_MAX = 8; // chỉ vài hàng đầu vào lần lượt, phần còn lại vào cùng lúc
+const ENTER_MS = 1200; // hết lượt diễn vào trang thì thôi, để tìm kiếm không diễn lại
 
 // #/words/vocab và #/words/kanji mở sẵn bộ lọc loại mục tương ứng; #/words hiện tất cả
 export function mount(root, params = []) {
@@ -32,6 +35,7 @@ function workspace(root, deck, firstKind = 'all') {
   const selected = new Set();
   const opened = new Set();
   let moreOpen = matchMedia('(min-width: 600px)').matches; // điện thoại: tùy chọn thu gọn cho thanh học đỡ chiếm chỗ
+  let shown = 0; // số mục sẽ học ở lần vẽ trước, để chỉ diễn khi nó đổi
 
   const progressBox = h('section', { class: 'card words-progress' });
   const kindBox = h('div');
@@ -107,8 +111,6 @@ function workspace(root, deck, firstKind = 'all') {
     );
   }
 
-  const TONES = ['pink', 'sky', 'lilac', 'yellow', 'mint', 'peach'];
-
   function groupEl(g, memory) {
     const c = tally(memory, g.ids);
     const box = h('input', {
@@ -126,7 +128,14 @@ function workspace(root, deck, firstKind = 'all') {
     const num = /\d+/.exec(g.name ?? g.label)?.[0] ?? '…';
     const body = h('ul', { class: 'cv-list' });
     const paint = () => {
-      if (!body.childElementCount) body.replaceChildren(...g.cards.map(card => row(card, getMemory())));
+      if (body.childElementCount) return;
+      body.replaceChildren(
+        ...g.cards.map((card, i) => {
+          const el = row(card, getMemory());
+          el.style.setProperty('--i', Math.min(i, STAGGER_MAX));
+          return el;
+        }),
+      );
     };
     const d = h(
       'details',
@@ -135,7 +144,7 @@ function workspace(root, deck, firstKind = 'all') {
         'summary',
         null,
         box,
-        h('span', { class: `g-badge tone-${TONES[(Number(num) || 0) % TONES.length]}`, 'aria-hidden': 'true' }, num),
+        h('span', { class: 'g-badge', 'aria-hidden': 'true' }, num),
         h('span', { class: 'g-title' }, h('strong', null, g.name ?? g.label), h('small', null, `${g.title ? `${g.title} · ` : ''}${g.cards.length} ${deck.unit} · thuộc ${c.mastered}`)),
         meter(c, { slim: true }),
         (() => {
@@ -147,6 +156,7 @@ function workspace(root, deck, firstKind = 'all') {
       body,
     );
     if (d.open) paint();
+    foldable(d, paint);
     return d;
   }
 
@@ -154,7 +164,14 @@ function workspace(root, deck, firstKind = 'all') {
     const memory = getMemory();
     const q = query.trim().toLowerCase();
     if (!q) {
-      fill(list, ...groups.map(g => groupEl(g, memory)));
+      fill(
+        list,
+        ...groups.map((g, i) => {
+          const el = groupEl(g, memory);
+          el.style.setProperty('--i', Math.min(i, STAGGER_MAX));
+          return el;
+        }),
+      );
       return;
     }
     const plain = t => String(t ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
@@ -175,23 +192,17 @@ function workspace(root, deck, firstKind = 'all') {
       meter(c),
       legend(c),
     );
-    fill(kindBox, kindBtns());
   }
 
   // Lọc theo loại mục trong các bài đã chọn
-  function kindBtns() {
-    return h(
-      'div',
-      { class: 'row' },
-      h('span', { class: 'muted' }, 'Học:'),
-      h(
-        'div',
-        { class: 'segmented', role: 'group', 'aria-label': 'Loại mục' },
-        ...[['all', 'Tất cả'], ...Object.entries(KIND_LABELS).filter(([k]) => groups.some(g => g.cards.some(c => c.deck === k)))].map(([id, label]) =>
-          h('button', { class: 'seg', type: 'button', 'aria-pressed': String(id === kind), onclick: () => { kind = id; drawHead(); drawDock(); } }, label),
-        ),
-      ),
+  function drawKind() {
+    const options = [['all', 'Tất cả'], ...Object.entries(KIND_LABELS).filter(([k]) => groups.some(g => g.cards.some(c => c.deck === k)))];
+    const buttons = options.map(([id, label]) =>
+      h('button', { class: 'seg', type: 'button', 'aria-pressed': String(id === kind), onclick: () => { kind = id; buttons.forEach((b, i) => setPressed(b, options[i][0] === id)); move(); drawDock(); } }, label),
     );
+    const box = h('div', { class: 'segmented', role: 'group', 'aria-label': 'Loại mục' }, ...buttons);
+    const move = glider(box, '[aria-pressed="true"]');
+    fill(kindBox, h('div', { class: 'row' }, h('span', { class: 'muted' }, 'Học:'), box));
   }
 
   // ----- Thanh học cố định ở cuối -----
@@ -213,12 +224,16 @@ function workspace(root, deck, firstKind = 'all') {
     const check = (key, text) =>
       h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: opts[key], onchange: e => { opts = { ...opts, [key]: e.target.checked }; setStudyOpts(opts); drawDock(); } }), h('span', null, text));
 
+    dock.classList.toggle('ready', n > 0 && shown === 0);
+    const changed = n !== shown;
+    shown = n;
+
     fill(
       dock,
       h(
         'div',
         { class: 'dock-top' },
-        h('strong', null, sel.length ? [`${sel.length} ${deck.groupWord === 'Bài' ? 'bài' : 'nhóm'} · ${n} ${deck.unit} sẽ học`, h('span', { class: 'dock-detail' }, ` · ${c.mastered} thuộc · ${c.learning} đang nhớ · ${c.new} mới`)] : `Chọn ${deck.groupWord === 'Bài' ? 'bài' : 'nhóm'} để bắt đầu học`),
+        h('strong', { class: changed && 'bump' }, sel.length ? [`${sel.length} ${deck.groupWord === 'Bài' ? 'bài' : 'nhóm'} · ${n} ${deck.unit} sẽ học`, h('span', { class: 'dock-detail' }, ` · ${c.mastered} thuộc · ${c.learning} đang nhớ · ${c.new} mới`)] : `Chọn ${deck.groupWord === 'Bài' ? 'bài' : 'nhóm'} để bắt đầu học`),
       ),
       h(
         'details',
@@ -291,25 +306,21 @@ function workspace(root, deck, firstKind = 'all') {
 
   function refresh() {
     reload();
+    drawKind();
     drawHead();
     drawList();
     drawDock();
   }
 
   // Hai bên: danh sách bài ở bên trái; tiến độ và bảng bắt đầu học dính bên phải (điện thoại: xếp dọc, bảng học dính ở cuối màn hình)
-  show(
-    root,
-    h('h1', { class: 'sr-only' }, 'Từ vựng'),
-    h(
-      'div',
-      { class: 'words-layout' },
-      h('div', { class: 'words-main' }, h('div', { class: 'words-controls' }, search, h('div', { class: 'words-bar' }, kindBox, tools)), list, addPanel()),
-      h('aside', { class: 'words-side', 'aria-label': 'Tiến độ và bắt đầu học' }, progressBox, dock),
-    ),
+  const layout = h(
+    'div',
+    { class: 'words-layout enter' },
+    h('div', { class: 'words-main' }, h('div', { class: 'words-controls' }, search, h('div', { class: 'words-bar' }, kindBox, tools)), list, addPanel()),
+    h('aside', { class: 'words-side', 'aria-label': 'Tiến độ và bắt đầu học' }, progressBox, dock),
   );
-  reload();
-  drawHead();
-  drawList();
-  drawDock();
-  return undefined;
+  show(root, h('h1', { class: 'sr-only' }, 'Từ vựng'), layout);
+  refresh();
+  const entered = setTimeout(() => layout.classList.remove('enter'), ENTER_MS);
+  return () => clearTimeout(entered);
 }

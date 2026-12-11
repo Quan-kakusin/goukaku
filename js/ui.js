@@ -1,3 +1,4 @@
+import { glider } from './motion.js';
 import { speak } from './tts.js';
 import { annotate } from './furigana.js';
 import { getState } from './storage.js';
@@ -128,14 +129,21 @@ export function field(label, input, ...extra) {
 }
 
 // Hàng tab của một mục lớn (Luyện thi: Đề thi · Lời giải · Sổ lỗi sai · Lịch sử). Liên kết, tab đang mở có aria-current="page".
+const lastTab = new Map(); // tab mở lần trước, để biết nội dung mới vào từ bên nào
+
 export function tabRow(label, items, active) {
-  return h(
+  const at = items.findIndex(([route]) => route === active);
+  const before = lastTab.get(label) ?? at;
+  lastTab.set(label, at);
+  const row = h(
     'nav',
-    { class: 'tabs', 'aria-label': label },
+    { class: `tabs${at > before ? ' from-right' : at < before ? ' from-left' : ''}`, 'aria-label': label },
     ...items.map(([route, text, count]) =>
-      h('a', { href: `#/${route}`, 'aria-current': route === active ? 'page' : undefined }, text, count > 0 && h('span', { class: 'count' }, String(count))),
+      h('a', { href: `#/${route}`, 'aria-current': route === active ? 'page' : undefined }, h('span', { class: 'roll' }, h('b', null, text)), count > 0 && h('span', { class: 'count' }, String(count))),
     ),
   );
+  glider(row, '[aria-current="page"]', label);
+  return row;
 }
 
 export const testTabs = active =>

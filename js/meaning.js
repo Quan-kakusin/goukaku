@@ -74,6 +74,13 @@ export function withoutJapanese(senses) {
   }));
 }
 
+// Nghĩa dùng làm đề bài hoặc lựa chọn: một dòng, không kèm tiếng Nhật
+export const askedMeaning = vi =>
+  withoutJapanese(splitMeaning(vi))
+    .map(x => (x.note ? `${x.text} (${x.note})` : x.text))
+    .filter(Boolean)
+    .join('; ');
+
 // [trước, từ tìm thấy, sau]. Thử nguyên dạng trước, rồi bỏ đuôi (để bắt dạng chia của động từ, tính từ).
 export function findInSentence(sentence, forms) {
   const list = forms.filter(Boolean);

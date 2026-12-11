@@ -76,7 +76,8 @@ export function mount(root) {
       : h(
           'div',
           { class: 'done-box' },
-                    h('p', null, h('strong', null, 'Sổ lỗi sai đang trống')),
+                    h('img', { class: 'empty-bob', src: '/icons/mistakes.webp', alt: '', width: 96, height: 96 }),
+          h('p', null, h('strong', null, 'Sổ lỗi sai đang trống')),
           h('p', { class: 'muted' }, 'Câu sai khi làm đề (từ vựng, kanji, đề thi) sẽ tự được ghi vào đây để bạn ôn lại.'),
           h('div', { class: 'row' }, h('a', { class: 'btn primary', href: '#/exams' }, 'Làm đề thi thử'), h('a', { class: 'btn', href: '#/words' }, 'Ôn từ vựng')),
         ),

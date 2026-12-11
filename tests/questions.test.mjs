@@ -113,3 +113,16 @@ test('choiceNote: cho biết đáp án nhiễu thực ra là của từ nào', (
   assert.match(choiceNote(kanji, other.kana, VOCAB), new RegExp(other.word), 'ghi chú của mục Kanji vẫn dùng chữ Hán');
   assert.equal(choiceNote(meaning, 'không có từ nào nghĩa thế này', VOCAB), null);
 });
+
+test('đề bài và lựa chọn nghĩa tiếng Việt không kèm tiếng Nhật', () => {
+  const deck = [
+    { id: 'a', word: '表現する', kana: 'ひょうげんする', vi: 'biểu hiện [表現する]', lesson: 1 },
+    { id: 'b', word: 'いけん', kana: 'いけん', vi: 'ý kiến', lesson: 1 },
+    { id: 'c', word: 'けいけん', kana: 'けいけん', vi: 'kinh nghiệm', lesson: 1 },
+    { id: 'd', word: 'ばしょ', kana: 'ばしょ', vi: 'địa điểm', lesson: 1 },
+  ];
+  assert.equal(wordQuestion(deck[0], deck, seeded(1)).prompt, 'biểu hiện');
+  const q = vocabQuestion(deck[0], deck, seeded(1));
+  assert.equal(q.answer, 'biểu hiện');
+  assert.ok(q.choices.every(c => !/[぀-ヿ㐀-鿿]/.test(c)));
+});

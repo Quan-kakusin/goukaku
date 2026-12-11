@@ -1,7 +1,11 @@
 // Đề thi thử JLPT đầy đủ: dựng câu hỏi từ data/jlpt, chấm điểm theo thang 180 của JLPT. Hàm thuần, không đụng DOM/storage.
 
-// Đề thi thử: thêm đề vào đây (data/jlpt/de-NN.js, xem README). Hiện chưa có đề nào.
-export const PAPERS = [];
+import de1 from '../data/jlpt/n4-01.js';
+import de2 from '../data/jlpt/n4-02.js';
+import de3 from '../data/jlpt/n4-03.js';
+
+// Đề thi thử: thêm đề vào đây (data/jlpt/n4-NN.js; khuôn đề do tests/paper-check.mjs kiểm tra)
+export const PAPERS = [de1, de2, de3];
 export const getPaper = id => PAPERS.find(p => p.id === id) ?? null;
 
 // Thang điểm JLPT N4: 言語知識(文字・語彙・文法)・読解 120 điểm, 聴解 60 điểm. Đậu khi tổng ≥ 90 và mỗi phần ≥ mức sàn.
