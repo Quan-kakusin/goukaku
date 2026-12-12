@@ -3653,6 +3653,7 @@ main:has(.clay-hero) {
 }
 
 .hero-stage {
+  user-select: none; /* bấm hai lần không bôi xanh tranh */
   container-type: inline-size;
   width: max(100cqw, 533.33cqh);
   aspect-ratio: 2560 / 480;
@@ -3667,6 +3668,36 @@ main:has(.clay-hero) {
 .layer {
   position: absolute;
   height: auto;
+}
+
+/* Đụng vào tranh: kéo ngang là nắm vật, vuốt dọc vẫn cuộn trang */
+.clay-hero-art .layer {
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+}
+
+.clay-hero-art.can-grab {
+  cursor: grab;
+}
+
+.clay-hero-art.grabbing {
+  cursor: grabbing;
+}
+
+.footer-stage.can-splash {
+  cursor: pointer;
+}
+
+.splash-ball,
+.pond-wave {
+  pointer-events: none;
+}
+
+.pond-wave {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
 .bands {

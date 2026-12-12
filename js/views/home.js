@@ -9,8 +9,28 @@ import { verdict } from '../exam.js';
 import { PAPERS } from '../mock.js';
 import { HERO_LAYERS, FOOTER_PARTS, SPLASH_AT } from '../hero-layers.js';
 import { clayScene, place } from './clay-art.js';
+import { heroPlay, pondPlay } from '../scene-play.js';
 
 const icon = (name, size = 36) => h('img', { src: `/icons/${name}.webp`, alt: '', width: size, height: size });
+// Công tắc ẩn: bấm hai lần liền vào một trong hai cặp cây nhỏ. Bản khách mở trang đăng nhập, bản đầy đủ khoá lại (khung theo toạ độ tranh hero 2560×480).
+// Cặp bên trái bút chì dễ thấy trên máy tính; điện thoại chỉ thấy khúc giữa tranh nên dùng cặp bên phải bốn cột.
+const TREES = [
+  { left: 880, right: 964, top: 130, bottom: 204 },
+  { left: 1570, right: 1646, top: 144, bottom: 220 },
+];
+function secretTree(area, door) {
+  const stage = area.querySelector('.hero-stage');
+  let last = -Infinity;
+  area.addEventListener('click', e => {
+    const box = stage.getBoundingClientRect();
+    const x = ((e.clientX - box.left) / box.width) * 2560;
+    const y = ((e.clientY - box.top) / box.height) * 480;
+    if (!TREES.some(t => x >= t.left && x <= t.right && y >= t.top && y <= t.bottom)) return;
+    if (e.timeStamp - last < 500) location.assign(door);
+    last = e.timeStamp;
+  });
+}
+
 const picture = (src, width, height, extra = {}) => h('img', { src, alt: '', width, height, ...extra });
 const link = (cls, href, text) => h('a', { class: cls, href }, text, h('span', { 'aria-hidden': 'true' }, '→'));
 
@@ -28,7 +48,6 @@ export function mount(root) {
   const last = state.exams.find(e => e.paper && levelPapers.some(p => p.id === e.paper));
   const mistakes = Object.keys(state.mistakes).length;
 
-  const count = kind => progress.find(p => p.kind === kind)?.c.total ?? 0;
   const groupCount = deck.groups().filter(g => g.id !== 'x').length;
   const percent = c => (c.total ? Math.round((100 * c.mastered) / c.total) : 0);
 
@@ -39,7 +58,6 @@ export function mount(root) {
       'div',
       { class: 'clay-hero-copy' },
       h('h1', null, `Học ${LV} mỗi ngày một ít`),
-      h('p', null, `${count('vocab')} từ vựng và ${count('kanji')} chữ Hán chia theo ${groupCount} bài, kèm thẻ lật, trắc nghiệm và gõ romaji.`),
       h('div', { class: 'row' }, link('btn hero-dark', '#/words', 'Học từ vựng'), link('btn hero-line', '#/exams', 'Luyện thi')),
     ),
     // Nền đồi và các vật thể cùng một sân khấu nên bóng luôn khớp; vật thể chuyển động riêng
@@ -51,7 +69,7 @@ export function mount(root) {
         { class: 'hero-stage' },
         picture('/art/hero.webp', 2560, 480, { class: 'stage-fill' }),
         // viên bi đỏ vẽ trên cùng vì nó bay ngang qua các vật khác
-        ...[...HERO_LAYERS].sort((x, y) => (x.name === 'ball') - (y.name === 'ball')).map(l => h('img', { class: `layer hero-${l.name}`, src: `/art/hero-${l.name}.webp`, alt: '', style: place(l) })),
+        ...[...HERO_LAYERS].sort((x, y) => (x.name === 'ball') - (y.name === 'ball')).map(l => h('img', { class: `layer hero-${l.name}`, src: `/art/hero-${l.name}.webp`, alt: '', 'data-part': l.name, style: place(l) })),
       ),
     ),
   );
@@ -122,12 +140,17 @@ export function mount(root) {
       'div',
       { class: 'bands' },
       progress.length > 0 && progressStrip,
-      band({ tone: 'blue', tag: 'Từ vựng', title: 'Nhớ từ theo', accent: `${groupCount} bài ${LV}`, text: `${count('vocab')} từ. Lật thẻ, làm trắc nghiệm hoặc gõ romaji.`, href: '#/words/vocab', action: 'Chọn bài', art: 'vocab' }),
-      band({ tone: 'peach', tag: 'Kanji', title: 'Hiểu chữ qua', accent: 'cấu tạo, mẹo nhớ', text: `${count('kanji')} chữ Hán, có Hán Việt, âm On, âm Kun.`, href: '#/words/kanji', action: 'Học kanji', art: 'kanji' }),
+      band({ tone: 'blue', tag: 'Từ vựng', title: 'Nhớ từ theo', accent: `${groupCount} bài ${LV}`, text: 'Lật thẻ, làm trắc nghiệm hoặc gõ romaji.', href: '#/words/vocab', action: 'Chọn bài', art: 'vocab' }),
+      band({ tone: 'peach', tag: 'Kanji', title: 'Hiểu chữ qua', accent: 'cấu tạo, mẹo nhớ', text: 'Chữ Hán có Hán Việt, âm On, âm Kun.', href: '#/words/kanji', action: 'Học kanji', art: 'kanji' }),
       band({ tone: 'pink', tag: 'Luyện thi', title: 'Làm đề rồi', accent: 'xem lại chỗ sai', text: examText, href: '#/exams', action: 'Vào luyện thi', art: 'exam' }),
     ),
     footer,
   );
+
+  heroPlay(root.querySelector('.clay-hero-art'));
+  // npm start không có cửa chặn nên không gắn công tắc
+  if (!import.meta.env.DEV) secretTree(root.querySelector('.clay-hero-art'), import.meta.env.MODE === 'guest' ? '/mo' : '/khoa');
+  pondPlay(root.querySelector('.footer-stage'));
 
   // Mỗi tranh chỉ bắt đầu diễn khi cuộn tới, và diễn lại từ đầu ở lần xem sau
   const watcher = new IntersectionObserver(

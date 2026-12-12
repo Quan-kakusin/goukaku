@@ -103,3 +103,13 @@ npm test
 ```
 
 Gồm test logic (chấm điểm và dựng đề thi thử, mức nhớ từng mục, bộ từ vựng N4, nhập từ, lưu trữ, sổ lỗi, sinh câu hỏi), kiểm tra dữ liệu (từ vựng 25 bài, kanji, katakana, đề thi: cấu trúc, id duy nhất, đáp án hợp lệ) và kiểm tra bộ thiết kế (tương phản WCAG, CSS chỉ dùng token, không gradient, đủ trạng thái). Giao diện trong trình duyệt chưa có test tự động: kiểm tra bằng mắt khi đổi.
+
+## Khoá trang để chỉ mình dùng
+
+`middleware.js` chạy trên Vercel trước mọi yêu cầu (logic ở `gate/`). Máy chưa mở khoá nhận bản khách: giao diện y hệt nhưng mỗi bài chỉ còn một nửa từ và kanji, không có đề thi. Bản này build riêng vào `dist/_guest/` (tỉ lệ giữ lại là `KEEP` trong `gate/guest-data.js`), phần bị bớt không hề nằm trong file gửi cho khách.
+
+- Đặt biến môi trường `GATE_PASSWORD` trong Vercel (Settings → Environment Variables), dùng cụm dài vì không có giới hạn số lần thử. Đổi biến xong phải deploy lại. Chưa đặt thì ai cũng là khách.
+- Mở khoá một máy: ở bản khách bấm hai lần vào cặp cây nhỏ bên trái cây bút chì ở tranh đầu trang (điện thoại: cặp bên phải bốn cột cam; hoặc vào `/mo`), nhập mật khẩu; máy nhớ một năm. Khoá lại: bấm hai lần vào đúng cặp cây đó (hoặc vào `/khoa`).
+- Đổi mật khẩu thì mọi máy phải mở khoá lại.
+- Chạy thử trên máy: `npm run build` rồi `GATE_PASSWORD=thu123 npm run preview`. `npm start` luôn là bản đầy đủ.
+- Lớp khoá chỉ che trang web. Repo công khai thì ai cũng tải được mã nguồn và dữ liệu.

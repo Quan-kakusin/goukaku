@@ -5,7 +5,7 @@ import de2 from '../data/jlpt/n4-02.js';
 import de3 from '../data/jlpt/n4-03.js';
 
 // Đề thi thử: thêm đề vào đây (data/jlpt/n4-NN.js; khuôn đề do tests/paper-check.mjs kiểm tra)
-export const PAPERS = [de1, de2, de3];
+export const PAPERS = [de1, de2, de3].filter(Boolean); // bản khách không có đề nào (gate/guest-data.js)
 export const getPaper = id => PAPERS.find(p => p.id === id) ?? null;
 
 // Thang điểm JLPT N4: 言語知識(文字・語彙・文法)・読解 120 điểm, 聴解 60 điểm. Đậu khi tổng ≥ 90 và mỗi phần ≥ mức sàn.
