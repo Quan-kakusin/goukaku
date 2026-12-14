@@ -152,8 +152,8 @@ test('vùng bấm tối thiểu 44px cho điều khiển chính', () => {
   }
 });
 
-test('khung trang: điều hướng chỉ có 4 mục (Trang chủ, Từ vựng, Luyện thi, Cài đặt)', () => {
+test('khung trang: điều hướng có 5 mục (Trang chủ, Từ vựng, Hội thoại, Luyện thi, Cài đặt)', () => {
   const html = read('index.html');
   const links = [...html.matchAll(/<a href="(#\/[^"]*)" data-route="(\w+)"/g)].map(m => m[1]);
-  assert.deepEqual(links, ['#/', '#/words', '#/exams', '#/settings']);
+  assert.deepEqual(links, ['#/', '#/words', '#/kaiwa', '#/exams', '#/settings']);
 });

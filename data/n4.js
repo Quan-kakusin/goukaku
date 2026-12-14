@@ -58,16 +58,22 @@ export const N4_LAST_LESSON = 50;
 
 const FILES = [bai26, bai27, bai28, bai29, bai30, bai31, bai32, bai33, bai34, bai35, bai36, bai37, bai38, bai39, bai40, bai41, bai42, bai43, bai44, bai45, bai46, bai47, bai48, bai49, bai50];
 
-// id từ vựng: n4:<chữ>; `word` là cách đọc (giống N5: chỉ hiện kana), chữ Hán nằm ở `kanji`
+// id từ vựng: n4:<chữ>; `word` là cách đọc (giống N5: chỉ hiện kana), chữ Hán nằm ở `kanji`.
+// Cột thứ 7 (mã cũ) nếu có thì id là n4:<mã cũ>: từ đã đổi cách ghi (出す → 出します) vẫn giữ tiến độ đã học.
+// kaiwa: hội thoại của bài ({ title, titleJa, checked, voice, lines: [[người nói, lời Việt, câu Nhật]], words: [chữ của từ trong mục 会話] });
+// bunkei: mẫu câu [[câu Việt, câu Nhật]]; reibun: ví dụ, mỗi ví dụ là các lượt [[câu Việt, câu Nhật], ...]. Bản khách không có ba phần này.
 export const N4_LESSONS = FILES.map((file, i) => {
   const n = N4_FIRST_LESSON + i;
   return {
     n,
     ...file.meta,
-    vocab: file.vocab.map(([word, reading, vi, ex = '', exVi = '', type = '']) => {
+    ...(file.kaiwa && { title: file.kaiwa.title, kaiwa: file.kaiwa }),
+    bunkei: file.bunkei ?? [],
+    reibun: file.reibun ?? [],
+    vocab: file.vocab.map(([word, reading, vi, ex = '', exVi = '', type = '', key = word]) => {
       // Một số từ có nhiều cách đọc ("ひらく; あく"): cách đọc đầu là chính, các cách còn lại nhận thêm khi gõ
       const [kana, ...alts] = reading.split(/\s*;\s*/);
-      return { id: `n4:${word}`, lesson: n, word: kana, kanji: word, kana, ...(alts.length && { alts }), vi, ex, exVi, type, pos: posOf(type) };
+      return { id: `n4:${key}`, lesson: n, word: kana, kanji: word, kana, ...(alts.length && { alts }), vi, ex, exVi, type, pos: posOf(type) };
     }),
   };
 });

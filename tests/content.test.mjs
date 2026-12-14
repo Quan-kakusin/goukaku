@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { N4_LESSONS as LESSONS, N4_VOCAB as VOCAB, KANJI_N4, POS, posOf } from '../data/n4.js';
+import { parseRuby, stripRuby } from '../js/furigana.js';
 
 const KANA_ONLY = /^[぀-ヿー]+$/;
 
@@ -28,12 +29,61 @@ test('từ vựng N4: id duy nhất, đủ trường, cách đọc toàn kana, v
       assert.ok(pos.has(w.pos), `${w.id}: loại từ "${w.type}" chưa xếp được`);
     }
   }
-  assert.equal(VOCAB.length, 1017);
+  assert.equal(VOCAB.length, 1081);
 });
 
-test('id từ vựng giữ dạng n4:<chữ gốc>, còn word chỉ là kana', () => {
-  assert.ok(VOCAB.every(w => w.id === `n4:${w.kanji}`));
+test('id từ vựng dạng n4:<chữ> (hoặc n4:<mã cũ> để giữ tiến độ), còn word chỉ là kana', () => {
+  assert.ok(VOCAB.every(w => w.id.startsWith('n4:') && w.id.length > 3));
   assert.ok(VOCAB.every(w => w.word === w.kana));
+});
+
+// ---------- Hội thoại (chép từ sách) ----------
+// Câu tiếng Việt và câu tiếng Nhật đi cặp (hội thoại, mẫu câu, ví dụ): tiếng Nhật có furigana ghi sẵn cho mọi chữ Hán
+function checkPair(n, vi, ja) {
+  for (const s of [vi, ja]) assert.ok(typeof s === 'string' && s.trim() === s && s.length > 0, `Bài ${n}: câu rỗng ${JSON.stringify([vi, ja])}`);
+  assert.match(ja, /[぀-ヿ㐀-鿿]/, `Bài ${n}: câu tiếng Nhật không có chữ Nhật: ${ja}`);
+  assert.doesNotMatch(stripRuby(ja), /[a-zà-ỹ]{3}/, `Bài ${n}: câu tiếng Nhật lẫn chữ Latin: ${ja}`);
+  assert.doesNotMatch(vi, /^[…．.]/, `Bài ${n}: câu tiếng Việt còn dấu … ở đầu: ${vi}`);
+  for (const p of parseRuby(ja)) {
+    if (p.ruby) assert.match(p.ruby, /^[぀-ヿー]+$/, `Bài ${n}: cách đọc lạ "${p.ruby}" trong ${ja}`);
+    else assert.doesNotMatch(p.text, /[㐀-鿿々]/, `Bài ${n}: chữ Hán thiếu furigana "${p.text}" trong ${ja}`);
+  }
+}
+
+test('hội thoại: bài nào cũng có, lượt nói đủ người nói, lời Việt, câu Nhật và giọng đọc; từ của mục 会話 có trong bài', () => {
+  for (const l of LESSONS) {
+    assert.ok(l.kaiwa, `Bài ${l.n} thiếu hội thoại`);
+    assert.ok(l.kaiwa.title && l.title === l.kaiwa.title, `Bài ${l.n}: thiếu tên hội thoại`);
+    assert.ok(l.kaiwa.lines.length >= 4, `Bài ${l.n}: hội thoại quá ngắn`);
+    for (const line of l.kaiwa.lines) {
+      assert.equal(line.length, 3, `Bài ${l.n}: lượt nói phải là [người nói, lời tiếng Việt, câu tiếng Nhật]`);
+      assert.ok(line[0] && !line[0].endsWith(':'), `Bài ${l.n}: tên người nói rỗng hoặc còn dấu hai chấm`);
+      checkPair(l.n, line[1], line[2]);
+      assert.ok(['男', '女'].includes(l.kaiwa.voice[line[0]]), `Bài ${l.n}: chưa có giọng đọc cho ${line[0]}`);
+    }
+    checkPair(l.n, l.kaiwa.title, l.kaiwa.titleJa);
+    assert.equal(typeof l.kaiwa.checked, 'boolean');
+    const written = new Set(l.vocab.map(w => w.kanji));
+    for (const w of l.kaiwa.words) assert.ok(written.has(w), `Bài ${l.n}: từ hội thoại "${w}" không có trong từ vựng của bài`);
+  }
+});
+
+test('mẫu câu và ví dụ: bài nào cũng có, mỗi câu là [câu Việt, câu Nhật], ví dụ có 1–4 lượt', () => {
+  for (const l of LESSONS) {
+    assert.ok(l.bunkei.length >= 2 && l.bunkei.length <= 6, `Bài ${l.n}: ${l.bunkei.length} mẫu câu`);
+    assert.ok(l.reibun.length >= 4 && l.reibun.length <= 12, `Bài ${l.n}: ${l.reibun.length} ví dụ`);
+    for (const pair of l.bunkei) {
+      assert.equal(pair.length, 2, `Bài ${l.n}: mẫu câu phải là [câu Việt, câu Nhật]`);
+      checkPair(l.n, ...pair);
+    }
+    for (const turns of l.reibun) {
+      assert.ok(turns.length >= 1 && turns.length <= 4, `Bài ${l.n}: ví dụ có ${turns.length} lượt`);
+      for (const pair of turns) {
+        assert.equal(pair.length, 2, `Bài ${l.n}: lượt ví dụ phải là [câu Việt, câu Nhật]`);
+        checkPair(l.n, ...pair);
+      }
+    }
+  }
 });
 
 test('loại từ lấy loại đầu tiên ghi trong file', () => {

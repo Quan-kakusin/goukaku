@@ -8,7 +8,9 @@ export function studyInfo(q, { words = [], kanjiWords = [], kanji = [] } = {}) {
     const w = words.find(x => x.id === ref.wordId);
     if (!w) return null;
     const written = w.kanji && w.kanji !== w.kana ? w.kanji : w.word;
-    return { written, kana: w.kana, vi: w.vi, ex: w.ex ?? '', exVi: w.exVi ?? '', forms: [w.kana, w.kanji, w.word], hv: '', note: '' };
+    // Động từ ghi dạng ます (sách Minna): thêm gốc bỏ ます để tô được dạng て, ない… trong câu ví dụ (さがします → さがし)
+    const stems = [w.kana, ...String(w.kanji ?? '').split('、')].filter(f => f?.endsWith('ます')).map(f => f.slice(0, -2));
+    return { written, kana: w.kana, vi: w.vi, ex: w.ex ?? '', exVi: w.exVi ?? '', forms: [w.kana, w.kanji, w.word, ...stems], hv: '', note: '' };
   }
   if (ref.word) {
     const kw = kanjiWords.find(x => x.word === ref.word);

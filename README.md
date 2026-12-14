@@ -2,7 +2,7 @@
 
 Web app **ôn từ vựng và luyện thi JLPT**, chỉ làm hai việc đó:
 
-1. **Từ vựng N4 theo bài**: 25 bài (Bài 26–50, Minna no Nihongo Sơ cấp 2), mỗi bài gồm từ vựng (1017 từ) và kanji (384 chữ) của bài đó; kanji chưa gặp trong từ vựng nằm ở nhóm *Ngoài bài*. Chọn một bài, vài bài hoặc tất cả, hoặc **học riêng từng loại từ** (danh từ, động từ nhóm I, II・III, tính từ い/な…). Học bằng thẻ lật, trắc nghiệm hoặc gõ romaji; app nhớ mức thuộc của từng mục.
+1. **Từ vựng N4 theo bài**: 25 bài (Bài 26–50, Minna no Nihongo Sơ cấp 2), mỗi bài gồm từ vựng (1081 từ, chép từ sách theo đúng thứ tự in), kanji (384 chữ) và **hội thoại, mẫu câu, ví dụ** của bài đó; kanji chưa gặp trong từ vựng nằm ở nhóm *Ngoài bài*. Chọn một bài, vài bài hoặc tất cả, hoặc **học riêng từng loại từ** (danh từ, động từ nhóm I, II・III, tính từ い/な…). Học bằng thẻ lật, trắc nghiệm hoặc gõ romaji; app nhớ mức thuộc của từng mục.
 2. **Luyện thi**: đề thi thử N4 đầy đủ hoặc từng phần (có phần nghe), lời giải từng câu, sổ lỗi sai, lịch sử điểm.
 
 Chạy hoàn toàn trên máy, không cần backend, không cần tài khoản: dữ liệu học lưu trong `localStorage` của trình duyệt.
@@ -22,7 +22,8 @@ App là JavaScript thuần (không React/Vue); Vite chỉ lo dev server, gom và
 ## Cách dùng
 
 - **Trang chủ**: nút **Ôn nhanh** lấy 10 mục nên ôn trước (vừa nhớ sai → đang nhớ dở → chưa học), cùng tiến độ từng bộ và kết quả đề gần nhất.
-- **Từ vựng**: tích các bài muốn học (hoặc "Chọn tất cả"), mở bài để xem từng mục (chấm màu = mức nhớ), rồi bấm **Thẻ lật**, **Trắc nghiệm** hoặc **Gõ romaji**. Lọc theo **loại mục** (Từ vựng / Kanji) và **loại từ** (số mục tính trong các bài đã chọn), bỏ qua mục đã thuộc, trộn thứ tự, số câu trắc nghiệm. Ô tìm kiếm tìm theo chữ, cách đọc, romaji, nghĩa. Có mục **Thêm từ của bạn** (dán danh sách).
+- **Hội thoại** (mục riêng trên thanh điều hướng): danh sách các bài; mở một bài thì có ba thẻ **Hội thoại · Mẫu câu · Ví dụ** (mỗi thẻ một đường dẫn: `#/kaiwa/26`, `#/kaiwa/26/mau-cau`, `#/kaiwa/26/vi-du`). Câu nào cũng là bản dịch tiếng Việt, bấm **Tiếng Nhật** dưới câu để hiện câu gốc (có furigana, nghe từng câu). Có ô **Hiện hết tiếng Nhật**, bật/tắt furigana, nghe lần lượt cả thẻ (tô câu đang đọc); thẻ Hội thoại có thêm danh sách từ mới của hội thoại.
+- **Từ vựng**: tích các bài muốn học (hoặc "Chọn tất cả"), mở bài để xem từng mục (chấm màu = mức nhớ) và lối vào **Hội thoại** của bài, rồi bấm **Thẻ lật**, **Trắc nghiệm** hoặc **Gõ romaji**. Lọc theo **loại mục** (Từ vựng / Kanji) và **loại từ** (số mục tính trong các bài đã chọn), bỏ qua mục đã thuộc, trộn thứ tự, số câu trắc nghiệm. Ô tìm kiếm tìm theo chữ, cách đọc, romaji, nghĩa. Có mục **Thêm từ của bạn** (dán danh sách).
 - **Mức nhớ** của mỗi mục: chưa học → đang nhớ (mỗi lần nhớ đúng thêm một mức) → đã thuộc (3 lần đúng liên tiếp); trả lời sai thì về 0. Cập nhật ở cả thẻ lật, trắc nghiệm và gõ romaji (xem `js/progress.js`).
 - **Ôn lại câu sai**: ở gõ romaji và trắc nghiệm luyện tập, câu sai quay lại sau vài câu khác (mức nhớ và điểm chỉ tính lần đầu). Gõ romaji có gợi ý rồi cho gõ theo đáp án; trắc nghiệm có tùy chọn **Sai thì gõ lại**.
 - **Luyện thi** có 4 tab: **Đề thi**, **Lời giải**, **Sổ lỗi sai** (câu sai tự vào, đúng 2 lần liên tiếp thì gỡ ra), **Lịch sử**.
@@ -43,7 +44,8 @@ Nghe phát âm cần máy có giọng tiếng Nhật (Windows: Settings → Time
 
 ## Nội dung và nguồn gốc
 
-- **Từ vựng và kanji N4**: nhập từ file xuất (CSV) của KOTOBA, gói khởi đầu N4: 1017 từ, 384 kanji. Nội dung do nguồn đó soạn, có thể còn sai sót; thấy chỗ nào sai thì sửa thẳng trong `data/n4/bai-NN.js`. Cân nhắc bản quyền trước khi để repo công khai.
+- **Từ vựng, mẫu câu, ví dụ, hội thoại N4**: chép từ ảnh chụp sách Minna no Nihongo Sơ cấp 2 (bản dịch tiếng Việt): mục I. Từ vựng (gồm cả 〈会話〉 và 〈読み物〉, bỏ tên riêng ※) và cả ba mục Mẫu câu, Ví dụ, Hội thoại trong II. Phần dịch. Ảnh chỉ có bản tiếng Việt nên câu tiếng Nhật (kèm furigana) do Claude viết lại theo sách, **chưa dò với bản in** (`checked: false`, trang hội thoại có dòng nhắc); dò xong bài nào thì sửa câu và đổi `checked: true`. Từ nào trùng với dữ liệu KOTOBA cũ thì giữ câu ví dụ và loại từ cũ. Sách có lỗi in vài chỗ, đã chép nguyên văn. Thấy chỗ nào sai thì sửa thẳng trong `data/n4/bai-NN.js`.
+- **Kanji N4**: nhập từ file xuất (CSV) của KOTOBA, gói khởi đầu N4: 384 kanji. Nội dung do nguồn đó soạn, có thể còn sai sót. Cân nhắc bản quyền trước khi để repo công khai.
 - **Đề thi thử N4** (`data/jlpt/`): nội dung tự soạn cho app.
 
 ## Đưa lên GitHub / Vercel
@@ -57,7 +59,7 @@ App là web tĩnh (JavaScript thuần đóng gói bằng Vite, không backend), 
 
 ## Thêm dữ liệu
 
-- **Từ vựng và kanji N4**: mở `data/n4/bai-NN.js`. `vocab`: `['猫', 'ねこ', 'Con mèo', 'ねこがすきです。', 'Tôi thích mèo.', 'Danh từ']` (chữ, cách đọc, nghĩa, câu ví dụ viết bằng kana, nghĩa câu ví dụ, loại từ; nhiều cách đọc thì ngăn bằng `; `). `kanji`: `[chữ, Hán Việt, nghĩa, âm On, âm Kun, [[từ ví dụ, cách đọc, nghĩa], ...], cấu tạo, mẹo nhớ]`. Loại từ được xếp vào nhóm trong `POS` ở `data/n4.js`. Hoặc dùng mục **Thêm từ của bạn** ngay trong app.
+- **Từ vựng và kanji N4**: mở `data/n4/bai-NN.js`. `vocab`: `['探します、捜します', 'さがします', 'tìm, tìm kiếm', 'いま、えきのちかくでアパートをさがしています。', 'Bây giờ tôi đang tìm căn hộ gần ga.', 'Động từ nhóm I', '探す']` (chữ, cách đọc, nghĩa, câu ví dụ viết bằng kana, nghĩa câu ví dụ, loại từ, mã cũ; nhiều cách đọc thì ngăn bằng `; `, cách đọc đầu là chính; mã cũ chỉ có khi từ đổi cách ghi so với dữ liệu trước, để giữ tiến độ đã học, hoặc `chữ#bài` khi sách liệt kê lại cùng một từ ở bài sau). `bunkei` (mẫu câu): `[[câu Việt, câu Nhật], ...]`; `reibun` (ví dụ): mỗi ví dụ là các lượt `[[câu Việt, câu Nhật], ...]` (hai người nói xen kẽ: lượt 1, 3 của người hỏi, lượt 2 là câu đáp). `kaiwa`: `{ title, titleJa, checked, voice: { người nói: '男' | '女' }, lines: [[người nói, lời tiếng Việt, câu tiếng Nhật], ...], words: [chữ của các từ thuộc mục 会話] }` (câu tiếng Nhật viết có dấu cách giữa các cụm như sách, furigana ghi ngay sau cụm chữ Hán: `引[ひ]っ越[こ]しの 荷物[にもつ]は`; test bắt mọi chữ Hán phải có cách đọc; `voice` chọn giọng khi nghe cả bài). `kanji`: `[chữ, Hán Việt, nghĩa, âm On, âm Kun, [[từ ví dụ, cách đọc, nghĩa], ...], cấu tạo, mẹo nhớ]`. Loại từ được xếp vào nhóm trong `POS` ở `data/n4.js`. Hoặc dùng mục **Thêm từ của bạn** ngay trong app.
 - **Đề thi**: xem mục Thi thử N4 ở trên.
 
 Sau khi sửa dữ liệu, chạy `npm test`: các test bắt lỗi nhập liệu phổ biến.
@@ -65,10 +67,10 @@ Sau khi sửa dữ liệu, chạy `npm test`: các test bắt lỗi nhập liệ
 ## Cấu trúc
 
 ```
-index.html           khung trang (điều hướng 4 mục), các màn hình đổi theo #/route
+index.html           khung trang (điều hướng 5 mục), các màn hình đổi theo #/route
 css/tokens.css       design token (nơi duy nhất có giá trị thô: màu, px)
 css/style.css        component, chỉ dùng token
-data/n4/             25 file bài N4 (Bài 26–50: từ vựng + kanji) và ngoai-bai.js (kanji chưa gặp trong từ vựng)
+data/n4/             25 file bài N4 (Bài 26–50: từ vựng + mẫu câu + ví dụ + hội thoại + kanji) và ngoai-bai.js (kanji chưa gặp trong từ vựng)
 data/n4.js           ghép các file trên: N4_LESSONS, N4_VOCAB, KANJI_N4, loại từ (POS)
 data/kanji-notes.js  cấu tạo + mẹo nhớ của 80 chữ, nhóm chữ dễ nhầm
 data/jlpt/           đề thi thử N4
@@ -90,9 +92,11 @@ js/storage.js        lưu/đọc/kiểm tra dữ liệu trong localStorage
 js/mistakes.js       sổ lỗi sai
 js/import.js         phân tích danh sách từ dán vào (hàm thuần)
 js/furigana.js, ime.js, romaji.js, kana-data.js, verb-forms.js, tts.js, insights.js, ui.js
-js/views/            home, words (chọn bài và học), study (thẻ lật, gõ), exams, exam (+ exam-run, exam-result), solutions, notebook, history, settings
+js/views/            home, words (chọn bài và học), kaiwa (danh sách bài; hội thoại, mẫu câu, ví dụ của từng bài), study (thẻ lật, gõ), exams, exam (+ exam-run, exam-result), solutions, notebook, history, settings
 tests/               node --test
 vercel.json          cấu hình Vercel (lệnh build, thư mục kết quả, header)
+middleware.js        chạy trên Vercel trước mọi yêu cầu, gọi gate/gate.js
+gate/                đăng nhập, đăng ký, đăng xuất (gate.js, pages.js), băm mật khẩu và cookie phiên (auth.js), kho tài khoản Redis (store.js), cắt dữ liệu bản rút gọn (guest-data.js)
 public/              file tĩnh chép nguyên vào bản build (logo, icon và tranh 3D, sinh bằng scripts/clay/build.mjs)
 ```
 
@@ -104,12 +108,20 @@ npm test
 
 Gồm test logic (chấm điểm và dựng đề thi thử, mức nhớ từng mục, bộ từ vựng N4, nhập từ, lưu trữ, sổ lỗi, sinh câu hỏi), kiểm tra dữ liệu (từ vựng 25 bài, kanji, katakana, đề thi: cấu trúc, id duy nhất, đáp án hợp lệ) và kiểm tra bộ thiết kế (tương phản WCAG, CSS chỉ dùng token, không gradient, đủ trạng thái). Giao diện trong trình duyệt chưa có test tự động: kiểm tra bằng mắt khi đổi.
 
-## Khoá trang để chỉ mình dùng
+## Đăng nhập và tài khoản
 
-`middleware.js` chạy trên Vercel trước mọi yêu cầu (logic ở `gate/`). Máy chưa mở khoá nhận bản khách: giao diện y hệt nhưng mỗi bài chỉ còn một nửa từ và kanji, không có đề thi. Bản này build riêng vào `dist/_guest/` (tỉ lệ giữ lại là `KEEP` trong `gate/guest-data.js`), phần bị bớt không hề nằm trong file gửi cho khách.
+`middleware.js` chạy trên Vercel trước mọi yêu cầu (logic ở `gate/`). Chưa đăng nhập thì chỉ thấy trang **Đăng nhập / Đăng ký** (`/dang-nhap`, `/dang-ky`); đăng xuất ở trang Cài đặt (`/dang-xuat`).
 
-- Đặt biến môi trường `GATE_PASSWORD` trong Vercel (Settings → Environment Variables), dùng cụm dài vì không có giới hạn số lần thử. Đổi biến xong phải deploy lại. Chưa đặt thì ai cũng là khách.
-- Mở khoá một máy: ở bản khách bấm hai lần vào cặp cây nhỏ bên trái cây bút chì ở tranh đầu trang (điện thoại: cặp bên phải bốn cột cam; hoặc vào `/mo`), nhập mật khẩu; máy nhớ một năm. Khoá lại: bấm hai lần vào đúng cặp cây đó (hoặc vào `/khoa`).
-- Đổi mật khẩu thì mọi máy phải mở khoá lại.
-- Chạy thử trên máy: `npm run build` rồi `GATE_PASSWORD=thu123 npm run preview`. `npm start` luôn là bản đầy đủ.
-- Lớp khoá chỉ che trang web. Repo công khai thì ai cũng tải được mã nguồn và dữ liệu.
+- **Tài khoản chủ** (tên và mật khẩu ở biến môi trường) thấy đầy đủ.
+- **Tài khoản đăng ký** (tên + mật khẩu) thấy bản rút gọn: mỗi bài chỉ còn một nửa từ và kanji, không có hội thoại, mẫu câu, ví dụ và đề thi. Bản này build riêng vào `dist/_guest/` (tỉ lệ giữ lại là `KEEP` trong `gate/guest-data.js`), phần bị bớt không hề nằm trong file gửi cho họ. Giao diện y hệt, không có dòng nào báo bản đầy đủ hay rút gọn.
+
+Cài trên Vercel (Settings → Environment Variables, đổi xong phải deploy lại):
+
+- `OWNER_USERNAME`, `OWNER_PASSWORD`: tài khoản chủ. Chưa đặt thì không ai vào được. Đổi mật khẩu chủ thì mọi phiên đăng nhập cũ hết hiệu lực.
+- Kho tài khoản đăng ký: Storage → thêm **Upstash Redis** (gói Free) vào project, Vercel tự đặt `KV_REST_API_URL`, `KV_REST_API_TOKEN` (hoặc `UPSTASH_REDIS_REST_*`). Chưa có kho thì tài khoản chủ vẫn đăng nhập được, còn trang đăng ký báo chưa mở.
+- `SESSION_SECRET` (tuỳ chọn): bí mật ký cookie phiên; không đặt thì ghép từ mật khẩu chủ và khoá Redis.
+
+Mật khẩu tài khoản đăng ký băm PBKDF2 có muối trước khi lưu. Sai mật khẩu 10 lần liền thì tên đó bị khoá 15 phút. Phiên đăng nhập giữ 180 ngày (cookie HttpOnly).
+
+- Chạy thử trên máy: `npm run build` rồi `OWNER_USERNAME=chu OWNER_PASSWORD=thu123 npm run preview` (tài khoản đăng ký lưu trong bộ nhớ, tắt là mất). `npm start` luôn là bản đầy đủ, không cần đăng nhập.
+- Lớp đăng nhập chỉ che trang web. Repo công khai thì ai cũng tải được mã nguồn và dữ liệu.

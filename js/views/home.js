@@ -12,25 +12,6 @@ import { clayScene, place } from './clay-art.js';
 import { heroPlay, pondPlay } from '../scene-play.js';
 
 const icon = (name, size = 36) => h('img', { src: `/icons/${name}.webp`, alt: '', width: size, height: size });
-// Công tắc ẩn: bấm hai lần liền vào một trong hai cặp cây nhỏ. Bản khách mở trang đăng nhập, bản đầy đủ khoá lại (khung theo toạ độ tranh hero 2560×480).
-// Cặp bên trái bút chì dễ thấy trên máy tính; điện thoại chỉ thấy khúc giữa tranh nên dùng cặp bên phải bốn cột.
-const TREES = [
-  { left: 880, right: 964, top: 130, bottom: 204 },
-  { left: 1570, right: 1646, top: 144, bottom: 220 },
-];
-function secretTree(area, door) {
-  const stage = area.querySelector('.hero-stage');
-  let last = -Infinity;
-  area.addEventListener('click', e => {
-    const box = stage.getBoundingClientRect();
-    const x = ((e.clientX - box.left) / box.width) * 2560;
-    const y = ((e.clientY - box.top) / box.height) * 480;
-    if (!TREES.some(t => x >= t.left && x <= t.right && y >= t.top && y <= t.bottom)) return;
-    if (e.timeStamp - last < 500) location.assign(door);
-    last = e.timeStamp;
-  });
-}
-
 const picture = (src, width, height, extra = {}) => h('img', { src, alt: '', width, height, ...extra });
 const link = (cls, href, text) => h('a', { class: cls, href }, text, h('span', { 'aria-hidden': 'true' }, '→'));
 
@@ -148,8 +129,6 @@ export function mount(root) {
   );
 
   heroPlay(root.querySelector('.clay-hero-art'));
-  // npm start không có cửa chặn nên không gắn công tắc
-  if (!import.meta.env.DEV) secretTree(root.querySelector('.clay-hero-art'), import.meta.env.MODE === 'guest' ? '/mo' : '/khoa');
   pondPlay(root.querySelector('.footer-stage'));
 
   // Mỗi tranh chỉ bắt đầu diễn khi cuộn tới, và diễn lại từ đầu ở lần xem sau

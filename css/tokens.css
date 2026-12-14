@@ -9,6 +9,8 @@
   /* Chữ */
   --font-family-primary: "Plus Jakarta Sans Variable", "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-family-ja: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", "Noto Sans JP", Meiryo, sans-serif;
+  /* Câu tiếng Nhật dài (hội thoại): "Yu Gothic" trên Windows có nét Medium 500, "Yu Gothic UI" thì không (500 rơi về nét Regular mảnh) */
+  --font-family-ja-read: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Yu Gothic UI", "Noto Sans JP", Meiryo, sans-serif;
   --font-size-xs: 12px;
   --font-size-sm: 14px;
   --font-size-md: 16px;

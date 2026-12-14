@@ -1,4 +1,4 @@
-// Mục Từ vựng (#/words): một trang duy nhất cho mỗi cấp N5/N4. Mỗi bài gồm từ vựng, kanji và katakana;
+// Mục Từ vựng (#/words): một trang duy nhất cho mỗi cấp N5/N4. Mỗi bài gồm từ vựng và kanji, mở bài thấy thêm lối vào hội thoại (#/kaiwa/<bài>);
 // chọn bài (một, vài hoặc tất cả) → học bằng thẻ lật, trắc nghiệm hoặc gõ romaji. Mỗi mục có mức nhớ (xem js/progress.js).
 
 import { h, show, fill, meter, legend, speakButton, toast, icon, field, setPressed } from '../ui.js';
@@ -153,6 +153,8 @@ function workspace(root, deck, firstKind = 'all') {
           return svg;
         })(),
       ),
+      // Bài có hội thoại (chỉ bản đầy đủ): lối vào trang hội thoại nằm đầu danh sách từ
+      g.kaiwa && h('a', { class: 'kaiwa-link', href: `#/kaiwa/${g.id}` }, h('span', { class: 'chip' }, 'Hội thoại'), h('span', null, g.title)),
       body,
     );
     if (d.open) paint();

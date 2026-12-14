@@ -31,7 +31,7 @@ function n4Groups() {
   const groups = N4_LESSONS.map(l => {
     const vocab = words.filter(w => w.lesson === l.n).map(vocabCard); // giữ cả từ đồng âm (khác chữ, cùng cách đọc)
     const kanji = KANJI_N4.filter(k => k.lesson === l.n).map(kanjiCard);
-    return { ...withIds(String(l.n), String(l.n), [...vocab, ...kanji]), title: l.title, name: `Bài ${l.n}` };
+    return { ...withIds(String(l.n), String(l.n), [...vocab, ...kanji]), title: l.title, name: `Bài ${l.n}`, kaiwa: Boolean(l.kaiwa) };
   });
   const own = words.filter(w => !w.lesson);
   if (own.length) groups.push({ ...withIds('0', '+', own.map(vocabCard)), title: 'Từ bạn tự thêm', name: 'Từ của bạn' });

@@ -1,4 +1,4 @@
-// Cài đặt: hiển thị (furigana), tiến độ ôn từ, sao lưu và xóa dữ liệu.
+// Cài đặt: tài khoản (đăng xuất), hiển thị (furigana), tiến độ ôn từ, sao lưu và xóa dữ liệu.
 import { h, toast, download, show } from '../ui.js';
 import { getState, save, replaceState, resetState } from '../storage.js';
 import { getDeck } from '../deck.js';
@@ -6,6 +6,8 @@ import { getFuriganaPref, setFuriganaPref } from '../furigana.js';
 
 const oneLine = t => String(t ?? '').replace(/[\t\r\n]+/g, ' ');
 const stamp = () => new Date().toLocaleDateString('sv-SE'); // YYYY-MM-DD theo giờ máy
+// Tên tài khoản đang đăng nhập: server đặt cookie lumj_name khi đăng nhập (gate/gate.js). Chạy npm start thì không có.
+const accountName = () => decodeURIComponent(document.cookie.match(/(?:^|;\s*)lumj_name=([^;]*)/)?.[1] ?? '');
 
 export function mount(root) {
   function draw() {
@@ -41,6 +43,14 @@ export function mount(root) {
     show(
       root,
       h('header', { class: 'page-head' }, h('h1', null, 'Cài đặt')),
+      accountName()
+        ? h(
+            'section',
+            { class: 'card account' },
+            h('h2', null, 'Tài khoản'),
+            h('div', { class: 'row' }, h('p', null, 'Đang đăng nhập: ', h('strong', null, accountName())), h('a', { class: 'btn', href: '/dang-xuat' }, 'Đăng xuất')),
+          )
+        : null,
       h(
         'section',
         { class: 'card' },

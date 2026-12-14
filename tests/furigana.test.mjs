@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { annotate, mainReading } from '../js/furigana.js';
+import { annotate, mainReading, parseRuby, stripRuby } from '../js/furigana.js';
 import { KANJI_N4 as KANJI } from '../data/n4.js';
 
 const show = text => annotate(text).map(p => (p.ruby ? `${p.text}[${p.ruby}]` : p.text)).join('');
@@ -85,4 +85,19 @@ test('annotate: từ N5 cơ bản không bị đoán theo từ điển N4', () =
   assert.equal(show('親切'), '親切[しんせつ]');
   assert.ok(show('二か月').endsWith('か月[げつ]'));
   assert.equal(show('1回'), '1回[かい]');
+});
+
+test('furigana ghi sẵn: chữ[cách đọc] ngay sau cụm chữ Hán, okurigana để ngoài', () => {
+  assert.deepEqual(parseRuby('引[ひ]っ越[こ]しの 荷物[にもつ]は'), [
+    { text: '引', ruby: 'ひ' },
+    { text: 'っ' },
+    { text: '越', ruby: 'こ' },
+    { text: 'しの ' },
+    { text: '荷物', ruby: 'にもつ' },
+    { text: 'は' },
+  ]);
+  assert.deepEqual(parseRuby('14世紀[せいき]に'), [{ text: '14' }, { text: '世紀', ruby: 'せいき' }, { text: 'に' }]);
+  assert.equal(stripRuby('ごみは どこに 出[だ]したら いいですか'), 'ごみは どこに 出したら いいですか');
+  // chưa ghi furigana thì đoán theo từ điển như annotate
+  assert.deepEqual(parseRuby('はい。'), [{ text: 'はい。' }]);
 });

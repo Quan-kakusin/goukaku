@@ -2,9 +2,11 @@ import '@fontsource-variable/plus-jakarta-sans/wght.css';
 import { h, toast } from './ui.js';
 import { navArea } from './exam-session.js';
 import { setupNav } from './nav.js';
+import { N4_LESSONS } from '../data/n4.js';
 import * as home from './views/home.js';
 import * as words from './views/words.js';
 import * as study from './views/study.js';
+import * as kaiwa from './views/kaiwa.js';
 import * as exams from './views/exams.js';
 import * as exam from './views/exam.js';
 import * as history from './views/history.js';
@@ -15,12 +17,13 @@ import * as settings from './views/settings.js';
 // Tên trên tab trình duyệt, giữ nguyên khi chuyển trang
 const TAB_TITLE = 'lumj';
 
-// Hai việc chính: ôn từ vựng (#/words) và luyện thi (#/exams). nav = mục sáng lên trên thanh điều hướng; wide = khung rộng cho trang làm bài (hàm nhận tham số đường dẫn).
-// Đường dẫn có tham số: #/words/kanji → view "words" nhận ["kanji"]; #/exam/result/<id>; #/solutions/<đề>/<phần>.
+// Ba việc chính: ôn từ vựng (#/words), đọc hội thoại (#/kaiwa) và luyện thi (#/exams). nav = mục sáng lên trên thanh điều hướng; wide = khung rộng cho trang làm bài (hàm nhận tham số đường dẫn).
+// Đường dẫn có tham số: #/words/kanji → view "words" nhận ["kanji"]; #/kaiwa/<bài>; #/exam/result/<id>; #/solutions/<đề>/<phần>.
 const routes = {
   '': { view: home, nav: 'home', wide: true },
   words: { view: words, nav: 'words', wide: true },
   study: { view: study, nav: 'words' },
+  kaiwa: { view: kaiwa, nav: 'kaiwa' },
   exams: { view: exams, nav: 'test', wide: true },
   exam: { view: exam, nav: 'test', wide: params => params[0] === 'run' },
   history: { view: history, nav: 'test' },
@@ -64,4 +67,6 @@ window.addEventListener('save-failed', () =>
 );
 render();
 
+// Bản khách không có dữ liệu hội thoại: bỏ hẳn mục này khỏi thanh điều hướng
+if (!N4_LESSONS.some(l => l.kaiwa)) document.querySelector('.nav [data-route="kaiwa"]')?.remove();
 setupNav();

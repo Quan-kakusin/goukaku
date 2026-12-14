@@ -44,16 +44,19 @@ export const hasJapaneseVoice = () => supported && voice !== null;
 // Trả về { stop, done }: done là Promise kết thúc khi đọc hết hoặc bị dừng.
 const PITCH = { 女: 1.25, 男: 0.8, ナ: 1 };
 const PITCH_TWO = { 女: 1.15, 男: 1, ナ: 1 }; // đã có giọng nam riêng thì chỉ cần tách người nữ khỏi người dẫn
-export function speakScript(lines, { rate = 0.85 } = {}) {
+// onLine(i): gọi khi bắt đầu đọc câu i, và onLine(-1) khi đọc xong hoặc bị dừng (để tô câu đang đọc).
+export function speakScript(lines, { rate = 0.85, onLine = () => {} } = {}) {
   if (!supported || !voice) return { stop() {}, done: Promise.resolve(false) };
   speechSynthesis.cancel();
   let stopped = false;
   const done = new Promise(resolve => {
     const next = i => {
       if (stopped || i >= lines.length) {
+        onLine(-1);
         resolve(!stopped);
         return;
       }
+      onLine(i);
       const [who, line] = lines[i];
       const u = new SpeechSynthesisUtterance(line);
       u.lang = 'ja-JP';
@@ -61,7 +64,10 @@ export function speakScript(lines, { rate = 0.85 } = {}) {
       u.rate = rate;
       u.pitch = (maleVoice ? PITCH_TWO : PITCH)[who] ?? 1;
       u.onend = () => setTimeout(() => next(i + 1), 450);
-      u.onerror = () => resolve(false);
+      u.onerror = () => {
+        onLine(-1);
+        resolve(false);
+      };
       speechSynthesis.speak(u);
     };
     next(0);

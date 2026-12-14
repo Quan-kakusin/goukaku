@@ -294,6 +294,23 @@ export function annotate(text) {
   return out;
 }
 
+// ---- Furigana ghi sẵn trong dữ liệu (câu hội thoại): 引[ひ]っ越[こ]し, cách đọc trong ngoặc vuông ngay sau cụm chữ Hán ----
+const RUBY = /([㐀-鿿々〆]+)\[([^\]]+)\]/g;
+export const stripRuby = s => s.replace(/\[[^\]]*\]/g, '');
+// Cùng dạng với annotate: [{ text, ruby? }]. Câu chưa ghi furigana thì nhờ annotate đoán theo từ điển.
+export function parseRuby(s) {
+  if (!s.includes('[')) return annotate(s);
+  const out = [];
+  let last = 0;
+  for (const m of s.matchAll(RUBY)) {
+    if (m.index > last) out.push({ text: s.slice(last, m.index) });
+    out.push({ text: m[1], ruby: m[2] });
+    last = m.index + m[0].length;
+  }
+  if (last < s.length) out.push({ text: s.slice(last) });
+  return out;
+}
+
 // ---- Bật/tắt furigana: thói quen dùng giao diện, lưu riêng, không vào dữ liệu học ----
 const PREF_KEY = 'nihongo-n5:furigana';
 export function getFuriganaPref() {

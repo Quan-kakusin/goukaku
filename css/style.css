@@ -4750,11 +4750,11 @@ main:has(.exam-head) {
 
 /* ================= Nền ba màn học =================
  * Mỗi chế độ một màu, dưới đáy là dải đồi đất sét đứng yên sau thẻ. */
-body:has(.words-layout, .flashcard, .exam-layout, .typing-card) {
+body:has(.words-layout, .flashcard, .exam-layout, .typing-card, .kaiwa-page) {
   background: var(--color-sky);
 }
 
-body:has(.words-layout, .flashcard, .exam-layout, .typing-card)::after {
+body:has(.words-layout, .flashcard, .exam-layout, .typing-card, .kaiwa-page)::after {
   content: "";
   position: fixed;
   right: 0;
@@ -4775,7 +4775,7 @@ body:has(.words-layout, .flashcard, .exam-layout, .typing-card)::after {
 }
 
 @media (max-width: 859px) {
-  body:has(.words-layout, .flashcard, .exam-layout, .typing-card)::after {
+  body:has(.words-layout, .flashcard, .exam-layout, .typing-card, .kaiwa-page)::after {
     bottom: var(--size-bar);
   }
 
@@ -5452,3 +5452,367 @@ main:has(> .tabs) {
   cursor: pointer;
 }
 
+
+/* ================= Hội thoại (#/kaiwa, #/kaiwa/<bài>) =================
+ * Danh sách: lưới thẻ, mỗi thẻ một bài. Một bài: khung trắng, mỗi lượt nói một bong bóng tiếng Việt: người nói đầu bên trái nền kem,
+ * người thứ hai bên phải (nền xanh nhạt như ô nghĩa), người thứ ba trở đi bên trái nền xanh bạc hà. Dưới bong bóng là nút "Tiếng Nhật"
+ * mở câu gốc (viền mảnh, có furigana và nút nghe). Câu đang được đọc khi nghe cả bài có viền đậm. Còn lối vào ở đầu danh sách từ của bài. */
+/* Cài đặt: tên tài khoản bên trái, nút đăng xuất bên phải */
+.account .row {
+  justify-content: space-between;
+}
+
+.account p {
+  margin: 0;
+}
+
+.kaiwa-page {
+  max-width: var(--size-content);
+  margin: 0 auto;
+}
+
+.kaiwa {
+  border: 0;
+  background: var(--color-surface-base);
+  box-shadow: var(--shadow-stage);
+}
+
+.kaiwa-lines {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kaiwa-line {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-1);
+}
+
+.kaiwa-line.second {
+  justify-items: end;
+}
+
+.kaiwa-who {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-strong);
+}
+
+.kaiwa-text {
+  max-width: 85%;
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+  line-height: var(--line-height-base);
+}
+
+.kaiwa-line.second .kaiwa-text {
+  background: var(--color-meaning);
+}
+
+.kaiwa-line.third .kaiwa-text {
+  background: var(--color-tile-mint);
+}
+
+/* Mẫu câu và ví dụ: danh sách đánh số, mỗi mục một số tròn bên trái */
+.bunkei-list,
+.reibun-list {
+  display: grid;
+  gap: var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reibun-list > li + li {
+  padding-top: var(--space-5);
+  border-top: var(--outline-width) solid var(--color-border);
+}
+
+.kaiwa-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-3);
+}
+
+.kaiwa-num {
+  display: grid;
+  place-items: center;
+  width: var(--space-6);
+  height: var(--space-6);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-raised);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-strong);
+}
+
+.kaiwa-line.pattern .kaiwa-text {
+  max-width: 100%;
+  padding: var(--space-1) 0;
+  background: transparent;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-medium);
+}
+
+.kaiwa-line.pattern.speaking .kaiwa-text {
+  outline-offset: var(--space-1);
+}
+
+.kaiwa-lines.mini {
+  gap: var(--space-3);
+}
+
+.kaiwa-words .cv-list {
+  padding: 0;
+}
+
+.kaiwa-pager {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+}
+
+.kaiwa-link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--size-target);
+  margin: 0 var(--space-4) var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-inset);
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+}
+
+.kaiwa-link:hover {
+  background: var(--color-surface-hover);
+}
+
+.kaiwa-link::after {
+  content: "›";
+  margin-left: auto;
+  color: var(--color-text-tertiary);
+  font-size: var(--font-size-lg);
+}
+
+.kaiwa-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+}
+
+.kaiwa-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--size-target);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-base);
+  box-shadow: var(--shadow-stage);
+  color: var(--color-text-primary);
+  text-decoration: none;
+}
+
+.kaiwa-card .g-badge {
+  flex: none;
+  background: var(--color-surface-raised);
+}
+
+a.kaiwa-card:hover .g-badge {
+  background: var(--color-meaning);
+}
+
+a.kaiwa-card:active {
+  background: var(--color-surface-raised);
+}
+
+.kaiwa-card.off {
+  background: transparent;
+  box-shadow: none;
+  color: var(--color-text-secondary);
+}
+
+.kaiwa-card-text {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.kaiwa-card-text strong {
+  font-weight: var(--font-weight-strong);
+  line-height: var(--line-height-tight);
+}
+
+.kaiwa-card-text small {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+}
+
+.kaiwa-title-ja {
+  margin-top: var(--space-1);
+  color: var(--color-text-secondary);
+}
+
+.kaiwa-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-5);
+  margin-bottom: var(--space-3);
+}
+
+.kaiwa-tools .btn {
+  margin-left: auto;
+}
+
+.kaiwa-note {
+  margin: 0 0 var(--space-3);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+}
+
+.kaiwa-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--size-target);
+  margin: calc(var(--space-2) * -1) 0;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-strong);
+  cursor: pointer;
+}
+
+.kaiwa-toggle::before {
+  content: "▸";
+  transition: rotate var(--motion-duration-fast) var(--ease-out);
+}
+
+.kaiwa-toggle[aria-expanded="true"]::before {
+  rotate: 90deg;
+}
+
+.kaiwa-toggle:hover {
+  color: var(--color-text-primary);
+}
+
+.kaiwa-toggle:active {
+  background: var(--color-surface-hover);
+}
+
+/* Câu tiếng Nhật: chữ to, nét Medium, viền cùng màu bong bóng của người nói; chỉ xuống dòng ở dấu cách giữa các cụm
+   (keep-all) để một cụm như 捨てたいんですが không bị cắt đôi. Furigana dài hơn chữ Hán thì canh giữa chứ không giãn chữ Hán ra (研 究 室). */
+.kaiwa-ja {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-1) var(--space-2) var(--space-4);
+  border: var(--focus-ring-width) solid var(--color-surface-inset);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-base);
+}
+
+.kaiwa-line.second .kaiwa-ja {
+  border-color: var(--color-meaning);
+}
+
+.kaiwa-line.third .kaiwa-ja {
+  border-color: var(--color-tile-mint);
+}
+
+.kaiwa-ja[hidden] {
+  display: none;
+}
+
+.kaiwa-ja p {
+  flex: 1;
+  margin: 0;
+  color: var(--color-text-primary);
+  font-family: var(--font-family-ja-read);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-medium);
+  line-height: 2.1;
+  word-break: keep-all;
+  line-break: strict;
+  overflow-wrap: anywhere;
+}
+
+.kaiwa-ja ruby {
+  ruby-align: center;
+}
+
+.kaiwa-ja rt {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-base);
+  letter-spacing: 0;
+}
+
+.kaiwa-ja .icon-btn {
+  order: 1;
+  align-self: center;
+}
+
+.kaiwa-line.speaking .kaiwa-text {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+}
+
+/* Điện thoại: thẻ và ô số gọn lại, nút nghe nổi ở góc phải để câu tiếng Nhật dùng hết bề ngang, furigana nhỏ hơn chút
+   để không đẩy chữ Hán ra xa nhau (わたなべ dài hơn 渡辺 khi chữ còn cỡ lg) */
+@media (max-width: 599px) {
+  .card.kaiwa {
+    padding: var(--space-4) var(--space-3);
+  }
+
+  .kaiwa-item {
+    gap: var(--space-2);
+  }
+
+  .kaiwa-num {
+    width: var(--space-5);
+    height: var(--space-5);
+    font-size: var(--font-size-xs);
+  }
+
+  .kaiwa-text {
+    max-width: 100%;
+  }
+
+  .kaiwa-ja {
+    display: block;
+    padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
+  }
+
+  .kaiwa-ja .icon-btn {
+    float: right;
+    margin-left: var(--space-1);
+  }
+
+  .kaiwa-ja p {
+    font-size: var(--font-size-lg);
+  }
+
+  .kaiwa-ja rt {
+    font-size: calc(var(--font-size-xs) * 0.85);
+  }
+
+  .kaiwa-tools .btn {
+    margin-left: 0;
+  }
+}

@@ -13,7 +13,7 @@ test('app chỉ có một bộ từ vựng: N4', () => {
   assert.deepEqual(decksFor('n5'), []);
 });
 
-test('N4: Bài 26–50 rồi nhóm Ngoài bài; mỗi bài có từ vựng, id thẻ không trùng, đủ 1017 từ và 384 kanji', () => {
+test('N4: Bài 26–50 rồi nhóm Ngoài bài; mỗi bài có từ vựng, id thẻ không trùng, đủ 1081 từ và 384 kanji', () => {
   const groups = n4.groups();
   assert.deepEqual(groups.slice(0, 25).map(g => g.id), Array.from({ length: 25 }, (_, i) => String(i + 26)));
   assert.equal(groups.at(-1).id, 'x');
@@ -23,7 +23,7 @@ test('N4: Bài 26–50 rồi nhóm Ngoài bài; mỗi bài có từ vựng, id t
   }
   for (const g of groups.slice(0, 25)) assert.ok(g.cards.some(c => c.deck === 'vocab'), `${g.id}: không có từ vựng`);
   const cards = groups.flatMap(g => g.cards);
-  assert.equal(cards.filter(c => c.deck === 'vocab').length, 1017);
+  assert.equal(cards.filter(c => c.deck === 'vocab').length, 1081);
   assert.equal(cards.filter(c => c.deck === 'kanji').length, 384);
   assert.equal(new Set(cards.map(c => c.id)).size, cards.length);
   assert.equal(allIds(n4).length, cards.length);
@@ -32,7 +32,7 @@ test('N4: Bài 26–50 rồi nhóm Ngoài bài; mỗi bài có từ vựng, id t
 test('trang chủ đếm tiến độ theo loại: từ vựng và kanji', () => {
   const kinds = kindIds('n4');
   assert.deepEqual(kinds.map(k => k.kind), ['vocab', 'kanji']);
-  assert.equal(kinds[0].ids.length, 1017);
+  assert.equal(kinds[0].ids.length, 1081);
   assert.equal(kinds[1].ids.length, 384);
 });
 
@@ -59,9 +59,9 @@ test('loại từ: mọi từ có loại hợp lệ, học riêng từng loại 
 });
 
 test('từ nhiều cách đọc: cách đầu là chính, các cách còn lại nhận thêm khi gõ', () => {
-  const w = n4.cards(n4.groups().map(g => g.id)).find(c => c.kanji === '開く');
-  assert.equal(w.kana, 'ひらく');
-  assert.deepEqual(w.alts, ['あく']);
+  const w = n4.cards(n4.groups().map(g => g.id)).find(c => c.kanji === '毎年');
+  assert.equal(w.kana, 'まいとし');
+  assert.deepEqual(w.alts, ['まいねん']);
 });
 
 test('trắc nghiệm trộn từ vựng và kanji; id câu quy về đúng mục tiến độ; "Tất cả" ra đủ số mục', () => {

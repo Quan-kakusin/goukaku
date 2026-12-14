@@ -47,7 +47,7 @@ test('mọi từ kanji dựng được câu hỏi cách đọc hợp lệ, với
 });
 
 // Từ đồng âm (はし: đũa / cầu) không hỏi được "chọn nghĩa" vì chỉ có kana, nhưng vẫn hỏi được "chọn từ" theo nghĩa
-const homophone = w => VOCAB.some(x => x.id !== w.id && x.kana === w.kana);
+const homophone = w => VOCAB.some(x => x.id !== w.id && x.kana === w.kana && x.kanji !== w.kanji);
 
 test('mọi từ vựng dựng được câu hỏi chọn nghĩa (trừ từ đồng âm) và chọn từ hợp lệ', () => {
   let skipped = 0;
@@ -98,7 +98,7 @@ test('resolveQuestion dựng lại đúng câu từ id của mọi dạng; id l�
 test('id câu hỏi dựng lại được dù id từ chứa dấu hai chấm', () => {
   const q = vocabQuestion(VOCAB[3], VOCAB, seeded(2));
   assert.equal(q.id, `v:${VOCAB[3].id}`);
-  assert.equal(resolveQuestion(q.id, { deck: VOCAB, rng: seeded(2) }).answer, VOCAB[3].vi);
+  assert.equal(resolveQuestion(q.id, { deck: VOCAB, rng: seeded(2) }).answer, q.answer);
 });
 
 test('choiceNote: cho biết đáp án nhiễu thực ra là của từ nào', () => {

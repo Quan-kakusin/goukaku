@@ -151,11 +151,13 @@ function distractorWords(w, deck, rng, filter) {
 }
 
 // Chọn nghĩa đúng của từ. Bài học chỉ có kana nên từ đồng âm (はし: đũa / cầu) không hỏi được: trả về null.
+// Cùng một từ (cùng chữ, cùng cách đọc) sách liệt kê lại ở bài khác thì không phải đồng âm, vẫn hỏi được.
+export const homophone = (w, deck) => deck.some(x => x.id !== w.id && x.kana === w.kana && (x.kanji ?? x.word) !== (w.kanji ?? w.word));
 export function vocabQuestion(w, deck, rng) {
-  if (deck.some(x => x.id !== w.id && x.kana === w.kana)) return null;
-  // nghĩa trong lựa chọn bỏ phần cách dùng tiếng Nhật (nó chứa đúng từ đang hỏi)
+  if (homophone(w, deck)) return null;
+  // nghĩa trong lựa chọn bỏ phần cách dùng tiếng Nhật (nó chứa đúng từ đang hỏi); đáp án nhiễu không lấy chính từ đó ở bài khác
   const meaning = askedMeaning(w.vi);
-  const wrong = firstUnique(distractorWords(w, deck, rng, () => true), x => askedMeaning(x.vi), 3).map(x => askedMeaning(x.vi));
+  const wrong = firstUnique(distractorWords(w, deck, rng, x => x.kana !== w.kana), x => askedMeaning(x.vi), 3).map(x => askedMeaning(x.vi));
   return {
     id: `v:${w.id}`,
     type: 'vocab',

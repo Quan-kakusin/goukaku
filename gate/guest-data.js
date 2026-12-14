@@ -1,12 +1,13 @@
-// Dữ liệu cho bản khách: cắt ngay lúc build, nên phần bị bớt không hề có trong file gửi tới trình duyệt của khách.
+// Dữ liệu cho bản rút gọn (tài khoản thường): cắt ngay lúc build, nên phần bị bớt không hề có trong file gửi tới trình duyệt của họ.
 import { pathToFileURL } from 'node:url';
 
-export const KEEP = 0.5; // phần từ vựng và kanji khách được thấy ở mỗi bài
+export const KEEP = 0.5; // phần từ vựng và kanji tài khoản thường được thấy ở mỗi bài
 
 const head = list => list.slice(0, Math.ceil(list.length * KEEP));
-export const trimLesson = lesson => ({ ...lesson, vocab: head(lesson.vocab), kanji: head(lesson.kanji) });
+// Bản rút gọn cho tài khoản thường: hội thoại, mẫu câu, ví dụ (chép từ sách) chỉ có ở bản đầy đủ, giống đề thi
+export const trimLesson = ({ kaiwa, bunkei, reibun, ...lesson }) => ({ ...lesson, vocab: head(lesson.vocab), kanji: head(lesson.kanji) });
 
-// Plugin Vite thay nội dung file dữ liệu khi build: bài học còn một phần, đề thi bỏ hẳn
+// Plugin Vite thay nội dung file dữ liệu khi build: bài học còn một phần, hội thoại và đề thi bỏ hẳn
 export function guestData() {
   return {
     name: 'guest-data',

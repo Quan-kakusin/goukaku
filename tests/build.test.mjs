@@ -33,7 +33,7 @@ test('build tạo bản tĩnh đầy đủ: trang, JS/CSS đã gom, logo; không
   assert.match(html, /noindex/);
 });
 
-test('bản khách: mỗi bài còn một nửa, không có đề thi, phần bị bớt không nằm trong file', async () => {
+test('bản rút gọn cho tài khoản thường: mỗi bài còn một nửa, không có đề thi và hội thoại, phần bị bớt không nằm trong file', async () => {
   const { dir } = buildOnce();
   const out = join(dir, 'guest');
   execFileSync(process.execPath, [join(root, 'node_modules/vite/bin/vite.js'), 'build', '--mode', 'guest', '--outDir', out, '--emptyOutDir'], { cwd: root, stdio: 'pipe' });
@@ -43,17 +43,30 @@ test('bản khách: mỗi bài còn một nửa, không có đề thi, phần b�
 
   const { default: lesson } = await import('../data/n4/bai-26.js');
   const kept = trimLesson(lesson);
-  assert.equal(kept.vocab.length + kept.kanji.length, 32, 'bài 26 có 64 mục, khách thấy 32');
-  assert.ok(code.includes(kept.vocab[0][3]), 'phần được giữ phải có trong bản khách');
-  // công tắc ở cái cây: bản khách dẫn tới đăng nhập, bản đầy đủ dẫn tới khoá
+  assert.equal(kept.vocab.length, Math.ceil(lesson.vocab.length / 2), 'khách thấy một nửa từ vựng');
+  assert.equal(kept.kanji.length, Math.ceil(lesson.kanji.length / 2), 'khách thấy một nửa kanji');
+  assert.ok(code.includes(kept.vocab[0][2]), 'phần được giữ phải có trong bản khách');
+  // hội thoại chỉ có ở bản đầy đủ
+  assert.ok(lesson.kaiwa && !('kaiwa' in kept));
+  assert.ok(!code.includes(lesson.kaiwa.title), 'tên hội thoại');
+  for (const [, vi, ja] of lesson.kaiwa.lines) assert.ok(!code.includes(vi) && !code.includes(ja), `lời hội thoại: ${vi}`);
+  assert.ok(!('bunkei' in kept) && !('reibun' in kept));
+  // câu quá ngắn ("Được chứ.", "いいですよ。") có thể trùng chữ ở chỗ khác trong app nên chỉ xét câu từ 12 ký tự
+  for (const s of [...lesson.bunkei, ...lesson.reibun.flat()].flat().filter(s => s.length >= 12)) assert.ok(!code.includes(s), `mẫu câu / ví dụ: ${s}`);
+  // hai bản cùng một giao diện: không còn công tắc ẩn (/mo, /khoa), cả hai có nút đăng xuất ở Cài đặt
   const full = readdirSync(join(buildOnce().dist, 'assets')).filter(f => f.endsWith('.js')).map(f => readFileSync(join(buildOnce().dist, 'assets', f), 'utf8')).join('');
-  assert.match(code, /[`'"]\/mo[`'"]/);
-  assert.doesNotMatch(code, /[`'"]\/khoa[`'"]/);
-  assert.match(full, /[`'"]\/khoa[`'"]/);
-  const shown = JSON.stringify(kept);
-  const dropped = lesson.vocab.slice(kept.vocab.length).map(w => w[3]).filter(ex => ex && !shown.includes(ex));
+  for (const bundle of [code, full]) {
+    assert.doesNotMatch(bundle, /[`'"]\/(mo|khoa)[`'"]/);
+    assert.match(bundle, /[`'"]\/dang-xuat[`'"]/);
+  }
+  // từ sách liệt kê lại ở bài sau thì có thể hiện ở phần được giữ của bài đó
+  const keptAll = [];
+  for (let n = 26; n <= 50; n += 1) keptAll.push(trimLesson((await import(`../data/n4/bai-${n}.js`)).default));
+  const shown = JSON.stringify(keptAll);
+  // nghĩa (đủ dài để không trùng chữ có sẵn trên giao diện) và câu ví dụ của từ bị bớt
+  const dropped = lesson.vocab.slice(kept.vocab.length).flatMap(w => [w[2], w[3]]).filter(s => s && s.length >= 12 && !shown.includes(s));
   assert.ok(dropped.length > 10);
-  assert.deepEqual(dropped.filter(ex => code.includes(ex)), [], 'câu ví dụ của từ bị bớt');
+  assert.deepEqual(dropped.filter(s => code.includes(s)), [], 'phần bị bớt của bài 26');
   for (const n of ['01', '02', '03']) {
     const { default: paper } = await import(`../data/jlpt/n4-${n}.js`);
     assert.ok(!code.includes(paper.title) && !code.includes(paper.desc), `đề ${n}`);

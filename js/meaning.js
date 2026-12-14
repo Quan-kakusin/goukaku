@@ -66,9 +66,10 @@ export function splitMeaning(vi) {
 }
 
 // Bỏ mọi phần tiếng Nhật (cách dùng, ghi chú, ngoặc tròn) để đề bài không lộ đáp án
+// Nghĩa chỉ gồm một ngoặc có tiếng Nhật ("(kính ngữ của 〜さん)") thì giữ nguyên, để đề bài không rỗng.
 export function withoutJapanese(senses) {
   return senses.map(x => ({
-    text: x.text.replace(/\s*[(（][^()（）]*[(（]?[^()（）]*[)）]/g, m => (JAPANESE.test(m) ? '' : m)).trim(),
+    text: x.text.replace(/\s*[(（][^()（）]*[(（]?[^()（）]*[)）]/g, m => (JAPANESE.test(m) ? '' : m)).trim() || x.text,
     usages: [],
     note: JAPANESE.test(x.note) ? '' : x.note,
   }));
