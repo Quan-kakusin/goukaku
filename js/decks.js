@@ -97,6 +97,19 @@ export const DECKS = [N4_DECK];
 export const decksFor = level => DECKS.filter(d => d.level === level);
 export const deckOfLevel = level => decksFor(level)[0];
 
+// Tên các bài đang chọn, gộp số liền nhau: 26, 27, 28, 30 → "Bài 26–28, 30". Nhóm không đánh số (Ngoài bài) ghi tên.
+export function selectionName(sel) {
+  if (!sel.length) return 'Cả bộ';
+  const runs = [];
+  for (const n of sel.map(g => Number(g.label)).filter(Number.isInteger).sort((a, b) => a - b)) {
+    const last = runs.at(-1);
+    if (last && n === last[1] + 1) last[1] = n;
+    else runs.push([n, n]);
+  }
+  const lessons = runs.map(([a, b]) => (a === b ? `${a}` : `${a}–${b}`)).join(', ');
+  return [lessons && `Bài ${lessons}`, ...sel.filter(g => !Number.isInteger(Number(g.label))).map(g => g.name ?? g.label)].filter(Boolean).join(' · ');
+}
+
 // Mọi id mục của một bộ (dùng để đếm tiến độ)
 export const allIds = deck => [...new Set(deck.groups().flatMap(g => g.ids))];
 

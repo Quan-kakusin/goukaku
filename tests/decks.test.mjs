@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DECKS, deckOfLevel, decksFor, kindIds, allIds, memoryIdOfQuestion, reviewCards, POS } from '../js/decks.js';
+import { DECKS, deckOfLevel, decksFor, kindIds, allIds, memoryIdOfQuestion, reviewCards, POS, selectionName } from '../js/decks.js';
 import { resolveQuestion } from '../js/questions.js';
 import { getAllWords } from '../js/deck.js';
 
@@ -95,4 +95,14 @@ test('ôn nhanh: lấy mục của đúng cấp đang học', () => {
   const list = reviewCards(10, rng, 'n4');
   assert.equal(list.length, 10);
   assert.ok(list.every(c => c.id.startsWith('n4:') || c.id.startsWith('kj:')));
+});
+
+test('tên các bài đang chọn: gộp số liền nhau, nhóm Ngoài bài ghi tên, chưa chọn là cả bộ', () => {
+  const g = id => deckOfLevel('n4').groups().find(x => x.id === id);
+  assert.equal(selectionName([]), 'Cả bộ');
+  assert.equal(selectionName([g('26')]), 'Bài 26');
+  assert.equal(selectionName([g('30'), g('26'), g('27'), g('28')]), 'Bài 26–28, 30');
+  assert.equal(selectionName([g('x'), g('41')]), 'Bài 41 · Ngoài bài');
+  assert.equal(selectionName([g('x')]), 'Ngoài bài');
+  assert.equal(selectionName(deckOfLevel('n4').groups().filter(x => x.id !== 'x')), 'Bài 26–50');
 });

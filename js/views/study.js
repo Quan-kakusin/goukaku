@@ -230,6 +230,9 @@ function typing(root, cfg) {
 
   const live = h('div', { class: 'sr-only', role: 'status', 'aria-live': 'polite' });
   const bar = h('div', { class: 'progress-fill' });
+  // Đếm riêng từ vựng và kanji: mỗi loại đã tới mục thứ mấy trên tổng, luôn hiện kể cả lúc ôn lại từ sai
+  const count = h('p', { class: 'study-count' });
+  const kinds = [['Từ vựng', w => !kjOf(w)], ['Kanji', w => kjOf(w)]].map(([label, has]) => ({ label, has, total: words.filter(has).length })).filter(k => k.total > 0);
   const card = h('div', { class: 'typing-card' });
 
   // Thông tin cho hộp đáp án. Mục kanji có id 'kj:<chữ>', mục từ vựng mang sẵn đủ dữ liệu.
@@ -272,8 +275,10 @@ function typing(root, cfg) {
 
   function draw() {
     const { w, again: repeat } = queue[idx];
-    const number = queue.slice(0, idx + 1).filter(x => !x.again).length;
+    const reached = queue.slice(0, idx + 1).filter(x => !x.again).map(x => x.w);
+    const tally = kinds.map(k => ({ ...k, now: k.has(w), n: reached.filter(k.has).length }));
     bar.style.width = `${(cleared / words.length) * 100}%`;
+    fill(count, tally.map((k, i) => [i > 0 && ' · ', h('span', { class: k.now ? 'now' : null }, `${k.label} `, h('strong', null, String(k.n)), `/${k.total}`)]));
     const input = h('input', { type: 'text', id: 'ty-input', class: 'typing-input', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-describedby': 'ty-feedback', 'aria-label': kjOf(w) ? 'Gõ cách đọc bằng romaji' : 'Gõ từ tiếng Nhật bằng romaji', placeholder: kjOf(w) ? 'Gõ cách đọc bằng romaji' : 'Gõ romaji, tự đổi sang kana', lang: 'ja' });
     let composing = false;
     input.addEventListener('compositionstart', () => { composing = true; });
@@ -409,15 +414,16 @@ function typing(root, cfg) {
       h(
         'div',
         { class: 'card-top' },
-        h('span', { class: 'chip' }, repeat ? 'Ôn lại từ sai' : `Từ ${number}/${words.length}`),
+        repeat && h('span', { class: 'chip' }, 'Ôn lại từ sai'),
         toFix() > 0 && h('span', { class: 'chip fix' }, `Còn ${toFix()} từ cần sửa`),
-        h('span', { class: 'chip' }, w.type || (kjOf(w) ? 'Đọc kanji' : 'Từ vựng')),
+        h('span', { class: 'chip kind' }, w.type || (kjOf(w) ? 'Đọc kanji' : 'Từ vựng')),
       ),
       asked,
       form,
     );
     input.focus();
-    const where = repeat ? 'Ôn lại từ đã sai' : `Từ ${number} trên ${words.length}`;
+    const at = tally.find(k => k.now);
+    const where = repeat ? 'Ôn lại từ đã sai' : `${at.label} ${at.n} trên ${at.total}`;
     live.textContent = kjOf(w) ? `${where}. Từ kanji: ${w.word}. Nghĩa: ${w.vi}.` : `${where}. Nghĩa: ${w.vi}.`;
   }
 
@@ -458,7 +464,7 @@ function typing(root, cfg) {
     root,
     h('div', { class: 'study-head slim' }, h('div', { class: 'row' }, back(cfg), h('p', { class: 'eyebrow' }, `Gõ romaji · ${cfg.label}`))),
     h('h1', { class: 'sr-only' }, 'Gõ romaji'),
-    h('div', { class: 'progress' }, bar),
+    h('div', { class: 'study-meter' }, count, h('div', { class: 'progress' }, bar)),
     card,
     live,
   );

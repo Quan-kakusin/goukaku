@@ -4,7 +4,7 @@
 import { h, show, fill, meter, legend, speakButton, toast, icon, field, setPressed } from '../ui.js';
 import { foldable, glider } from '../motion.js';
 import { getState, save } from '../storage.js';
-import { deckOfLevel, allIds, KIND_LABELS } from '../decks.js';
+import { deckOfLevel, allIds, KIND_LABELS, selectionName } from '../decks.js';
 import { getLevel } from '../prefs.js';
 import { tally, statusOf, getMemory } from '../progress.js';
 import { getSelection, setSelection, getStudyOpts, setStudyOpts } from '../prefs.js';
@@ -185,12 +185,18 @@ function workspace(root, deck, firstKind = 'all') {
     fill(list, hits.length ? h('ul', { class: 'cv-list' }, ...hits.slice(0, 80).map(c => row(c, memory))) : h('p', { class: 'muted', style: 'padding:16px' }, 'Không có mục nào khớp.'));
   }
 
-  // ----- Đầu trang: tiến độ cả bộ -----
+  // ----- Đầu trang: tiến độ các bài đang chọn (chưa chọn bài nào thì cả bộ) -----
   function drawHead() {
-    const c = tally(getMemory(), allIds(deck));
+    const sel = groups.filter(g => selected.has(g.id));
+    const c = tally(getMemory(), sel.length ? [...new Set(sel.flatMap(g => g.ids))] : allIds(deck));
     fill(
       progressBox,
-      h('div', { class: 'row between' }, h('strong', null, `${c.total} ${deck.unit}`), h('span', { class: 'muted' }, `${c.total ? Math.round((100 * c.mastered) / c.total) : 0}% đã thuộc`)),
+      h(
+        'div',
+        { class: 'row between' },
+        h('span', null, h('strong', null, selectionName(sel)), h('span', { class: 'muted' }, ` · ${c.total} ${deck.unit}`)),
+        h('span', { class: 'muted' }, `${c.total ? Math.round((100 * c.mastered) / c.total) : 0}% đã thuộc`),
+      ),
       meter(c),
       legend(c),
     );

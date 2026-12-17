@@ -1312,8 +1312,38 @@ details[open] > summary .g-caret {
   text-align: center;
 }
 
-.typing-card .card-top {
-  justify-content: space-between;
+.typing-card .card-top .kind {
+  margin-inline-start: auto;
+}
+
+/* Gõ romaji: "Từ vựng 12/45 · Kanji 0/124" bên trái thanh tiến độ, như hàng tiến độ của màn làm bài; loại đang gõ đậm màu */
+.study-meter {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: var(--space-3) 0 var(--space-4);
+}
+
+.study-meter .progress {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+
+.study-count {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.study-count strong {
+  font-weight: var(--font-weight-strong);
+}
+
+.study-count .now {
+  color: var(--color-text-primary);
 }
 
 .typing-form {
