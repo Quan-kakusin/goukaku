@@ -1,7 +1,7 @@
 // Kiểm tra dữ liệu nội dung. Khi bạn thêm từ vựng hoặc kanji, các test này bắt lỗi nhập liệu phổ biến.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { N4_LESSONS as LESSONS, N4_VOCAB as VOCAB, KANJI_N4, POS, posOf } from '../data/n4.js';
+import { N4_LESSONS as LESSONS, N4_VOCAB as VOCAB, KANJI_N4, KANJI_LOOKUP_N4, POS, posOf } from '../data/n4.js';
 import { parseRuby, stripRuby } from '../js/furigana.js';
 
 const KANA_ONLY = /^[぀-ヿー]+$/;
@@ -97,11 +97,12 @@ test('loại từ lấy loại đầu tiên ghi trong file', () => {
 });
 
 // ---------- Kanji N4 ----------
-test('kanji N4: 384 chữ không trùng, đủ thông tin, từ ví dụ chứa đúng chữ và đọc toàn kana', () => {
-  assert.equal(KANJI_N4.length, 384);
-  const chars = KANJI_N4.map(k => k.char);
+test('kanji N4: 269 chữ học theo bài, 384 chữ để tra cứu, không trùng, đủ thông tin, từ ví dụ chứa đúng chữ và đọc toàn kana', () => {
+  assert.equal(KANJI_N4.length, 269);
+  assert.equal(KANJI_LOOKUP_N4.length, 384);
+  const chars = KANJI_LOOKUP_N4.map(k => k.char);
   assert.equal(new Set(chars).size, chars.length, 'kanji trùng');
-  for (const k of KANJI_N4) {
+  for (const k of KANJI_LOOKUP_N4) {
     assert.equal([...k.char].length, 1, `${k.char}: phải là một ký tự`);
     for (const f of ['hv', 'vi', 'on', 'kun', 'group']) assert.ok(k[f] || (f === 'kun' || f === 'on'), `${k.char} thiếu ${f}`);
     assert.ok(k.words.length >= 2, `${k.char}: cần ít nhất 2 từ ví dụ`);
@@ -109,5 +110,22 @@ test('kanji N4: 384 chữ không trùng, đủ thông tin, từ ví dụ chứa 
       assert.ok(w.word.includes(k.char), `${k.char}: từ "${w.word}" không chứa chữ này`);
       assert.ok(KANA_ONLY.test(w.kana), `${k.char}: cách đọc "${w.kana}" phải toàn kana`);
     }
+  }
+});
+
+test('kanji học theo bài là chữ có trong từ vựng sách, nằm ở bài đầu tiên gặp; chữ không có trong sách chỉ để tra cứu', () => {
+  const first = new Map();
+  for (const l of LESSONS) for (const w of l.vocab) for (const c of w.kanji) if (!first.has(c)) first.set(c, l.n);
+  for (const k of KANJI_N4) assert.equal(k.lesson, first.get(k.char), `${k.char}: đang ở ${k.group}, phải ở Bài ${first.get(k.char)}`);
+  for (const k of KANJI_LOOKUP_N4.filter(x => !x.lesson)) assert.ok(!first.has(k.char), `${k.char}: có trong từ vựng Bài ${first.get(k.char)}, phải chuyển vào bài đó`);
+});
+
+test('từ ví dụ của kanji: các từ trong sách có chữ đó đứng đầu, theo thứ tự bài', () => {
+  // Chữ trong sách bỏ ngoặc vuông, dấu －/〜 và chú thích (…); câu nói nguyên câu (kết thúc bằng 。) không tính
+  const norm = s => s.replace(/[[\]]/g, '').replace(/[〜～－]/g, '').replace(/\(.*?\)/g, '').trim();
+  const book = [...new Set(VOCAB.flatMap(w => w.kanji.split('、').filter(f => !f.endsWith('。')).map(f => `${norm(f)}|${w.kana}`)))];
+  for (const k of KANJI_N4) {
+    const want = book.filter(b => b.split('|')[0].includes(k.char));
+    assert.deepEqual(k.words.slice(0, want.length).map(w => `${w.word}|${w.kana}`), want, `${k.char}: từ trong sách phải đứng đầu`);
   }
 });

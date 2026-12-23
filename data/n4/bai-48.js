@@ -67,7 +67,8 @@ export default {
     words: ["お忙しいですか。","営業","それまでに","かまいません。","楽しみます"],
   },
   kanji: [
+    ["降","GIÁNG","xuống (xe); rơi (mưa, tuyết); đầu hàng","コウ","お(りる), お(ろす), ふ(る), ぶ(り)",[["降ろします","おろします","lấy xuống"],["降りる","おりる","xuống (xe, tàu)"],["降る","ふる","(mưa, tuyết) rơi"],["以降","いこう","từ đó về sau"],["下降","かこう","đi xuống, giảm xuống"],["降水量","こうすいりょう","lượng mưa"],["飛び降りる","とびおりる","nhảy xuống"],["土砂降り","どしゃぶり","mưa như trút nước"]],"阝 + 夂","Bộ phụ 阝 (gò đất, bậc dốc) cạnh hình hai bàn chân hướng xuống (夂 và nét bên dưới) — bước chân đi xuống dốc, nên nghĩa là 'đi xuống', 'rơi xuống'."],
     ["徒","ĐỒ","đi bộ; học trò, môn đồ; vô ích","ト","",[["生徒","せいと","học sinh"],["徒歩で","とほで","bằng cách đi bộ"],["イスラム教徒","イスラムきょうと","tín đồ Hồi giáo"],["キリスト教徒","キリストきょうと","tín đồ Cơ Đốc giáo"]],"彳 + 走","Bước chân 彳 cạnh 走 (chạy) — đi bằng chính đôi chân, không dùng xe ngựa; từ đó có nghĩa đi bộ, người đi theo (môn đồ, học trò)."],
-    ["降","GIÁNG","xuống (xe); rơi (mưa, tuyết); đầu hàng","コウ","お(りる), お(ろす), ふ(る), ぶ(り)",[["降りる","おりる","xuống (xe, tàu)"],["降る","ふる","(mưa, tuyết) rơi"],["以降","いこう","từ đó về sau"],["下降","かこう","đi xuống, giảm xuống"],["降ろす","おろす","cho xuống, hạ xuống"],["降水量","こうすいりょう","lượng mưa"],["飛び降りる","とびおりる","nhảy xuống"],["土砂降り","どしゃぶり","mưa như trút nước"]],"阝 + 夂","Bộ phụ 阝 (gò đất, bậc dốc) cạnh hình hai bàn chân hướng xuống (夂 và nét bên dưới) — bước chân đi xuống dốc, nên nghĩa là 'đi xuống', 'rơi xuống'."],
+    ["字","TỰ","chữ, chữ viết","ジ","あざ",[["習字","しゅうじ","học viết chữ bằng bút lông"],["字","じ","chữ"],["漢字","かんじ","chữ Hán"],["文字","もじ","chữ, ký tự"],["名字","みょうじ","họ (tên họ)"],["数字","すうじ","chữ số"],["活字","かつじ","chữ in"],["ローマ字","ローマじ","chữ La-tinh (Romaji)"]],"宀 + 子","Đứa trẻ 子 (cũng chỉ âm) dưới mái nhà 宀 — nghĩa gốc là sinh con, nuôi con; chữ ghép sinh ra từ chữ đơn như con cháu nên được gọi là 字."],
   ],
 };

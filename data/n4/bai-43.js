@@ -68,8 +68,5 @@ export default {
     words: [],
   },
   kanji: [
-    ["夫","PHU","chồng; đàn ông trưởng thành","フ, フウ, ブ","おっと",[["夫","おっと","chồng (của mình)"],["夫妻","ふさい","hai vợ chồng (ông bà...)"],["夫婦","ふうふ","vợ chồng"],["大丈夫","だいじょうぶ","không sao, ổn"],["夫人","ふじん","phu nhân"],["工夫","くふう","tìm tòi cách làm, sáng kiến"],["丈夫な","じょうぶな","chắc chắn, bền; khỏe mạnh"]],"一 + 大","Người đàn ông 大 với nét ngang 一 trên đầu là cây trâm cài tóc — thời xưa con trai trưởng thành búi tóc cài trâm, nên nghĩa là 'đàn ông', 'chồng'."],
-    ["幸","HẠNH","hạnh phúc; may mắn","コウ","しあわ(せ), さいわ(い), さち",[["幸せな","しあわせな","hạnh phúc"],["不幸","ふこう","bất hạnh"],["幸運","こううん","vận may"],["幸い","さいわい","may thay, may mắn"],["幸福な","こうふくな","hạnh phúc"],["幸","さち","phúc lành; sản vật (như 海の幸)"]],"土 + 丷 + 干","Vốn vẽ cái cùm tay của tù nhân; thoát được cùm, tránh được hình phạt là điều may mắn — hạnh phúc. Phân biệt với 辛 (cay): 幸 phía trên là 土."],
-    ["暖","NOÃN","ấm áp","ダン","あたた(か), あたた(かい), あたた(まる), あたた(める)",[["暖かい","あたたかい","ấm áp (thời tiết)"],["暖める","あたためる","làm ấm, sưởi ấm"],["暖まる","あたたまる","ấm lên"],["暖房","だんぼう","máy sưởi, hệ thống sưởi"],["温暖な","おんだんな","ôn hòa, ấm áp"],["暖冬","だんとう","mùa đông ấm"]],"日 + 爰","Bộ nhật 日 (mặt trời) cạnh 爰 (gợi âm). Có nắng chiếu vào thì không khí ấm lên — 暖 dùng cho thời tiết, không khí (còn 温 dùng cho nước, đồ vật)."],
   ],
 };

@@ -2,7 +2,7 @@
 
 Web app **ôn từ vựng và luyện thi JLPT**, chỉ làm hai việc đó:
 
-1. **Từ vựng N4 theo bài**: 25 bài (Bài 26–50, Minna no Nihongo Sơ cấp 2), mỗi bài gồm từ vựng (1081 từ, chép từ sách theo đúng thứ tự in), kanji (384 chữ) và **hội thoại, mẫu câu, ví dụ** của bài đó; kanji chưa gặp trong từ vựng nằm ở nhóm *Ngoài bài*. Chọn một bài, vài bài hoặc tất cả, hoặc **học riêng từng loại từ** (danh từ, động từ nhóm I, II・III, tính từ い/な…). Học bằng thẻ lật, trắc nghiệm hoặc gõ romaji; app nhớ mức thuộc của từng mục.
+1. **Từ vựng N4 theo bài**: 25 bài (Bài 26–50, Minna no Nihongo Sơ cấp 2), mỗi bài gồm từ vựng (1081 từ, chép từ sách theo đúng thứ tự in), kanji (269 chữ, mỗi chữ ở bài đầu tiên có từ chứa nó) và **hội thoại, mẫu câu, ví dụ** của bài đó. Chọn một bài, vài bài hoặc tất cả, hoặc **học riêng từng loại từ** (danh từ, động từ nhóm I, II・III, tính từ い/な…). Học bằng thẻ lật, trắc nghiệm hoặc gõ romaji; app nhớ mức thuộc của từng mục.
 2. **Luyện thi**: đề thi thử N4 đầy đủ hoặc từng phần (có phần nghe), lời giải từng câu, sổ lỗi sai, lịch sử điểm.
 
 Chạy hoàn toàn trên máy, không cần backend, không cần tài khoản: dữ liệu học lưu trong `localStorage` của trình duyệt.
@@ -45,7 +45,7 @@ Nghe phát âm cần máy có giọng tiếng Nhật (Windows: Settings → Time
 ## Nội dung và nguồn gốc
 
 - **Từ vựng, mẫu câu, ví dụ, hội thoại N4**: chép từ ảnh chụp sách Minna no Nihongo Sơ cấp 2 (bản dịch tiếng Việt): mục I. Từ vựng (gồm cả 〈会話〉 và 〈読み物〉, bỏ tên riêng ※) và cả ba mục Mẫu câu, Ví dụ, Hội thoại trong II. Phần dịch. Ảnh chỉ có bản tiếng Việt nên câu tiếng Nhật (kèm furigana) do Claude viết lại theo sách, **chưa dò với bản in** (`checked: false`, trang hội thoại có dòng nhắc); dò xong bài nào thì sửa câu và đổi `checked: true`. Từ nào trùng với dữ liệu KOTOBA cũ thì giữ câu ví dụ và loại từ cũ. Sách có lỗi in vài chỗ, đã chép nguyên văn. Thấy chỗ nào sai thì sửa thẳng trong `data/n4/bai-NN.js`.
-- **Kanji N4**: nhập từ file xuất (CSV) của KOTOBA, gói khởi đầu N4: 384 kanji. Nội dung do nguồn đó soạn, có thể còn sai sót. Cân nhắc bản quyền trước khi để repo công khai.
+- **Kanji N4**: nhập từ file xuất (CSV) của KOTOBA, gói khởi đầu N4: 384 kanji. Chỉ 269 chữ có trong từ vựng sách mới được học theo bài; 115 chữ còn lại nằm ở `data/n4/ngoai-bai.js`, chỉ để đề thi thử gắn furigana và giải thích chữ. Từ ví dụ của mỗi chữ: các từ trong sách có chữ đó đứng đầu, sau đó là từ của KOTOBA. Nội dung do nguồn đó soạn, có thể còn sai sót. Cân nhắc bản quyền trước khi để repo công khai.
 - **Đề thi thử N4** (`data/jlpt/`): nội dung tự soạn cho app.
 
 ## Đưa lên GitHub / Vercel
@@ -70,8 +70,8 @@ Sau khi sửa dữ liệu, chạy `npm test`: các test bắt lỗi nhập liệ
 index.html           khung trang (điều hướng 5 mục), các màn hình đổi theo #/route
 css/tokens.css       design token (nơi duy nhất có giá trị thô: màu, px)
 css/style.css        component, chỉ dùng token
-data/n4/             25 file bài N4 (Bài 26–50: từ vựng + mẫu câu + ví dụ + hội thoại + kanji) và ngoai-bai.js (kanji chưa gặp trong từ vựng)
-data/n4.js           ghép các file trên: N4_LESSONS, N4_VOCAB, KANJI_N4, loại từ (POS)
+data/n4/             25 file bài N4 (Bài 26–50: từ vựng + mẫu câu + ví dụ + hội thoại + kanji) và ngoai-bai.js (kanji không có trong sách, chỉ để đề thi tra cứu)
+data/n4.js           ghép các file trên: N4_LESSONS, N4_VOCAB, KANJI_N4 (học theo bài), KANJI_LOOKUP_N4 (tra cứu cho đề thi), loại từ (POS)
 data/kanji-notes.js  cấu tạo + mẹo nhớ của 80 chữ, nhóm chữ dễ nhầm
 data/jlpt/           đề thi thử N4
 js/main.js           router (có tham số)

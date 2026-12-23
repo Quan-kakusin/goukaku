@@ -74,6 +74,7 @@ export default {
     words: ["係員","コース","スタート","－位","優勝します"],
   },
   kanji: [
-    ["勝","THẮNG","thắng; vượt trội, hơn","ショウ","か(つ), かっ, まさ(る)",[["勝つ","かつ","thắng"],["勝負","しょうぶ","thắng thua, trận đấu"],["勝手に","かってに","tự ý, tùy tiện"],["一勝","いっしょう","một trận thắng"],["優勝する","ゆうしょうする","vô địch, giành chức vô địch"],["決勝","けっしょう","trận chung kết"],["勝る","まさる","vượt trội, hơn"]],"月 + 龹 + 力","Chữ gồm phần 朕 (bên trái 月, bên phải 龹) và bộ lực 力 (sức mạnh) ở dưới. Mẹo nhớ: dốc hết sức lực 力 thì giành được chiến thắng."],
+    ["信","TÍN","tin, tin tưởng; tín hiệu; thư tín","シン","",[["信じます","しんじます","tin"],["信号","しんごう","đèn giao thông, tín hiệu"],["自信","じしん","sự tự tin"],["信用","しんよう","tín nhiệm, tin dùng"],["信頼","しんらい","tin cậy"],["信仰","しんこう","tín ngưỡng, đức tin"],["受信","じゅしん","nhận (tin, thư, sóng)"]],"亻 + 言","Người 亻 đứng cạnh lời nói 言. Người giữ đúng lời mình nói thì đáng tin — nên nghĩa là tin, tín nhiệm; mở rộng thành tin tức, tín hiệu (信号)."],
+    ["勝","THẮNG","thắng; vượt trội, hơn","ショウ","か(つ), かっ, まさ(る)",[["優勝します","ゆうしょうします","chiến thắng"],["勝つ","かつ","thắng"],["勝負","しょうぶ","thắng thua, trận đấu"],["勝手に","かってに","tự ý, tùy tiện"],["一勝","いっしょう","một trận thắng"],["決勝","けっしょう","trận chung kết"],["勝る","まさる","vượt trội, hơn"]],"月 + 龹 + 力","Chữ gồm phần 朕 (bên trái 月, bên phải 龹) và bộ lực 力 (sức mạnh) ở dưới. Mẹo nhớ: dốc hết sức lực 力 thì giành được chiến thắng."],
   ],
 };

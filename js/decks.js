@@ -1,5 +1,4 @@
-// Bộ từ vựng N4: Bài 26–50, mỗi bài gồm từ vựng và kanji của bài đó (kanji nằm ở bài đầu tiên có từ chứa chữ đó;
-// kanji chưa gặp trong từ vựng nằm ở nhóm "Ngoài bài").
+// Bộ từ vựng N4: Bài 26–50 theo sách, mỗi bài gồm từ vựng và kanji của bài đó (kanji nằm ở bài đầu tiên có từ chứa chữ đó).
 //
 // Thẻ: { id, deck ('vocab' | 'kanji'), group (nhãn nhóm), word (chữ hiện ở mặt Nhật), kana (cách đọc), vi, ...phần riêng }
 //   vocab: lesson, kanji (chữ Hán gốc), ex, exVi, type, pos (loại từ, xem POS trong data/n4.js)   · kanji: char, hv, on, kun, words, parts, note
@@ -35,8 +34,6 @@ function n4Groups() {
   });
   const own = words.filter(w => !w.lesson);
   if (own.length) groups.push({ ...withIds('0', '+', own.map(vocabCard)), title: 'Từ bạn tự thêm', name: 'Từ của bạn' });
-  const rest = KANJI_N4.filter(k => !k.lesson).map(kanjiCard);
-  if (rest.length) groups.push({ ...withIds('x', 'Ngoài', rest), title: 'Kanji chưa gặp trong từ vựng N4', name: 'Ngoài bài' });
   return groups;
 }
 
@@ -97,7 +94,7 @@ export const DECKS = [N4_DECK];
 export const decksFor = level => DECKS.filter(d => d.level === level);
 export const deckOfLevel = level => decksFor(level)[0];
 
-// Tên các bài đang chọn, gộp số liền nhau: 26, 27, 28, 30 → "Bài 26–28, 30". Nhóm không đánh số (Ngoài bài) ghi tên.
+// Tên các bài đang chọn, gộp số liền nhau: 26, 27, 28, 30 → "Bài 26–28, 30". Nhóm không đánh số (Từ của bạn) ghi tên.
 export function selectionName(sel) {
   if (!sel.length) return 'Cả bộ';
   const runs = [];

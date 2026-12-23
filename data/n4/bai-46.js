@@ -78,8 +78,7 @@ export default {
     words: ["ガスサービスセンター","ガスレンジ","具合","申し訳ありません。","どちら様でしょうか。","お待たせしました。","向かいます"],
   },
   kanji: [
-    ["帰","QUY","về, trở về","キ","かえ(る), かえ(す)",[["帰る","かえる","về"],["帰国","きこく","về nước"],["帰り","かえり","lúc về, đường về"]],"丨 + 丿 + 彐 + 冖 + 巾","Dạng giản lược của 歸; phần bên phải là cái chổi 帚 — xưa chỉ cô dâu cầm chổi về nhà chồng, từ đó có nghĩa 'trở về'."],
-    ["宅","TRẠCH","nhà ở; nhà (của ai đó)","タク","",[["お宅","おたく","nhà (của người khác, cách nói lịch sự)"],["帰宅","きたく","về nhà"],["自宅","じたく","nhà riêng, nhà mình"],["住宅","じゅうたく","nhà ở"],["宅配便","たくはいびん","dịch vụ giao hàng tận nhà"],["社宅","しゃたく","nhà ở do công ty cấp"]],"宀 + 乇","Mái nhà 宀 che trên 乇 (cây non bám rễ, âm タク) — nơi con người bám trụ, sinh sống dưới mái nhà; nghĩa là nhà ở."],
-    ["部","BỘ","bộ phận; phòng, ban; phần","ブ","",[["全部","ぜんぶ","toàn bộ, tất cả"],["部屋","へや","căn phòng"],["部長","ぶちょう","trưởng phòng"],["一部","いちぶ","một phần"],["テニス部","テニスぶ","câu lạc bộ quần vợt"],["工学部","こうがくぶ","khoa kỹ thuật"],["大部分","だいぶぶん","phần lớn"]],"立 + 口 + 阝","Bên trái là 咅 (trông như 立 đặt trên 口), bên phải là bộ ấp 阝 (vùng đất). Mẹo nhớ: vùng đất được chia thành từng khu, từng phần — nên chữ mang nghĩa 'bộ phận, phòng ban'."],
+    ["届","GIỚI","gửi đến, chuyển tới; đơn trình báo","","とど(ける), とど(く)",[["届きます","とどきます","đến [hành lý ～]"],["届けます","とどけます","đưa đến, chuyển đến"],["婚姻届","こんいんとどけ","giấy đăng ký kết hôn"],["欠席届","けっせきとどけ","đơn xin vắng mặt"],["届け出る","とどけでる","trình báo, khai báo"]],"尸 + 由","Bộ thi 尸 bao trên 由 (lý do). Mẹo nhớ: có lý do 由 thì phải làm đơn trình báo gửi tới nơi — nghĩa là gửi đến, tới nơi; danh từ 届 là tờ đơn trình báo."],
+    ["留","LƯU","ở lại, lưu lại; giữ lại","リュウ, ル","と(める), と(まる)",[["留守","るす","vắng nhà, đi vắng"],["留学する","りゅうがくする","du học"],["留学生","りゅうがくせい","du học sinh"],["留守番電話","るすばんでんわ","điện thoại trả lời tự động"],["留める","とめる","gắn, giữ chặt"],["書き留め","かきとめ","thư bảo đảm"],["書留","かきとめ","thư bảo đảm (cách viết gọn)"]],"卯 + 田","Phần trên là biến dạng của 卯 (chỉ âm), phần dưới là ruộng 田 (chỉ nghĩa): dừng lại, ở lại một chỗ. Thường gặp trong 留学 (du học – ở lại nước ngoài để học)."],
   ],
 };

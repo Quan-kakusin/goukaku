@@ -13,10 +13,10 @@ test('app chỉ có một bộ từ vựng: N4', () => {
   assert.deepEqual(decksFor('n5'), []);
 });
 
-test('N4: Bài 26–50 rồi nhóm Ngoài bài; mỗi bài có từ vựng, id thẻ không trùng, đủ 1081 từ và 384 kanji', () => {
+test('N4: đúng 25 nhóm Bài 26–50; mỗi bài có từ vựng, id thẻ không trùng, đủ 1081 từ và 269 kanji', () => {
   const groups = n4.groups();
   assert.deepEqual(groups.slice(0, 25).map(g => g.id), Array.from({ length: 25 }, (_, i) => String(i + 26)));
-  assert.equal(groups.at(-1).id, 'x');
+  assert.equal(groups.length, 25);
   for (const g of groups) {
     assert.ok(g.cards.length > 0, `${g.id}: nhóm rỗng`);
     for (const c of g.cards) for (const f of ['id', 'word', 'kana', 'vi']) assert.ok(c[f], `thẻ ${c.id} thiếu ${f}`);
@@ -24,7 +24,7 @@ test('N4: Bài 26–50 rồi nhóm Ngoài bài; mỗi bài có từ vựng, id t
   for (const g of groups.slice(0, 25)) assert.ok(g.cards.some(c => c.deck === 'vocab'), `${g.id}: không có từ vựng`);
   const cards = groups.flatMap(g => g.cards);
   assert.equal(cards.filter(c => c.deck === 'vocab').length, 1081);
-  assert.equal(cards.filter(c => c.deck === 'kanji').length, 384);
+  assert.equal(cards.filter(c => c.deck === 'kanji').length, 269);
   assert.equal(new Set(cards.map(c => c.id)).size, cards.length);
   assert.equal(allIds(n4).length, cards.length);
 });
@@ -33,7 +33,7 @@ test('trang chủ đếm tiến độ theo loại: từ vựng và kanji', () =>
   const kinds = kindIds('n4');
   assert.deepEqual(kinds.map(k => k.kind), ['vocab', 'kanji']);
   assert.equal(kinds[0].ids.length, 1081);
-  assert.equal(kinds[1].ids.length, 384);
+  assert.equal(kinds[1].ids.length, 269);
 });
 
 test('chọn bài cho ra đúng thẻ của bài đó; chọn nhiều bài gộp lại; chọn tất cả không có thẻ trùng', () => {
@@ -65,7 +65,7 @@ test('từ nhiều cách đọc: cách đầu là chính, các cách còn lại 
 });
 
 test('trắc nghiệm trộn từ vựng và kanji; id câu quy về đúng mục tiến độ; "Tất cả" ra đủ số mục', () => {
-  const cards = n4.cards(['26', '27', 'x']);
+  const cards = n4.cards(['26', '27']);
   const all = n4.quiz(cards, { count: 'all', rng });
   assert.ok(all.length > 20, 'ra nhiều hơn mặc định 20 câu khi chọn Tất cả');
   assert.ok(all.length <= cards.length);
@@ -84,7 +84,7 @@ test('câu hỏi dựng lại từ id vẫn quy về đúng mục; câu của đ
 });
 
 test('gõ romaji: mục có id để ghi tiến độ; kanji nhìn chữ Hán gõ cách đọc', () => {
-  const items = n4.typingItems(n4.cards(['26', '27', 'x']));
+  const items = n4.typingItems(n4.cards(['26', '27']));
   assert.ok(items.length > 0);
   for (const it of items) for (const f of ['id', 'word', 'kana', 'vi']) assert.ok(it[f], `mục gõ thiếu ${f}`);
   assert.ok(items.some(it => it.kj === true), 'có mục kanji');
@@ -97,12 +97,13 @@ test('ôn nhanh: lấy mục của đúng cấp đang học', () => {
   assert.ok(list.every(c => c.id.startsWith('n4:') || c.id.startsWith('kj:')));
 });
 
-test('tên các bài đang chọn: gộp số liền nhau, nhóm Ngoài bài ghi tên, chưa chọn là cả bộ', () => {
+test('tên các bài đang chọn: gộp số liền nhau, nhóm Từ của bạn ghi tên, chưa chọn là cả bộ', () => {
   const g = id => deckOfLevel('n4').groups().find(x => x.id === id);
   assert.equal(selectionName([]), 'Cả bộ');
   assert.equal(selectionName([g('26')]), 'Bài 26');
   assert.equal(selectionName([g('30'), g('26'), g('27'), g('28')]), 'Bài 26–28, 30');
-  assert.equal(selectionName([g('x'), g('41')]), 'Bài 41 · Ngoài bài');
-  assert.equal(selectionName([g('x')]), 'Ngoài bài');
-  assert.equal(selectionName(deckOfLevel('n4').groups().filter(x => x.id !== 'x')), 'Bài 26–50');
+  const own = { id: '0', label: '+', name: 'Từ của bạn' };
+  assert.equal(selectionName([own, g('41')]), 'Bài 41 · Từ của bạn');
+  assert.equal(selectionName([own]), 'Từ của bạn');
+  assert.equal(selectionName(deckOfLevel('n4').groups()), 'Bài 26–50');
 });

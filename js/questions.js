@@ -6,7 +6,7 @@
 // id ổn định để sổ lỗi sai và lịch sử đề dựng lại được câu hỏi:
 //   'v:<id từ>' chọn nghĩa · 'w:<id từ>' chọn từ theo nghĩa · 'k:<từ>' đọc kanji · 'p:<từ>' chọn chữ Hán · 'h:<chữ>' Hán Việt → chữ · 'tk:<từ>' / 'tp:<từ>' đọc / chọn chữ của mục Kanji hay thi · 'kam:<từ>' / 'kaw:<từ>' katakana · 'j:<đề>:<mục>-<số>' đề thi thử N5.
 
-import { KANJI_N4 as KANJI, KANJI_NOTES_N4 as KANJI_NOTES } from '../data/n4.js';
+import { KANJI_N4 as KANJI, KANJI_LOOKUP_N4, KANJI_NOTES_N4 as KANJI_NOTES } from '../data/n4.js';
 import { findMockQuestion } from './mock.js';
 import { askedMeaning } from './meaning.js';
 
@@ -61,11 +61,14 @@ const firstUnique = (items, key, n) => {
 const len = s => [...s].length;
 
 // ---- Kanji: chọn cách đọc đúng của một từ ----
-export const KANJI_WORDS = firstUnique(
-  KANJI.flatMap(k => k.words.map(w => ({ ...w, kanji: k.char, group: k.group }))),
+const wordsOf = list => firstUnique(
+  list.flatMap(k => k.words.map(w => ({ ...w, kanji: k.char, group: k.group }))),
   w => w.word,
   Infinity,
 );
+export const KANJI_WORDS = wordsOf(KANJI);
+// Từ ví dụ của mọi kanji, kể cả chữ không có trong sách: chỉ để giải thích câu trong đề thi thử
+export const LOOKUP_WORDS = wordsOf(KANJI_LOOKUP_N4);
 
 export function kanjiQuestion(kw, rng) {
   const n = len(kw.kana);
@@ -235,7 +238,7 @@ export function choiceNote(q, text, words) {
     const k = KANJI_BY_CHAR.get(text);
     return k ? `${k.char} là ${k.hv}, nghĩa là "${k.vi}".` : null;
   }
-  const kanjiPool = KANJI_WORDS;
+  const kanjiPool = LOOKUP_WORDS;
   if (q.kind === 'kanjipick') {
     const kw = kanjiPool.find(x => x.word === text);
     return kw ? `${kw.word} đọc là ${kw.kana}, nghĩa là "${kw.vi}".` : null;

@@ -1,7 +1,7 @@
 // Furigana (chữ hiragana nhỏ phía trên chữ Hán) cho mục Kanji và đề thi thử.
 // Hàm thuần (trừ phần nhớ lựa chọn bật/tắt): không đụng DOM, test được.
 
-import { N4_VOCAB, KANJI_N4 } from '../data/n4.js';
+import { N4_VOCAB, KANJI_LOOKUP_N4 } from '../data/n4.js';
 import { toHiragana } from './kana-data.js';
 
 const HAN = /[㐀-鿿々]/;
@@ -31,7 +31,19 @@ function addPair(word, kana) {
   }
 }
 for (const w of N4_VOCAB) addPair(w.kanji, w.kana);
-for (const k of KANJI_N4) for (const w of k.words) addPair(w.word, w.kana);
+// Sách ghi động từ ở thể ます; đề thi hay dùng thể từ điển (運ぶ, 通る) và danh từ của động từ する (質問, 運動)
+const U_ROW = { い: 'う', き: 'く', ぎ: 'ぐ', し: 'す', ち: 'つ', に: 'ぬ', び: 'ぶ', み: 'む', り: 'る' };
+function plainForms(word, kana, pos) {
+  if (!word.endsWith('ます') || !kana.endsWith('ます')) return [];
+  const [w, k] = [word.slice(0, -2), kana.slice(0, -2)];
+  if ((pos === 'suru' || pos === 'v2') && w.endsWith('し')) return [[w.slice(0, -1), k.slice(0, -1)], [`${w.slice(0, -1)}する`, `${k.slice(0, -1)}する`]];
+  if (pos === 'v2' && w.endsWith('来')) return [[`${w}る`, `${k.slice(0, -1)}くる`]];
+  if (pos === 'v2') return [[`${w}る`, `${k}る`]];
+  if (pos === 'v1' && U_ROW[w.at(-1)] && U_ROW[k.at(-1)]) return [[w.slice(0, -1) + U_ROW[w.at(-1)], k.slice(0, -1) + U_ROW[k.at(-1)]]];
+  return [];
+}
+for (const w of N4_VOCAB) if (!w.kanji.includes('、')) for (const [word, kana] of plainForms(w.kanji, w.kana, w.pos)) addPair(word, kana);
+for (const k of KANJI_LOOKUP_N4) for (const w of k.words) addPair(w.word, w.kana);
 // Từ hay gặp trong đề nhưng không có trong danh sách trên
 const EXTRA = {
   私: 'わたし', 何: 'なに', 今日: 'きょう', 明日: 'あした', 昨日: 'きのう', 毎日: 'まいにち', 毎朝: 'まいあさ', 毎晩: 'まいばん', 今朝: 'けさ', 今年: 'ことし', 来年: 'らいねん', 去年: 'きょねん',
@@ -48,6 +60,7 @@ Object.assign(EXTRA, {
   親切: 'しんせつ', 大切: 'たいせつ', 案内: 'あんない', 文章: 'ぶんしょう', 外国: 'がいこく', 外国人: 'がいこくじん', 外国語: 'がいこくご', 夕方: 'ゆうがた', 大きらい: 'だいきらい',
   朝ご飯: 'あさごはん', 晩ご飯: 'ばんごはん', 一回: 'いっかい', 二回: 'にかい', 三回: 'さんかい', 何回: 'なんかい', 何枚: 'なんまい', 何度: 'なんど',
   北海道: 'ほっかいどう', 大阪: 'おおさか', 佐藤: 'さとう', 山本: 'やまもと', 先輩: 'せんぱい', 日帰り: 'ひがえり', 坂: 'さか',
+  飲み物: 'のみもの', 買い物: 'かいもの', 切符: 'きっぷ', 親子: 'おやこ', 市場: 'いちば',
 });
 for (const [w, r] of Object.entries(EXTRA)) dict.set(w, r);
 

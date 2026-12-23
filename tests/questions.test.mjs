@@ -70,7 +70,7 @@ test('đáp án nhiễu của từ vựng ưu tiên cùng bài và không trùng
 });
 
 test('lựa chọn sai của kanji ưu tiên cách đọc có độ dài gần đáp án', () => {
-  const kw = KANJI_WORDS.find(w => w.word === '日曜日');
+  const kw = KANJI_WORDS.find(w => w.word === '場所');
   const q = kanjiQuestion(kw, seeded(5));
   const n = [...kw.kana].length;
   assert.ok(q.choices.filter(c => c !== q.answer).every(c => Math.abs([...c].length - n) <= 1));

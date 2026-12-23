@@ -263,7 +263,7 @@ function workspace(root, deck, firstKind = 'all') {
   function start(mode) {
     const cards = pool();
     if (!cards.length) return toast('Chưa có mục nào để học. Hãy chọn nhóm hoặc bỏ tùy chọn "Bỏ qua mục đã thuộc".');
-    const label = `${selected.size} ${selected.has('x') && selected.size === 1 ? 'nhóm' : 'bài'}${kind === 'all' ? '' : ` · ${KIND_LABELS[kind]}`}`;
+    const label = `${selected.size} ${selected.has('0') && selected.size === 1 ? 'nhóm' : 'bài'}${kind === 'all' ? '' : ` · ${KIND_LABELS[kind]}`}`;
     if (mode === 'flash') return startStudy({ mode, deck: deck.id, label, cards, front: 'jp', back: '#/words' });
     if (mode === 'typing') {
       const items = deck.typingItems(cards);

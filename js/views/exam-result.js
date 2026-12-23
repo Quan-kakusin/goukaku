@@ -10,7 +10,7 @@ import { KINDS, SECTIONS, choiceNote, isAnswerChoice, resolveQuestion } from '..
 import { encouragement } from '../insights.js';
 import { romajiOf } from '../romaji.js';
 import { speakScript } from '../tts.js';
-import { KANJI_N4 as KANJI } from '../../data/n4.js';
+import { KANJI_LOOKUP_N4 as KANJI } from '../../data/n4.js';
 import { scriptBlock } from './script-block.js';
 import { launchFromIds, launchMock } from './launch.js';
 import { scoreMock, findMockQuestion, getPaper, PASS } from '../mock.js';

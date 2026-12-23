@@ -9,12 +9,12 @@ import { takePending, setLast } from '../exam-session.js';
 import { toItem, makeEntry, formatDuration, spokenDuration } from '../exam.js';
 import { addExam, save } from '../storage.js';
 import { recordAnswer } from '../mistakes.js';
-import { KINDS, KANJI_WORDS, shuffle } from '../questions.js';
+import { KINDS, LOOKUP_WORDS, shuffle } from '../questions.js';
 import { GAP, dueRetry } from '../review.js';
 import { getRetypePref, setRetypePref } from '../prefs.js';
 import { convertInput, finalizeKana } from '../ime.js';
 import { isCorrect } from '../words.js';
-import { KANJI_N4 } from '../../data/n4.js';
+import { KANJI_LOOKUP_N4 } from '../../data/n4.js';
 import { studyInfo } from '../explain.js';
 import { answerBox } from './word-parts.js';
 import { lessonTitle, getAllWords } from '../deck.js';
@@ -330,7 +330,7 @@ export function mount(root) {
   // ----- Gõ lại để qua câu (bật bằng ô "Sai thì gõ lại") -----
   // Từ cần gõ là từ tiếng Nhật mà câu đang hỏi; câu không gắn với từ nào (chữ Hán đơn, đề thi) thì không bắt gõ
   function retypeTarget(q) {
-    const info = studyInfo(q, { words: getAllWords(), kanjiWords: KANJI_WORDS, kanji: KANJI_N4 });
+    const info = studyInfo(q, { words: getAllWords(), kanjiWords: LOOKUP_WORDS, kanji: KANJI_LOOKUP_N4 });
     if (!info?.kana) return null;
     return getAllWords().find(w => w.id === q.ref?.wordId) ?? { word: info.written, kana: info.kana };
   }
@@ -411,7 +411,7 @@ export function mount(root) {
     return answerBox({
       ok,
       head: [mark(ok), !ok && h('span', null, 'Đáp án đúng: ', h('strong', { lang: q.choiceLang }, q.answer))],
-      info: studyInfo(q, { words: getAllWords(), kanjiWords: KANJI_WORDS, kanji: KANJI_N4 }),
+      info: studyInfo(q, { words: getAllWords(), kanjiWords: LOOKUP_WORDS, kanji: KANJI_LOOKUP_N4 }),
       plain: q.explain,
     });
   }

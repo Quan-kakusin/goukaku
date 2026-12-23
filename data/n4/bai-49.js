@@ -80,6 +80,8 @@ export default {
     words: ["－年－組","出します","よろしくお伝えください。","失礼いたします。"],
   },
   kanji: [
-    ["活","HOẠT","sống; hoạt động; sinh động","カツ, カッ","",[["生活","せいかつ","cuộc sống, sinh hoạt"],["活動","かつどう","hoạt động"],["活字","かつじ","chữ in"],["活気","かっき","sức sống, không khí sôi nổi"],["活躍する","かつやくする","hoạt động tích cực, thể hiện xuất sắc"],["活用","かつよう","tận dụng; sự chia (động từ)"],["活発な","かっぱつな","hoạt bát, sôi nổi"],["食生活","しょくせいかつ","thói quen ăn uống"]],"氵 + 舌","Bộ thủy 氵 (nước) cạnh 舌 (lưỡi) — dòng nước chảy róc rách không ngừng như có sức sống; nghĩa là sống, hoạt động."],
+    ["奥","ÁO","phía trong cùng; sâu bên trong; vợ (người khác)","オウ","おく",[["奥様","おくさま","vợ của người khác (kính ngữ của おくさん)"],["奥","おく","phía trong, sâu bên trong"],["奥さん","おくさん","vợ (của người khác), bà"],["奥歯","おくば","răng hàm"],["奥ゆかしい","おくゆかしい","thanh nhã, kín đáo"],["奥行き","おくゆき","chiều sâu"]],"冂 + 米 + 大","Khung 冂 (gian nhà) bao lấy 米, bên dưới là 大. Nghĩa gốc là góc sâu kín nhất trong nhà — 'phía trong cùng'; người vợ ở gian trong nên được gọi là 奥さん."],
+    ["部","BỘ","bộ phận; phòng, ban; phần","ブ","",[["医学部","いがくぶ","khoa y"],["全部","ぜんぶ","toàn bộ, tất cả"],["部屋","へや","căn phòng"],["部長","ぶちょう","trưởng phòng"],["一部","いちぶ","một phần"],["テニス部","テニスぶ","câu lạc bộ quần vợt"],["工学部","こうがくぶ","khoa kỹ thuật"],["大部分","だいぶぶん","phần lớn"]],"立 + 口 + 阝","Bên trái là 咅 (trông như 立 đặt trên 口), bên phải là bộ ấp 阝 (vùng đất). Mẹo nhớ: vùng đất được chia thành từng khu, từng phần — nên chữ mang nghĩa 'bộ phận, phòng ban'."],
+    ["進","TIẾN","tiến lên; tiến bộ","シン","すす(む), すす(める)",[["進みます","すすみます","học lên"],["進める","すすめる","xúc tiến, đẩy (công việc)"],["進学","しんがく","học lên cao"],["進歩","しんぽ","tiến bộ"],["進化","しんか","tiến hóa"],["昇進","しょうしん","thăng chức"],["先進国","せんしんこく","nước phát triển"]],"辶 + 隹","Bộ sước 辶 (bước đi) chỉ nghĩa, 隹 (chim đuôi ngắn) là phần còn lại của chữ cổ; nghĩa là tiến lên. Các chữ có 辶 như 近, 遠, 運, 送, 通 đều liên quan đến di chuyển."],
   ],
 };

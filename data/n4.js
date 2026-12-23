@@ -1,5 +1,6 @@
 // Dữ liệu N4: 25 bài (Bài 26–50, Minna no Nihongo Sơ cấp 2) trong data/n4/bai-NN.js, mỗi file gồm từ vựng và kanji của bài.
-// Kanji chưa gặp trong từ vựng N4 nằm ở data/n4/ngoai-bai.js. Sửa hay thêm từ: sửa thẳng các file đó.
+// Kanji học theo bài là các chữ có trong từ vựng sách. data/n4/ngoai-bai.js giữ các chữ không có trong sách, chỉ để đề thi thử tra cứu
+// (gắn furigana, giải thích chữ), không đưa vào phần học. Sửa hay thêm từ: sửa thẳng các file đó.
 import bai26 from './n4/bai-26.js';
 import bai27 from './n4/bai-27.js';
 import bai28 from './n4/bai-28.js';
@@ -79,11 +80,13 @@ export const N4_LESSONS = FILES.map((file, i) => {
 });
 export const N4_VOCAB = N4_LESSONS.flatMap(l => l.vocab);
 
-// Kanji N4 cùng dạng với data/kanji-n5.js; group = "Bài n" (bài đầu tiên có từ chứa chữ này) hoặc "Ngoài bài"
+// Kanji N4: mỗi chữ thuộc bài đầu tiên có từ vựng chứa chữ đó (group = "Bài n"). Từ ví dụ: từ trong sách đứng trước, từ KOTOBA sau.
 const kanjiRows = (rows, lesson) =>
   rows.map(([char, hv, vi, on, kun, words, parts, note]) => ({
     char, hv, vi, on, kun, lesson, group: lesson ? `Bài ${lesson}` : 'Ngoài bài', parts, note,
     words: words.map(([word, kana, wvi]) => ({ word, kana, vi: wvi })),
   }));
-export const KANJI_N4 = [...FILES.flatMap((f, i) => kanjiRows(f.kanji, N4_FIRST_LESSON + i)), ...kanjiRows(ngoaiBai.kanji, 0)];
+export const KANJI_N4 = FILES.flatMap((f, i) => kanjiRows(f.kanji, N4_FIRST_LESSON + i));
+// Mọi kanji để đề thi thử tra furigana và giải thích chữ: chữ học theo bài và chữ không có trong sách (chữ sau không phải thẻ học)
+export const KANJI_LOOKUP_N4 = [...KANJI_N4, ...kanjiRows(ngoaiBai.kanji, 0)];
 export const KANJI_NOTES_N4 = Object.fromEntries(KANJI_N4.map(k => [k.char, [k.parts, k.note]]));

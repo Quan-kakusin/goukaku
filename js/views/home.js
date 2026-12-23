@@ -29,7 +29,7 @@ export function mount(root) {
   const last = state.exams.find(e => e.paper && levelPapers.some(p => p.id === e.paper));
   const mistakes = Object.keys(state.mistakes).length;
 
-  const groupCount = deck.groups().filter(g => g.id !== 'x').length;
+  const groupCount = deck.groups().filter(g => Number(g.id) > 0).length;
   const percent = c => (c.total ? Math.round((100 * c.mastered) / c.total) : 0);
 
   const hero = h(
