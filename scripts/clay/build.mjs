@@ -1,4 +1,5 @@
 // Dựng lại toàn bộ hình đất sét: node scripts/clay/build.mjs
+// Chỉ dựng hình góc TOEIC (icon nghe/đọc/giờ và tranh toeic-full), không đụng hình khác: node scripts/clay/build.mjs toeic
 // Xuất PNG rồi nén sang WebP bằng Edge/Chrome (đặt biến CLAY_BROWSER nếu đường dẫn khác).
 
 import { tmpdir } from 'node:os';
@@ -9,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { render, bounds, png, sphere } from './engine.mjs';
 import { renderLand, boundsLand, projectLand } from './landscape.mjs';
 import { SKY, heroTerrain, heroCamera, heroTrees, heroLoose, footerTerrain, footerCamera, footerTrees, footerSwaying, footerProps, footerPit, footerLogo, runner, SPLASH_AT, BALL_COLORS, RINGS } from './scenery.mjs';
-import { logo, icons, heroLayers, studios, studioCamera, bands } from './scenes.mjs';
+import { logo, icons, heroLayers, studios, studioCamera, bands, toeicStudio, toeicArt } from './scenes.mjs';
 
 const PUBLIC = fileURLToPath(new URL('../../public/', import.meta.url));
 const JS = fileURLToPath(new URL('../../js/', import.meta.url));
@@ -22,6 +23,17 @@ rmSync(stage, { recursive: true, force: true });
 mkdirSync(stage, { recursive: true });
 const catcher = y => ({ y, catcher: true });
 
+const iconCam = { size: [128, 128], span: 3.25, target: [0, -0.05, 0], pitch: 17, yaw: -17 };
+const TOEIC_ICONS = ['listen', 'read', 'timer'];
+if (process.argv[2] === 'toeic') {
+  for (const name of TOEIC_ICONS) images.push([`icons/${name}`, await render({ prims: icons[name], cam: iconCam, ss: 3, grain: 0.5 })]);
+  images.push(['art/toeic-full', await render({ prims: toeicArt, cam: studioCamera, ...toeicStudio })]);
+  for (const [name, image] of images) writeFileSync(`${stage}/${name.replaceAll('/', '__')}.png`, png(image));
+  await toWebp(stage, PUBLIC);
+  console.log('toeic');
+  process.exit(0);
+}
+
 // Logo
 const logoCam = { size: [512, 512], span: 3.35, target: [0.06, 0.06, 0], pitch: 10, yaw: -12 };
 writeFileSync(`${PUBLIC}logo.png`, png(await render({ prims: logo, cam: logoCam, ss: 3, grain: 0.35 })));
@@ -29,7 +41,7 @@ console.log('logo');
 
 // Icon
 for (const [name, prims] of Object.entries(icons)) {
-  images.push([`icons/${name}`, await render({ prims, cam: { size: [128, 128], span: 3.25, target: [0, -0.05, 0], pitch: 17, yaw: -17 }, ss: 3, grain: 0.5 })]);
+  images.push([`icons/${name}`, await render({ prims, cam: iconCam, ss: 3, grain: 0.5 })]);
 }
 console.log('icons');
 
@@ -67,6 +79,7 @@ for (const [name, { base, parts }] of Object.entries(bands)) {
 const { base, parts } = bands.vocab;
 images.push(['art/vocab-full', await render({ prims: [base, parts.filter(p => p.name !== 'back').map(p => p.prims)], cam: studioCamera, ...studios.vocab })]);
 images.push(['art/exam-full', await render({ prims: [bands.exam.base, bands.exam.parts.filter(p => p.name !== 'wrong').map(p => p.prims)], cam: studioCamera, ...studios.exam })]);
+images.push(['art/toeic-full', await render({ prims: toeicArt, cam: studioCamera, ...toeicStudio })]);
 writeMotion();
 
 // Chân trang: nền (đồi, rừng, máng, hồ bi); cây gần, logo, viên bi đỏ và các vòng bi là lớp riêng

@@ -1,6 +1,13 @@
 # lumj (ja_paines)
 
-Web app **ôn từ vựng và luyện thi JLPT**, chỉ làm hai việc đó:
+Web học ngoại ngữ có **hai góc học**, đăng nhập xong thì chọn ở trang đầu (`/`):
+
+- **Tiếng Nhật N4** (`/nihongo/`): ôn từ vựng và luyện thi JLPT, mô tả bên dưới.
+- **Luyện thi TOEIC** (`/toeic/`): 10 đề Listening & Reading như thi thật, luyện từng Part, lời giải từng câu. Xem mục [Góc TOEIC](#góc-toeic).
+
+Hai góc cùng khung giao diện, mỗi góc có công tắc **日本語 / TOEIC** ở thanh trên để sang góc kia. Tiến độ mỗi góc lưu riêng trong trình duyệt.
+
+Góc tiếng Nhật là web app **ôn từ vựng và luyện thi JLPT**, chỉ làm hai việc đó:
 
 1. **Từ vựng N4 theo bài**: 25 bài (Bài 26–50, Minna no Nihongo Sơ cấp 2), mỗi bài gồm từ vựng (1081 từ, chép từ sách theo đúng thứ tự in), kanji (269 chữ, mỗi chữ ở bài đầu tiên có từ chứa nó) và **hội thoại, mẫu câu, ví dụ** của bài đó. Chọn một bài, vài bài hoặc tất cả, hoặc **học riêng từng loại từ** (danh từ, động từ nhóm I, II・III, tính từ い/な…). Học bằng thẻ lật, trắc nghiệm hoặc gõ romaji; app nhớ mức thuộc của từng mục.
 2. **Luyện thi**: đề thi thử N4 đầy đủ hoặc từng phần (có phần nghe), lời giải từng câu, sổ lỗi sai, lịch sử điểm.
@@ -42,11 +49,29 @@ App là JavaScript thuần (không React/Vue); Vite chỉ lo dev server, gom và
 
 Nghe phát âm cần máy có giọng tiếng Nhật (Windows: Settings → Time & language → Language → thêm Japanese).
 
+## Góc TOEIC
+
+- **Thi thử** (`#/tests`): 10 đề, mỗi đề 200 câu theo cấu trúc mới (Part 1–4 nghe 100 câu / 45 phút, Part 5–7 đọc 100 câu / 75 phút). Làm cả đề, chỉ Listening, chỉ Reading hoặc một Part của đề. Hai cách làm:
+  - **Như thi thật**: audio phát liền một mạch như phòng thi (không tua, câu hỏi tự chuyển theo audio, có thể tạm dừng), Reading đếm ngược 75 phút và tự nộp khi hết giờ, đánh dấu câu cần xem lại, nộp xong mới xem đáp án. Có điểm ước tính thang 990 khi làm đủ một kỹ năng.
+  - **Giải từng câu**: mỗi màn hình một nhóm câu, audio phát đúng đoạn của nhóm đó (nghe lại, đổi tốc độ 0.75–1.25×), chọn là thấy đúng sai ngay kèm lời thoại và giải thích.
+- **Luyện Part** (`#/parts`): chọn một Part, lấy câu trộn từ 10 đề, từ một đề hoặc từ sổ câu sai; mỗi Part có mẹo làm bài.
+- **Xem lại**: **Lời giải** từng đề theo Part (ảnh, lời thoại tô câu chứa đáp án, đáp án, giải thích tiếng Việt, từ vựng; câu mình từng làm có đánh dấu lựa chọn), **Sổ câu sai** (sai thì vào, đúng 2 lần liên tiếp thì ra; bấm ngôi sao để lưu câu), **Lịch sử**.
+- Bàn phím: A B C D (hoặc 1–4) chọn, ← → chuyển câu, F đánh dấu, Space phát/dừng, R nghe lại.
+- Lưu trong `localStorage` khoá `lumj-toeic:v1` (riêng với tiếng Nhật); bài đang làm dở lưu mỗi 5 giây, tải lại trang vẫn làm tiếp. Sao lưu / nhập / xoá ở Cài đặt của góc TOEIC.
+- **Điểm** là ước tính: bảng đổi số câu đúng sang thang 5–495 gần đúng (`js/toeic/score.js`), ETS không công bố bảng riêng cho từng đề.
+
+**Đề có bản quyền nên không nằm trong repo hay bản build.** Đề, audio, ảnh nằm ở một kho **Vercel Blob riêng tư** (private); cửa chặn (`gate/toeic-files.js`) chỉ trả file đề ở `/_toeic/...` cho **tài khoản chủ**, đọc kho bằng `BLOB_READ_WRITE_TOKEN` (biến môi trường Vercel tự đặt khi nối kho vào project). Tài khoản khác vẫn thấy giao diện TOEIC nhưng thư viện trống. Audio trả từng đoạn 2 MB (Range) để không vượt giới hạn cỡ trả về.
+
+- Dữ liệu một đề (`toeic/tNN/` trong kho, `sources/toeic/tNN/` trên máy): `test.json` (`{ id, title, cues, groups, questions }`: nhóm câu kèm ảnh và lời thoại có dấu `[[n]]` trước câu chứa đáp án câu n; câu hỏi kèm lựa chọn, đáp án, giải thích `{ vi, why, trap, words }`; `cues` là mốc giây của từng câu / nhóm trong audio), `audio.mp3`, `img/*.webp`. Danh sách đề ở `index.json`.
+- `npm start` đọc thẳng `sources/toeic/` (đã nằm trong `.gitignore`). Chưa có thư mục này thì góc TOEIC báo chưa có đề.
+- Tải lên kho (trong một thư mục tạm, đừng `vercel link` ngay trong repo): `vercel link --yes --project goukaku`, rồi với mỗi file `vercel blob put <file> --access private --pathname toeic/<đường dẫn> --force`.
+
 ## Nội dung và nguồn gốc
 
 - **Từ vựng, mẫu câu, ví dụ, hội thoại N4**: chép từ ảnh chụp sách Minna no Nihongo Sơ cấp 2 (bản dịch tiếng Việt): mục I. Từ vựng (gồm cả 〈会話〉 và 〈読み物〉, bỏ tên riêng ※) và cả ba mục Mẫu câu, Ví dụ, Hội thoại trong II. Phần dịch. Ảnh chỉ có bản tiếng Việt nên câu tiếng Nhật (kèm furigana) do Claude viết lại theo sách, **chưa dò với bản in** (`checked: false`, trang hội thoại có dòng nhắc); dò xong bài nào thì sửa câu và đổi `checked: true`. Từ nào trùng với dữ liệu KOTOBA cũ thì giữ câu ví dụ và loại từ cũ. Sách có lỗi in vài chỗ, đã chép nguyên văn. Thấy chỗ nào sai thì sửa thẳng trong `data/n4/bai-NN.js`.
 - **Kanji N4**: nhập từ file xuất (CSV) của KOTOBA, gói khởi đầu N4: 384 kanji. Chỉ 269 chữ có trong từ vựng sách mới được học theo bài; 115 chữ còn lại nằm ở `data/n4/ngoai-bai.js`, chỉ để đề thi thử gắn furigana và giải thích chữ. Từ ví dụ của mỗi chữ: các từ trong sách có chữ đó đứng đầu, sau đó là từ của KOTOBA. Nội dung do nguồn đó soạn, có thể còn sai sót. Cân nhắc bản quyền trước khi để repo công khai.
 - **Đề thi thử N4** (`data/jlpt/`): nội dung tự soạn cho app.
+- **Đề TOEIC**: 10 đề luyện thi (sách, audio, đáp án và lời thoại do chủ repo có). Câu hỏi và đoạn văn lấy từ bản sách, lời giải tiếng Việt do Claude viết theo đáp án của sách (Test 1 theo bản giải có sẵn). Không đưa lên repo.
 
 ## Đưa lên GitHub / Vercel
 
@@ -67,9 +92,12 @@ Sau khi sửa dữ liệu, chạy `npm test`: các test bắt lỗi nhập liệ
 ## Cấu trúc
 
 ```
-index.html           khung trang (điều hướng 5 mục), các màn hình đổi theo #/route
+index.html           trang chọn góc học (js/hub.js, css/hub.css): chào tên, tiến độ hai góc, đăng xuất
+nihongo/index.html   góc tiếng Nhật: khung trang (điều hướng 5 mục), các màn hình đổi theo #/route
+toeic/index.html     góc TOEIC: cùng khung, điều hướng Trang chủ · Thi thử · Luyện Part · Xem lại · Cài đặt
 css/tokens.css       design token (nơi duy nhất có giá trị thô: màu, px)
 css/style.css        component, chỉ dùng token
+css/toeic.css        phần riêng của góc TOEIC (màn làm bài, lời giải...), chỉ dùng token
 data/n4/             25 file bài N4 (Bài 26–50: từ vựng + mẫu câu + ví dụ + hội thoại + kanji) và ngoai-bai.js (kanji không có trong sách, chỉ để đề thi tra cứu)
 data/n4.js           ghép các file trên: N4_LESSONS, N4_VOCAB, KANJI_N4 (học theo bài), KANJI_LOOKUP_N4 (tra cứu cho đề thi), loại từ (POS)
 data/kanji-notes.js  cấu tạo + mẹo nhớ của 80 chữ, nhóm chữ dễ nhầm
@@ -92,11 +120,13 @@ js/storage.js        lưu/đọc/kiểm tra dữ liệu trong localStorage
 js/mistakes.js       sổ lỗi sai
 js/import.js         phân tích danh sách từ dán vào (hàm thuần)
 js/furigana.js, ime.js, romaji.js, kana-data.js, verb-forms.js, tts.js, insights.js, ui.js
+js/app-switch.js     nhớ góc học mở lần trước (trang chọn góc học gắn nhãn "Lần trước")
+js/toeic/            góc TOEIC: main.js (router), parts.js (7 Part), score.js (đổi điểm), store.js (localStorage), session.js (dựng lượt làm, chấm), data.js (tải đề từ /_toeic/), dom.js, views/ (home, tests, parts, run, result, review, notebook, history, settings)
 js/views/            home, words (chọn bài và học), kaiwa (danh sách bài; hội thoại, mẫu câu, ví dụ của từng bài), study (thẻ lật, gõ), exams, exam (+ exam-run, exam-result), solutions, notebook, history, settings
 tests/               node --test
 vercel.json          cấu hình Vercel (lệnh build, thư mục kết quả, header)
 middleware.js        chạy trên Vercel trước mọi yêu cầu, gọi gate/gate.js
-gate/                đăng nhập, đăng ký, đăng xuất (gate.js, pages.js), băm mật khẩu và cookie phiên (auth.js), kho tài khoản Redis (store.js), cắt dữ liệu bản rút gọn (guest-data.js)
+gate/                đăng nhập, đăng ký, đăng xuất (gate.js, pages.js), băm mật khẩu và cookie phiên (auth.js), kho tài khoản Redis (store.js), đọc đề TOEIC từ kho Blob riêng tư (toeic-files.js)
 public/              file tĩnh chép nguyên vào bản build (logo, icon và tranh 3D, sinh bằng scripts/clay/build.mjs)
 ```
 
@@ -106,22 +136,23 @@ public/              file tĩnh chép nguyên vào bản build (logo, icon và t
 npm test
 ```
 
-Gồm test logic (chấm điểm và dựng đề thi thử, mức nhớ từng mục, bộ từ vựng N4, nhập từ, lưu trữ, sổ lỗi, sinh câu hỏi), kiểm tra dữ liệu (từ vựng 25 bài, kanji, katakana, đề thi: cấu trúc, id duy nhất, đáp án hợp lệ) và kiểm tra bộ thiết kế (tương phản WCAG, CSS chỉ dùng token, không gradient, đủ trạng thái). Giao diện trong trình duyệt chưa có test tự động: kiểm tra bằng mắt khi đổi.
+Gồm test logic (chấm điểm và dựng đề thi thử, góc TOEIC: đổi điểm, sổ câu sai, dựng lượt làm và chấm trên một đề giả, mức nhớ từng mục, bộ từ vựng N4, nhập từ, lưu trữ, sổ lỗi, sinh câu hỏi), kiểm tra dữ liệu (từ vựng 25 bài, kanji, katakana, đề thi: cấu trúc, id duy nhất, đáp án hợp lệ) và kiểm tra bộ thiết kế (tương phản WCAG, CSS chỉ dùng token, không gradient, đủ trạng thái). Giao diện trong trình duyệt chưa có test tự động: kiểm tra bằng mắt khi đổi.
 
 ## Đăng nhập và tài khoản
 
-`middleware.js` chạy trên Vercel trước mọi yêu cầu (logic ở `gate/`). Chưa đăng nhập thì chỉ thấy trang **Đăng nhập / Đăng ký** (`/dang-nhap`, `/dang-ky`); đăng xuất ở trang Cài đặt (`/dang-xuat`).
+`middleware.js` chạy trên Vercel trước mọi yêu cầu (logic ở `gate/`). Chưa đăng nhập thì chỉ thấy trang **Đăng nhập / Đăng ký** (`/dang-nhap`, `/dang-ky`); mở thẳng một trang (vd `/toeic/`) thì đăng nhập xong được đưa về đúng trang đó. Đăng nhập xong vào trang chọn góc học; đăng xuất ở trang đó hoặc ở Cài đặt (`/dang-xuat`).
 
-- **Tài khoản chủ** (tên và mật khẩu ở biến môi trường) thấy đầy đủ.
-- **Tài khoản đăng ký** (tên + mật khẩu) thấy bản rút gọn: mỗi bài chỉ còn một nửa từ và kanji, không có hội thoại, mẫu câu, ví dụ và đề thi. Bản này build riêng vào `dist/_guest/` (tỉ lệ giữ lại là `KEEP` trong `gate/guest-data.js`), phần bị bớt không hề nằm trong file gửi cho họ. Giao diện y hệt, không có dòng nào báo bản đầy đủ hay rút gọn.
+- Mọi tài khoản dùng cùng một bản app (không còn bản rút gọn).
+- Riêng **đề TOEIC** (`/_toeic/...`) chỉ tài khoản chủ tải được (xem [Góc TOEIC](#góc-toeic)).
 
 Cài trên Vercel (Settings → Environment Variables, đổi xong phải deploy lại):
 
 - `OWNER_USERNAME`, `OWNER_PASSWORD`: tài khoản chủ. Chưa đặt thì không ai vào được. Đổi mật khẩu chủ thì mọi phiên đăng nhập cũ hết hiệu lực.
 - Kho tài khoản đăng ký: Storage → thêm **Upstash Redis** (gói Free) vào project, Vercel tự đặt `KV_REST_API_URL`, `KV_REST_API_TOKEN` (hoặc `UPSTASH_REDIS_REST_*`). Chưa có kho thì tài khoản chủ vẫn đăng nhập được, còn trang đăng ký báo chưa mở.
 - `SESSION_SECRET` (tuỳ chọn): bí mật ký cookie phiên; không đặt thì ghép từ mật khẩu chủ và khoá Redis.
+- `BLOB_READ_WRITE_TOKEN`: khoá kho đề TOEIC riêng tư, Vercel tự đặt khi nối kho Blob vào project.
 
 Mật khẩu tài khoản đăng ký băm PBKDF2 có muối trước khi lưu. Sai mật khẩu 10 lần liền thì tên đó bị khoá 15 phút. Phiên đăng nhập giữ 180 ngày (cookie HttpOnly).
 
-- Chạy thử trên máy: `npm run build` rồi `OWNER_USERNAME=chu OWNER_PASSWORD=thu123 npm run preview` (tài khoản đăng ký lưu trong bộ nhớ, tắt là mất). `npm start` luôn là bản đầy đủ, không cần đăng nhập.
+- Chạy thử trên máy: `npm run build` rồi `OWNER_USERNAME=chu OWNER_PASSWORD=thu123 npm run preview` (tài khoản đăng ký lưu trong bộ nhớ, tắt là mất; đề TOEIC đọc từ `sources/toeic/`). `npm start` không cần đăng nhập.
 - Lớp đăng nhập chỉ che trang web. Repo công khai thì ai cũng tải được mã nguồn và dữ liệu.

@@ -2,7 +2,7 @@ import '@fontsource-variable/plus-jakarta-sans/wght.css';
 import { h, toast } from './ui.js';
 import { navArea } from './exam-session.js';
 import { setupNav } from './nav.js';
-import { N4_LESSONS } from '../data/n4.js';
+import { rememberApp } from './app-switch.js';
 import * as home from './views/home.js';
 import * as words from './views/words.js';
 import * as study from './views/study.js';
@@ -67,6 +67,5 @@ window.addEventListener('save-failed', () =>
 );
 render();
 
-// Bản khách không có dữ liệu hội thoại: bỏ hẳn mục này khỏi thanh điều hướng
-if (!N4_LESSONS.some(l => l.kaiwa)) document.querySelector('.nav [data-route="kaiwa"]')?.remove();
 setupNav();
+rememberApp('nihongo');

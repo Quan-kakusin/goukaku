@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="robots" content="noindex, nofollow">
+  <title>lumj · TOEIC</title>
+  <link rel="icon" href="/logo.png" type="image/png">
+  <link rel="apple-touch-icon" href="/logo.png">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/toeic.css">
+</head>
+<body class="toeic">
+  <a class="skip-link" href="#app">Bỏ qua tới nội dung</a>
+  <div class="shell">
+    <!-- Cùng khung với app tiếng Nhật: thanh trên có menu thả xuống (máy tính) / thanh dưới (điện thoại). 5 mục: Trang chủ, Thi thử, Luyện Part, Xem lại, Cài đặt. -->
+    <aside class="nav">
+      <span class="nav-bg" aria-hidden="true"></span>
+      <svg class="nav-notch" width="36" height="9" viewBox="0 0 36 9" aria-hidden="true"><path d="M0 8.5C3 8.5 4.5 8 6 6.9L14 1.3C16.3-.1 19.7-.1 22 1.3L30 6.9C31.5 8 33 8.5 36 8.5"/></svg>
+      <span class="nav-panel" aria-hidden="true"></span>
+      <a class="wordmark" href="#/"><img src="/logo.png" alt="" width="34" height="34">lumj</a>
+      <nav aria-label="Điều hướng chính">
+        <a href="#/" data-route="home"><img class="nav-icon" src="/icons/home.webp" alt="" width="28" height="28"><span class="roll"><b>Trang chủ</b></span></a>
+        <div class="nav-item">
+          <a href="#/tests" data-route="tests"><img class="nav-icon" src="/icons/timer.webp" alt="" width="28" height="28"><span class="roll"><b>Thi thử</b></span></a>
+          <div class="menu">
+            <div class="menu-main">
+              <div class="menu-col">
+                <p>Như thi thật</p>
+                <a class="menu-item" href="#/tests"><img src="/icons/timer.webp" alt="" width="34" height="34"><span><strong>Cả đề</strong><small>200 câu · 2 giờ, chấm theo thang 990</small></span></a>
+                <a class="menu-item" href="#/tests/listening"><img src="/icons/listen.webp" alt="" width="34" height="34"><span><strong>Listening</strong><small>100 câu · khoảng 45 phút</small></span></a>
+                <a class="menu-item" href="#/tests/reading"><img src="/icons/read.webp" alt="" width="34" height="34"><span><strong>Reading</strong><small>100 câu · 75 phút</small></span></a>
+              </div>
+            </div>
+            <a class="menu-promo" href="#/tests"><img src="/art/toeic-full.webp" alt="" width="840" height="546" loading="lazy"><small>10 đề</small><strong>Thi thử rồi xem lại từng câu</strong></a>
+          </div>
+        </div>
+        <div class="nav-item">
+          <a href="#/parts" data-route="parts"><img class="nav-icon" src="/icons/listen.webp" alt="" width="28" height="28"><span class="roll"><b>Luyện Part</b></span></a>
+          <div class="menu">
+            <div class="menu-main">
+              <div class="menu-col">
+                <p>Listening</p>
+                <a class="menu-item" href="#/parts/1"><img src="/icons/listen.webp" alt="" width="34" height="34"><span><strong>Part 1 · Mô tả tranh</strong><small>Nghe 4 câu, chọn câu đúng với ảnh</small></span></a>
+                <a class="menu-item" href="#/parts/2"><img src="/icons/listen.webp" alt="" width="34" height="34"><span><strong>Part 2 · Hỏi đáp</strong><small>Chọn câu đáp hợp với câu hỏi</small></span></a>
+                <a class="menu-item" href="#/parts/3"><img src="/icons/listen.webp" alt="" width="34" height="34"><span><strong>Part 3 · Hội thoại</strong><small>Mỗi đoạn 3 câu hỏi</small></span></a>
+                <a class="menu-item" href="#/parts/4"><img src="/icons/listen.webp" alt="" width="34" height="34"><span><strong>Part 4 · Bài nói</strong><small>Mỗi bài 3 câu hỏi</small></span></a>
+              </div>
+              <div class="menu-col">
+                <p>Reading</p>
+                <a class="menu-item" href="#/parts/5"><img src="/icons/read.webp" alt="" width="34" height="34"><span><strong>Part 5 · Điền câu</strong><small>Ngữ pháp và từ vựng</small></span></a>
+                <a class="menu-item" href="#/parts/6"><img src="/icons/read.webp" alt="" width="34" height="34"><span><strong>Part 6 · Điền đoạn văn</strong><small>4 chỗ trống mỗi đoạn</small></span></a>
+                <a class="menu-item" href="#/parts/7"><img src="/icons/read.webp" alt="" width="34" height="34"><span><strong>Part 7 · Đọc hiểu</strong><small>Một, hai, ba văn bản</small></span></a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="nav-item">
+          <a href="#/review" data-route="review"><img class="nav-icon" src="/icons/solutions.webp" alt="" width="28" height="28"><span class="roll"><b>Xem lại</b></span></a>
+          <div class="menu">
+            <div class="menu-main">
+              <div class="menu-col">
+                <p>Xem lại</p>
+                <a class="menu-item" href="#/review"><img src="/icons/solutions.webp" alt="" width="34" height="34"><span><strong>Lời giải</strong><small>Đáp án, lời thoại, giải thích từng câu</small></span></a>
+                <a class="menu-item" href="#/notebook"><img src="/icons/mistakes.webp" alt="" width="34" height="34"><span><strong>Sổ câu sai</strong><small>Luyện lại câu từng sai</small></span></a>
+                <a class="menu-item" href="#/history"><img src="/icons/history.webp" alt="" width="34" height="34"><span><strong>Lịch sử</strong><small>Điểm các lần làm bài</small></span></a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <a href="#/settings" data-route="settings"><img class="nav-icon" src="/icons/settings.webp" alt="" width="28" height="28"><span class="roll"><b>Cài đặt</b></span></a>
+      </nav>
+      <div class="app-switch" role="group" aria-label="Đổi góc học"><a href="/nihongo/" lang="ja">日本語</a><a href="/toeic/" aria-current="page">TOEIC</a></div>
+    </aside>
+    <header class="topbar">
+      <a class="wordmark" href="#/"><img src="/logo.png" alt="" width="34" height="34">lumj</a>
+      <div class="app-switch" role="group" aria-label="Đổi góc học"><a href="/nihongo/" lang="ja">日本語</a><a href="/toeic/" aria-current="page">TOEIC</a></div>
+    </header>
+    <main id="app" tabindex="-1"></main>
+  </div>
+  <noscript><p class="error">Ứng dụng cần bật JavaScript.</p></noscript>
+  <script type="module" src="/js/toeic/main.js"></script>
+</body>
+</html>

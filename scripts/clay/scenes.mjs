@@ -40,6 +40,48 @@ export const logo = [
   ...[54, 126, 198, 270, 342].map(deg => sphere(around(deg, 0.2, 0.22), 0.042, '#fff0b8')),
 ];
 
+// ---------- Đồ vật của góc TOEIC: tai nghe (nghe), sách mở (đọc), đồng hồ bấm giờ (thi thử) ----------
+const arc = (cx, cy, r, from, to, z = 0, n = 18) => Array.from({ length: n + 1 }, (_, i) => {
+  const t = from + ((to - from) * i) / n;
+  return [cx + r * Math.cos(t), cy + r * Math.sin(t), z];
+});
+// xoay một điểm quanh trục đứng (y) đi qua [px, pz]
+const turn = ([x, y, z], deg, [px, pz]) => {
+  const t = (deg * Math.PI) / 180;
+  const dx = x - px;
+  const dz = z - pz;
+  return [px + dx * Math.cos(t) + dz * Math.sin(t), y, pz - dx * Math.sin(t) + dz * Math.cos(t)];
+};
+const headphones = ([x, y, z], s, band, cup) => [
+  ...stroke(arc(x, y + 0.42 * s, 0.98 * s, 0, Math.PI, z), 0.15 * s, band),
+  box([x - 0.98 * s, y - 0.1 * s, z], [0.5 * s, 1.0 * s, 0.8 * s], 0.24 * s, cup),
+  box([x + 0.98 * s, y - 0.1 * s, z], [0.5 * s, 1.0 * s, 0.8 * s], 0.24 * s, cup),
+  box([x - 0.7 * s, y - 0.1 * s, z], [0.2 * s, 0.78 * s, 0.62 * s], 0.09 * s, C.cream),
+  box([x + 0.7 * s, y - 0.1 * s, z], [0.2 * s, 0.78 * s, 0.62 * s], 0.09 * s, C.cream),
+];
+// sách mở: hai nửa xoè chữ V quanh gáy, mỗi trang bốn dòng chữ
+const book = ([x, y, z], s, cover, open = 24) => {
+  const half = side => {
+    const deg = side * open;
+    const at = (dx, dy, dz) => turn([x + side * dx * s, y + dy * s, z + dz * s], deg, [x, z]);
+    return [
+      box(at(0.66, 0, 0), [1.32 * s, 1.8 * s, 0.14 * s], 0.06 * s, cover, [0, deg, 0]),
+      box(at(0.62, 0.02, 0.11), [1.18 * s, 1.66 * s, 0.1 * s], 0.04 * s, C.white, [0, deg, 0]),
+      ...[0.5, 0.18, -0.14, -0.46].map((dy, i) => capsule(at(0.3, dy, 0.2), at(i === 3 ? 0.7 : 0.98, dy, 0.2), 0.055 * s, '#c9c2b2')),
+    ];
+  };
+  return [...half(-1), ...half(1), capsule([x, y - 0.88 * s, z], [x, y + 0.88 * s, z], 0.08 * s, cover)];
+};
+const stopwatch = ([x, y, z], s) => [
+  cylinder([x, y, z], 1.0 * s, 0.5 * s, 0.2 * s, C.red, [90, 0, 0]),
+  cylinder([x, y, z + 0.18 * s], 0.8 * s, 0.24 * s, 0.08 * s, C.white, [90, 0, 0]),
+  capsule([x, y + 1.0 * s, z], [x, y + 1.25 * s, z], 0.13 * s, C.ink),
+  cylinder([x, y + 1.32 * s, z], 0.24 * s, 0.16 * s, 0.06 * s, C.yellow),
+  capsule([x, y, z + 0.34 * s], [x, y + 0.55 * s, z + 0.34 * s], 0.07 * s, C.ink),
+  capsule([x, y, z + 0.34 * s], [x + 0.38 * s, y - 0.22 * s, z + 0.34 * s], 0.07 * s, C.ink),
+  sphere([x, y, z + 0.38 * s], 0.11 * s, C.ink),
+];
+
 // ---------- Icon ----------
 const check = (x, y, z, s, color) => stroke([[x - s, y, z], [x - s * 0.25, y - s * 0.7, z], [x + s, y + s * 0.7, z]], s * 0.32, color);
 export const icons = {
@@ -55,6 +97,10 @@ export const icons = {
   quiz: [cylinder([-0.1, -0.1, -0.2], 1.18, 0.5, 0.22, C.red, [90, 0, 0]), cylinder([-0.1, -0.1, 0], 0.82, 0.36, 0.14, C.white, [90, 0, 0]), cylinder([-0.1, -0.1, 0.18], 0.45, 0.3, 0.13, C.red, [90, 0, 0]), sphere([-0.1, -0.1, 0.4], 0.17, C.yellow), capsule([0.02, 0.02, 0.45], [1, 1, 0.75], 0.11, C.navy), sphere([1.06, 1.06, 0.78], 0.26, C.blue)],
   typing: [box([0, -0.15, -0.1], [2.75, 1.65, 0.6], 0.25, C.teal), ...[-0.92, -0.31, 0.31, 0.92].map(x => box([x, 0.17, 0.27], [0.44, 0.44, 0.36], 0.14, C.white)), box([-0.92, -0.5, 0.27], [0.44, 0.44, 0.36], 0.14, C.pink), box([0, -0.5, 0.27], [1.06, 0.44, 0.36], 0.14, C.white), box([0.92, -0.5, 0.27], [0.44, 0.44, 0.36], 0.14, C.orange)],
   all: [cylinder([0, -0.78, 0], 1.18, 0.78, 0.36, C.blue), cylinder([0, -0.08, 0], 0.76, 0.62, 0.28, C.red), sphere([0, 0.72, 0], 0.52, C.yellow, { gloss: 0.4 })],
+  // Góc TOEIC: nghe (tai nghe), đọc (sách mở), thi thử có giờ (đồng hồ bấm giờ)
+  listen: headphones([0, -0.1, 0], 1, C.navy, C.orange),
+  read: book([0, 0, 0], 1.05, C.blue),
+  timer: stopwatch([0, -0.15, 0], 1),
   // Hội thoại: hai bong bóng lời nói chồng lên nhau, bong bóng trước có ba chấm
   kaiwa: [
     box([0.5, 0.5, -0.32], [1.6, 1.15, 0.34], 0.42, C.orange, [0, 0, -6]),
@@ -98,6 +144,17 @@ export const studios = {
   kanji: backdrop('#ee8a55', '#d9703d'),
   exam: backdrop('#e272b4', '#cb569b'),
 };
+// Góc TOEIC (trang chọn góc học, trang chủ TOEIC): tai nghe, sách mở trên bục, đồng hồ bấm giờ, phông xanh ngọc
+export const toeicStudio = backdrop('#58c3a5', '#3eaa8c');
+export const toeicArt = [
+  box([0.35, 0.45, 0], [3.2, 0.9, 1.9], 0.26, C.yellow),
+  ...book([0.35, 2.3, 0.1], 1.55, C.blue),
+  ...headphones([-3.15, 0.86, 0.6], 1.35, C.navy, C.orange),
+  ...stopwatch([3.75, 1.5, 0], 1.38),
+  sphere([1.55, 4.05, 0.55], 0.5, C.pink, { gloss: 0.5 }),
+  sphere([-1.15, 0.45, 2.0], 0.45, C.yellow, { gloss: 0.5 }),
+  box([2.25, 0.5, 1.95], [1.0, 1.0, 1.0], 0.22, C.violet, [0, 25, 0]),
+];
 export const studioCamera = { size: [840, 546], span: 7.6, target: [0, 2.35, 0], pitch: 17, yaw: -12 };
 
 const hira = [[[-0.5, 0.35], [0.45, 0.42]], [[-0.1, 0.72], [-0.12, 0.2], [-0.05, -0.55]], [[0.3, 0.1], [0.05, -0.35], [-0.35, -0.6], [-0.58, -0.35], [-0.3, -0.02], [0.2, 0.05], [0.52, -0.15], [0.45, -0.48], [0.12, -0.65]]];

@@ -72,9 +72,30 @@
 
   /* Kích thước */
   --size-target: 44px;
+  --size-switch: 36px; /* nấc trong viên đổi ngôn ngữ: cả viên cao 44px */
   --size-nav: 248px;
   --size-rail: clamp(280px, 26vw, 400px);
   --size-home: 940px;
+  --size-hub: 880px; /* trang chọn góc học: hai thẻ cạnh nhau */
+  /* Góc TOEIC (css/toeic.css) */
+  --size-empty-art: 360px;
+  --size-score-body: 260px;
+  --size-tile: 180px;
+  --size-test-card: 280px;
+  --size-part-card: 240px;
+  --size-side: 248px; /* danh sách câu bên phải màn làm bài */
+  --size-run-bar: 76px; /* thanh trên của màn làm bài */
+  --size-qn: 36px; /* ô số câu trong danh sách câu (ô dày, đủ bấm bằng chuột; điện thoại dùng ngón cái trong bảng kéo lên) */
+  --size-photo: 460px;
+  --size-zoom: 1200px;
+  --size-zoom-read: 920px; /* ảnh đoạn văn khi bấm "Chữ to": đủ đọc trên điện thoại */
+  --size-q-no: 32px;
+  --size-bare-opt: 96px;
+  --size-letter: 30px;
+  --size-letter-sm: 24px;
+  --size-stat: 88px;
+  --size-stat-sm: 56px;
+  --size-part-name: 160px;
   --size-topnav: 60px;
   --size-bar: 64px;
   /* Chiều cao còn lại cho khung làm bài sau thanh trên và hàng tiến độ */
