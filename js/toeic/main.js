@@ -1,13 +1,15 @@
 // Góc luyện thi TOEIC (toeic/index.html). Cùng khung, cùng kiểu với app tiếng Nhật; router theo dấu #.
 //   #/                trang chủ: điểm ước tính, tiếp tục bài dở, độ chính xác từng Part
-//   #/tests           thi thử: cả đề, Listening, Reading, từng Part của một đề
+//   #/tests           thi thử: danh sách Test 1…10
+//   #/tests/<đề>      trang riêng một đề: cả đề, Listening (Part 1–4), Reading (Part 5–7), từng Part, lời giải, lịch sử
 //   #/parts/<n>       luyện một Part: chọn đề hoặc trộn nhiều đề, giải từng câu
 //   #/run             màn làm bài (lượt làm đang mở nằm trong bộ nhớ của trình duyệt, tải lại trang vẫn làm tiếp)
 //   #/result/<id>     kết quả một lần làm
 //   #/review/<đề>/<part>/<câu>  lời giải: đáp án, lời thoại, giải thích
 //   #/notebook, #/history, #/settings
 import '@fontsource-variable/plus-jakarta-sans/wght.css';
-import { h, toast, autoGlide } from './dom.js';
+import { h, fill, toast, autoGlide } from './dom.js';
+import { loadIndex } from './data.js';
 import { setupNav } from '../nav.js';
 import { rememberApp } from '../app-switch.js';
 import * as home from './views/home.js';
@@ -69,3 +71,19 @@ autoGlide(document.getElementById('app'));
 render();
 setupNav();
 rememberApp('toeic');
+testMenu();
+
+// Menu "Thi thử" (máy tính): mỗi đề một mục, Test 1…10 chia hai cột. Không tải được đề thì giữ mục "Chọn đề".
+function testMenu() {
+  const box = document.getElementById('menu-tests');
+  if (!box) return;
+  loadIndex()
+    .then(index => {
+      if (!index) return;
+      const item = t => h('a', { class: 'menu-item', href: `#/tests/${t.id}` }, h('img', { src: '/icons/timer.webp', alt: '', width: 34, height: 34 }), h('span', null, h('strong', null, t.title), h('small', null, 'Listening · Reading')));
+      const half = Math.ceil(index.tests.length / 2);
+      const col = (label, rows) => h('div', { class: 'menu-col' }, h('p', null, label), rows.map(item));
+      fill(box, col('Chọn đề', index.tests.slice(0, half)), index.tests.length > half && col('\u00a0', index.tests.slice(half)));
+    })
+    .catch(() => {});
+}

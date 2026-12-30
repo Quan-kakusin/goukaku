@@ -113,10 +113,13 @@ export function mount(root, [id]) {
   }
 
   const retry = wrong.length + blank.length;
+  // Lần làm chỉ thuộc một đề: nút quay về trang riêng của đề đó (làm tiếp Part khác)
+  const ids = new Set(attempt.items.map(it => parseQid(it.id)?.test));
+  const only = ids.size === 1 ? [...ids][0] : null;
   const actions = h(
     'div',
     { class: 't-result-actions' },
-    h('a', { class: 'btn', href: '#/' }, 'Về trang chủ'),
+    only ? h('a', { class: 'btn', href: `#/tests/${only}` }, `Về Test ${Number(only.slice(1))}`) : h('a', { class: 'btn', href: '#/' }, 'Về trang chủ'),
     retry > 0 &&
       h(
         'button',

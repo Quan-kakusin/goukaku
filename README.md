@@ -51,7 +51,7 @@ Nghe phát âm cần máy có giọng tiếng Nhật (Windows: Settings → Time
 
 ## Góc TOEIC
 
-- **Thi thử** (`#/tests`): 10 đề, mỗi đề 200 câu theo cấu trúc mới (Part 1–4 nghe 100 câu / 45 phút, Part 5–7 đọc 100 câu / 75 phút). Làm cả đề, chỉ Listening, chỉ Reading hoặc một Part của đề. Hai cách làm:
+- **Thi thử** (`#/tests`): 10 đề tách riêng, mỗi đề một trang (`#/tests/t01` … `#/tests/t10`), 200 câu theo cấu trúc mới (Listening: Part 1–4, 100 câu / 45 phút; Reading: Part 5–7, 100 câu / 75 phút). Trong trang đề: làm cả đề, cả phần Listening hoặc Reading, hay từng Part; kèm điểm cao nhất, số câu đúng từng Part, lời giải và lịch sử của đề đó. Hai cách làm:
   - **Như thi thật**: audio phát liền một mạch như phòng thi (không tua, câu hỏi tự chuyển theo audio, có thể tạm dừng), Reading đếm ngược 75 phút và tự nộp khi hết giờ, đánh dấu câu cần xem lại, nộp xong mới xem đáp án. Có điểm ước tính thang 990 khi làm đủ một kỹ năng.
   - **Giải từng câu**: mỗi màn hình một nhóm câu, audio phát đúng đoạn của nhóm đó (nghe lại, đổi tốc độ 0.75–1.25×), chọn là thấy đúng sai ngay kèm lời thoại và giải thích.
 - **Luyện Part** (`#/parts`): chọn một Part, lấy câu trộn từ 10 đề, từ một đề hoặc từ sổ câu sai; mỗi Part có mẹo làm bài.

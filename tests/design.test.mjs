@@ -142,7 +142,8 @@ test('góc TOEIC và trang chọn góc học: điều khiển có đủ trạng 
   const required = [
     '.t-opt:hover', '.t-opt:active', '.t-opt[aria-disabled="true"]', '.t-opt.chosen', '.t-opt.right', '.t-opt.wrong',
     '.t-qn:hover', '.t-qn:active', '.t-qn.done', '.t-qn.ok', '.t-qn.ng', '.t-qn.cur',
-    '.t-chip:hover', '.t-chip:active', '.t-test-row:hover', '.t-test-row:active',
+    '.t-chip:hover', '.t-chip:active', '.t-test-row:hover', '.t-test-row:active', '.t-test-link:hover', '.t-test-link:active',
+    '.t-sec-review:hover', '.t-sec-review:active', '.t-test-switch .t-chip[aria-current="page"]',
     '.t-part-tile:hover', '.t-part-tile:active', '.t-review-card:hover', '.t-review-card:active',
     '.t-nb-chip:hover', '.t-nb-chip:active', '.t-result-item > summary:hover', '.t-result-item > summary:active',
     '.t-figure-btn:hover', '.t-figure-btn:active', '.t-flag:hover', '.t-star:hover', '.t-rate select:hover',
@@ -171,7 +172,7 @@ test('vùng bấm tối thiểu 44px cho điều khiển chính', () => {
   assert.ok(parseInt(tokens['size-bar'], 10) >= 44, 'thanh điều hướng dưới phải đủ 44px');
   for (const [css, sels] of [
     [styleCss, ['.btn {', '.icon-btn {', '.seg,', 'input[type="text"],', '.choice {', '.nav nav a {', '.tabs a {']],
-    [toeicCss, ['.t-opt {', '.t-qn {', '.t-chip {', '.t-test-row {', '.t-nb-chip {', '.t-more {']],
+    [toeicCss, ['.t-opt {', '.t-qn {', '.t-chip {', '.t-test-row {', '.t-nb-chip {', '.t-more {', '.t-sec-review {']],
   ]) {
     for (const sel of sels) {
       const i = css.indexOf(sel);
